@@ -41,6 +41,8 @@ interface ModalRequest {
 
 const CALENDAR_VIEWS: CalendarView[] = ['day', 'week', 'month']
 
+const EMPTY_STATE: AppState = { workoutDays: [], plans: {}, logs: {} }
+
 function typesForSchedule(state: AppState): Record<number, DayType[]> {
   const types: Record<number, DayType[]> = {}
   for (const day of state.workoutDays) {
@@ -124,6 +126,12 @@ export default function App() {
     setEditingSchedule(false)
   }
 
+  function handleDeleteAllData() {
+    setState(EMPTY_STATE)
+    setModal(null)
+    setEditingSchedule(false)
+  }
+
   if (configured && authLoading) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-slate-50 dark:bg-slate-950">
@@ -155,8 +163,16 @@ export default function App() {
   if (!state || state.workoutDays.length === 0) {
     return (
       <div className="relative min-h-screen bg-gradient-to-b from-indigo-50 via-slate-50 to-slate-100 dark:from-slate-950 dark:via-slate-950 dark:to-slate-900">
-        <div className="absolute right-4 top-4 sm:right-6 sm:top-6">
+        <div className="absolute right-4 top-4 flex items-center gap-2 sm:right-6 sm:top-6">
           <ThemeToggle theme={theme} onToggle={toggleTheme} />
+          {configured && session && (
+            <AccountMenu
+              email={session.user.email ?? 'Account'}
+              status={syncStatus}
+              onSignOut={() => void handleSignOut()}
+              onDeleteAllData={handleDeleteAllData}
+            />
+          )}
         </div>
         <div className="mx-auto max-w-xl px-4 py-8 sm:py-14">
           <Brand />
@@ -233,6 +249,7 @@ export default function App() {
                 email={session.user.email ?? 'Account'}
                 status={syncStatus}
                 onSignOut={() => void handleSignOut()}
+                onDeleteAllData={handleDeleteAllData}
               />
             )}
           </div>

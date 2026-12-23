@@ -14,6 +14,7 @@ Live app: https://codeabider.github.io/workout-tracker/
 - Dark theme by default, with a light/dark toggle
 - Local-first storage in `localStorage` (`workout-tracker:v1`); theme in `workout-tracker:theme`
 - Optional cloud sync: sign in with an email magic link or Google account to keep your data in sync across devices
+- Delete all data from the account menu to reset your schedule, plans, and logs on every signed-in device
 
 ## Development
 
@@ -38,6 +39,11 @@ When `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` are set at build time, the
 3. In Authentication → URL Configuration, set the Site URL to `https://codeabider.github.io/workout-tracker/` and add redirect URLs for `https://codeabider.github.io/workout-tracker/**` and `http://localhost:5173/**`.
 4. Put the Project URL and `anon` public key in `.env.local` for local development, or in the repository's Actions variables (`VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`).
 5. Optional Google sign-in: enable the Google provider in Supabase (using a Google Cloud OAuth web client whose redirect URI is `https://<project-ref>.supabase.co/auth/v1/callback`) and set `VITE_GOOGLE_LOGIN=true`.
+
+## Deleting your data
+
+- **In the app:** while signed in, open the account menu (avatar in the top right) and choose **Delete all data**. This clears your schedule, plans, and logs on this device and syncs the empty state to your other signed-in devices. You stay signed in and can set up a fresh schedule.
+- **Remove the account entirely:** in the Supabase dashboard, open Authentication → Users and delete your user. The `tracker_state` row is removed automatically (`on delete cascade`).
 
 ## Deployment
 

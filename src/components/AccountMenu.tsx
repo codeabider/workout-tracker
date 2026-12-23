@@ -1,14 +1,18 @@
 import { useEffect, useRef, useState } from 'react'
-import { LogOut } from 'lucide-react'
+import { LogOut, Trash2 } from 'lucide-react'
 import type { SyncStatus } from '../hooks/useCloudSync'
 
 interface AccountMenuProps {
   email: string
   status: SyncStatus
   onSignOut: () => void
+  onDeleteAllData: () => void
 }
 
-export function AccountMenu({ email, status, onSignOut }: AccountMenuProps) {
+const DELETE_CONFIRM_MESSAGE =
+  'Delete all workout data? This removes your schedule, plans, and logs from every signed-in device. This cannot be undone.'
+
+export function AccountMenu({ email, status, onSignOut, onDeleteAllData }: AccountMenuProps) {
   const [open, setOpen] = useState(false)
   const containerRef = useRef<HTMLDivElement>(null)
 
@@ -46,6 +50,12 @@ export function AccountMenu({ email, status, onSignOut }: AccountMenuProps) {
         ? 'animate-pulse bg-amber-400'
         : 'bg-rose-500'
 
+  function deleteAllData() {
+    if (!window.confirm(DELETE_CONFIRM_MESSAGE)) return
+    setOpen(false)
+    onDeleteAllData()
+  }
+
   return (
     <div ref={containerRef} className="relative">
       <button
@@ -81,11 +91,20 @@ export function AccountMenu({ email, status, onSignOut }: AccountMenuProps) {
           <button
             type="button"
             role="menuitem"
+            onClick={deleteAllData}
+            className="flex w-full items-center gap-2 rounded-xl px-2.5 py-2 text-sm font-semibold text-rose-600 transition hover:bg-rose-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-400 dark:text-rose-400 dark:hover:bg-rose-500/10"
+          >
+            <Trash2 className="h-4 w-4" />
+            Delete all data
+          </button>
+          <button
+            type="button"
+            role="menuitem"
             onClick={() => {
               setOpen(false)
               onSignOut()
             }}
-            className="flex w-full items-center gap-2 rounded-xl px-2.5 py-2 text-sm font-semibold text-rose-600 transition hover:bg-rose-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-400 dark:text-rose-400 dark:hover:bg-rose-500/10"
+            className="mt-0.5 flex w-full items-center gap-2 rounded-xl px-2.5 py-2 text-sm font-semibold text-slate-600 transition hover:bg-slate-50 hover:text-slate-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white"
           >
             <LogOut className="h-4 w-4" />
             Sign out
