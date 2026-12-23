@@ -1,11 +1,17 @@
 import { useEffect, useMemo, useState } from 'react'
-import { ChevronLeft, ChevronRight, Dumbbell, Settings2 } from 'lucide-react'
+import { ChevronLeft, ChevronRight, Dumbbell, LoaderCircle, Settings2 } from 'lucide-react'
+import { AccountMenu } from './components/AccountMenu'
+import { Brand } from './components/Brand'
 import { DayModal } from './components/DayModal'
 import { DayView } from './components/DayView'
+import { Login } from './components/Login'
 import { MonthCalendar } from './components/MonthCalendar'
 import { Setup, type SetupResult } from './components/Setup'
+import { SyncScreen } from './components/SyncScreen'
 import { ThemeToggle } from './components/ThemeToggle'
 import { WeekCalendar } from './components/WeekCalendar'
+import { useAuthSession } from './hooks/useAuthSession'
+import { useCloudSync } from './hooks/useCloudSync'
 import {
   addDays,
   formatDateLong,
@@ -15,7 +21,8 @@ import {
   toISO,
 } from './lib/date'
 import { planFromLog } from './lib/logs'
-import { loadState, saveState } from './lib/storage'
+import { clearState, loadState, saveState } from './lib/storage'
+import { supabase } from './lib/supabase'
 import { applyTheme, getInitialTheme, type Theme } from './lib/theme'
 import { iconBtn, secondaryBtnSm } from './lib/ui'
 import type { AppState, CalendarView, DayPlan, DayTab, DayType } from './types'
@@ -54,6 +61,7 @@ function applySchedule(current: AppState, result: SetupResult): AppState {
 }
 
 export default function App() {
+  const { configured, session, loading: authLoading } = useAuthSession()
   const [state, setState] = useState<AppState | null>(() => loadState())
   const [theme, setTheme] = useState<Theme>(() => getInitialTheme())
   const [view, setView] = useState<CalendarView>('week')
@@ -63,6 +71,13 @@ export default function App() {
   })
   const [modal, setModal] = useState<ModalRequest | null>(null)
   const [editingSchedule, setEditingSchedule] = useState(false)
+
+  const userId = session?.user.id ?? null
+  const {
+    phase: syncPhase,
+    status: syncStatus,
+    retry: retrySync,
+  } = useCloudSync({ enabled: configured, userId, state, setState })
 
   useEffect(() => {
     if (state) saveState(state)
@@ -78,6 +93,46 @@ export default function App() {
     setTheme((current) => (current === 'dark' ? 'light' : 'dark'))
   }
 
+  async function handleSignOut() {
+    try {
+      await supabase?.auth.signOut({ scope: 'local' })
+    } catch {
+      // Clear local data even if the sign-out request fails.
+    }
+    clearState()
+    setState(null)
+    setModal(null)
+    setEditingSchedule(false)
+  }
+
+  if (configured && authLoading) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-slate-50 dark:bg-slate-950">
+        <LoaderCircle
+          className="h-6 w-6 animate-spin text-indigo-500 dark:text-indigo-400"
+          aria-label="Loading"
+        />
+      </div>
+    )
+  }
+
+  if (configured && !session) {
+    return <Login theme={theme} onToggleTheme={toggleTheme} />
+  }
+
+  if (configured && session && syncPhase !== 'ready') {
+    return (
+      <SyncScreen
+        theme={theme}
+        onToggleTheme={toggleTheme}
+        error={syncPhase === 'error'}
+        email={session.user.email}
+        onRetry={retrySync}
+        onSignOut={() => void handleSignOut()}
+      />
+    )
+  }
+
   if (!state) {
     return (
       <div className="relative min-h-screen bg-gradient-to-b from-indigo-50 via-slate-50 to-slate-100 dark:from-slate-950 dark:via-slate-950 dark:to-slate-900">
@@ -85,19 +140,7 @@ export default function App() {
           <ThemeToggle theme={theme} onToggle={toggleTheme} />
         </div>
         <div className="mx-auto max-w-xl px-4 py-8 sm:py-14">
-          <div className="mb-6 flex items-center justify-center gap-3">
-            <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-indigo-600 text-white shadow-lg shadow-indigo-600/25 dark:bg-indigo-500 dark:shadow-indigo-500/30">
-              <Dumbbell className="h-6 w-6" />
-            </span>
-            <div>
-              <p className="text-lg font-bold tracking-tight text-slate-900 dark:text-white">
-                Workout Tracker
-              </p>
-              <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
-                Plan your week. Track your sets.
-              </p>
-            </div>
-          </div>
+          <Brand />
           <Setup onComplete={(result) => setState(createInitialState(result))} />
         </div>
       </div>
@@ -169,6 +212,13 @@ export default function App() {
               <span className="hidden sm:inline">Edit schedule</span>
               <span className="sm:hidden">Schedule</span>
             </button>
+            {configured && session && (
+              <AccountMenu
+                email={session.user.email ?? 'Account'}
+                status={syncStatus}
+                onSignOut={() => void handleSignOut()}
+              />
+            )}
           </div>
         </div>
       </header>
