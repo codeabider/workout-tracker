@@ -9,6 +9,7 @@ export interface ExerciseDef {
   name: string
   unit: Unit
   weightMode?: WeightMode
+  defaultWeight?: number
 }
 
 export interface PlanItem {

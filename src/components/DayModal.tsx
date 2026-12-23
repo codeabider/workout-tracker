@@ -457,12 +457,16 @@ function buildInitialWeights(
 ): Record<string, string[]> {
   const weights: Record<string, string[]> = {}
   for (const item of items) {
-    if (!getExercise(item.exerciseId)?.weightMode) continue
+    const definition = getExercise(item.exerciseId)
+    if (!definition?.weightMode) continue
     const saved = logSection?.results.find((result) => result.exerciseId === item.exerciseId)
     const cells: string[] = []
     for (let index = 0; index < item.sets; index += 1) {
-      const weight = saved?.weights?.[index]
-      cells.push(weight === null || weight === undefined ? '' : String(weight))
+      let raw = String(saved?.weights?.[index] ?? '')
+      if (!raw && definition.defaultWeight) {
+        raw = String(definition.defaultWeight)
+      }
+      cells.push(raw === '' ? '' : raw)
     }
     weights[item.exerciseId] = cells
   }
