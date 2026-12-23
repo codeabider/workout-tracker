@@ -1,11 +1,12 @@
-import { CalendarDays, Check, ListChecks, Pencil } from 'lucide-react'
-import { getExerciseName } from '../data/exercises'
+import { CalendarDays, Check, ListChecks, Pencil, Scale } from 'lucide-react'
+import { getExercise, getExerciseName } from '../data/exercises'
 import { WEEKDAY_LONG, isToday } from '../lib/date'
-import { formatSets, formatValues, unitLabel } from '../lib/format'
+import { formatResult, formatSets, unitLabel, weightModeLabel } from '../lib/format'
 import { buildDaySections, type EffectiveSection } from '../lib/plans'
 import { TYPE_META } from '../lib/typeMeta'
 import { primaryBtn, primaryBtnSm, secondaryBtnSm } from '../lib/ui'
 import type { DayPlan, DayTab, WorkoutLog } from '../types'
+import { BodyWeightInput } from './BodyWeightInput'
 import { TypeBadge } from './TypeBadge'
 
 interface DayViewProps {
@@ -13,24 +14,59 @@ interface DayViewProps {
   isWorkoutDay: boolean
   plans?: DayPlan[]
   log?: WorkoutLog
+  bodyWeight?: number
+  onSaveBodyWeight: (weight: number | null) => void
   onOpenDay: (date: Date, initialTab?: DayTab) => void
 }
 
-export function DayView({ date, isWorkoutDay, plans, log, onOpenDay }: DayViewProps) {
+export function DayView({
+  date,
+  isWorkoutDay,
+  plans,
+  log,
+  bodyWeight,
+  onSaveBodyWeight,
+  onOpenDay,
+}: DayViewProps) {
   const sections = buildDaySections(plans, log)
   const today = isToday(date)
+  const bodyWeightCard = (
+    <div className="flex items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white px-4 py-3 shadow-sm dark:border-slate-800 dark:bg-slate-900 dark:shadow-black/20">
+      <div className="flex min-w-0 items-center gap-2.5">
+        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600 dark:bg-indigo-500/10 dark:text-indigo-300">
+          <Scale className="h-5 w-5" />
+        </span>
+        <div className="min-w-0">
+          <p className="truncate text-sm font-semibold text-slate-800 dark:text-slate-100">
+            Body weight
+          </p>
+          <p className="truncate text-[11px] text-slate-400">
+            Optional daily check-in · kg
+          </p>
+        </div>
+      </div>
+      <BodyWeightInput
+        value={bodyWeight}
+        onSave={onSaveBodyWeight}
+        ariaLabel="Body weight for this day (kg)"
+      />
+    </div>
+  )
 
   if (!isWorkoutDay && sections.length === 0) {
     return (
-      <div className="mx-auto max-w-3xl rounded-3xl border border-dashed border-slate-300 bg-white/70 px-6 py-14 text-center dark:border-slate-700 dark:bg-slate-900/60">
-        <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-slate-100 text-slate-400 dark:bg-slate-800 dark:text-slate-500">
-          <CalendarDays className="h-6 w-6" />
-        </span>
-        <h3 className="mt-4 text-lg font-bold text-slate-900 dark:text-white">Rest day</h3>
-        <p className="mx-auto mt-1.5 max-w-md text-sm text-slate-500 dark:text-slate-400">
-          No workout is scheduled for {WEEKDAY_LONG[date.getDay()]}. Update your schedule from “Edit
-          schedule” whenever your routine changes.
-        </p>
+      <div className="mx-auto max-w-3xl space-y-4">
+        {bodyWeightCard}
+        <div className="rounded-3xl border border-dashed border-slate-300 bg-white/70 px-6 py-14 text-center dark:border-slate-700 dark:bg-slate-900/60">
+          <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-slate-100 text-slate-400 dark:bg-slate-800 dark:text-slate-500">
+            <CalendarDays className="h-6 w-6" />
+          </span>
+          <h3 className="mt-4 text-lg font-bold text-slate-900 dark:text-white">Rest day</h3>
+          <p className="mx-auto mt-1.5 max-w-md text-sm text-slate-500 dark:text-slate-400">
+            No workout is scheduled for {WEEKDAY_LONG[date.getDay()]}. Update your schedule from
+            “Edit schedule” whenever your routine changes.
+          </p>
+        </div>
       </div>
     )
   }
@@ -48,8 +84,10 @@ export function DayView({ date, isWorkoutDay, plans, log, onOpenDay }: DayViewPr
   const editLog = allLogged || !unloggedTrackable
 
   return (
-    <div className="mx-auto max-w-3xl overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900 dark:shadow-black/20">
-      <div
+    <div className="mx-auto max-w-3xl space-y-4">
+      {bodyWeightCard}
+      <div className="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900 dark:shadow-black/20">
+        <div
         className={`flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-5 py-4 dark:border-slate-800 sm:px-7 ${
           headerMeta ? headerMeta.softBg : 'bg-white dark:bg-slate-900'
         }`}
@@ -87,32 +125,33 @@ export function DayView({ date, isWorkoutDay, plans, log, onOpenDay }: DayViewPr
         </div>
       </div>
 
-      <div className="space-y-4 px-5 py-5 sm:px-7 sm:py-6">
-        {sections.length === 0 ? (
-          <div className="rounded-2xl border border-dashed border-slate-300 px-4 py-8 text-center dark:border-slate-700">
-            <p className="text-sm font-semibold text-slate-700 dark:text-slate-200">
-              No workout types planned yet
-            </p>
-            <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
-              Add a workout type and choose the exercises you want to do.
-            </p>
-            <button
-              type="button"
-              onClick={() => onOpenDay(date, 'plan')}
-              className={`${primaryBtn} mt-4`}
-            >
-              <Pencil className="h-4 w-4" /> Build plan
-            </button>
-          </div>
-        ) : (
-          sections.map((section) => (
-            <DaySectionCard
-              key={section.type}
-              section={section}
-              onOpenPlan={() => onOpenDay(date, 'plan')}
-            />
-          ))
-        )}
+        <div className="space-y-4 px-5 py-5 sm:px-7 sm:py-6">
+          {sections.length === 0 ? (
+            <div className="rounded-2xl border border-dashed border-slate-300 px-4 py-8 text-center dark:border-slate-700">
+              <p className="text-sm font-semibold text-slate-700 dark:text-slate-200">
+                No workout types planned yet
+              </p>
+              <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
+                Add a workout type and choose the exercises you want to do.
+              </p>
+              <button
+                type="button"
+                onClick={() => onOpenDay(date, 'plan')}
+                className={`${primaryBtn} mt-4`}
+              >
+                <Pencil className="h-4 w-4" /> Build plan
+              </button>
+            </div>
+          ) : (
+            sections.map((section) => (
+              <DaySectionCard
+                key={section.type}
+                section={section}
+                onOpenPlan={() => onOpenDay(date, 'plan')}
+              />
+            ))
+          )}
+        </div>
       </div>
     </div>
   )
@@ -156,24 +195,28 @@ function DaySectionCard({
               Completed
             </h3>
             <ul className="mt-2.5 divide-y divide-slate-100 rounded-2xl border border-slate-200 dark:divide-slate-800 dark:border-slate-700/80">
-              {logSection.results.map((result) => (
-                <li
-                  key={result.exerciseId}
-                  className="flex items-center justify-between gap-3 px-4 py-2.5"
-                >
-                  <span className="min-w-0">
-                    <span className="block truncate text-sm font-semibold text-slate-800 dark:text-slate-100">
-                      {result.exerciseName}
+              {logSection.results.map((result) => {
+                const weightMode = getExercise(result.exerciseId)?.weightMode
+                return (
+                  <li
+                    key={result.exerciseId}
+                    className="flex items-center justify-between gap-3 px-4 py-2.5"
+                  >
+                    <span className="min-w-0">
+                      <span className="block truncate text-sm font-semibold text-slate-800 dark:text-slate-100">
+                        {result.exerciseName}
+                      </span>
+                      <span className="block text-[11px] text-slate-400">
+                        {unitLabel(result.unit)}
+                        {weightMode ? ` · ${weightModeLabel(weightMode)}` : ''}
+                      </span>
                     </span>
-                    <span className="block text-[11px] text-slate-400">
-                      {unitLabel(result.unit)}
+                    <span className="text-right text-sm font-semibold tabular-nums text-slate-700 dark:text-slate-200">
+                      {formatResult(result)}
                     </span>
-                  </span>
-                  <span className="shrink-0 text-sm font-semibold tabular-nums text-slate-700 dark:text-slate-200">
-                    {formatValues(result.values)}
-                  </span>
-                </li>
-              ))}
+                  </li>
+                )
+              })}
             </ul>
           </div>
         )}

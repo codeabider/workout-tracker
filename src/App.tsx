@@ -6,6 +6,7 @@ import { DayModal } from './components/DayModal'
 import { DayView } from './components/DayView'
 import { Login } from './components/Login'
 import { MonthCalendar } from './components/MonthCalendar'
+import { ProgressView } from './components/ProgressView'
 import { Setup, type SetupResult } from './components/Setup'
 import { SyncScreen } from './components/SyncScreen'
 import { ThemeToggle } from './components/ThemeToggle'
@@ -48,9 +49,9 @@ interface ModalRequest {
   initialTab?: DayTab
 }
 
-const CALENDAR_VIEWS: CalendarView[] = ['day', 'week', 'month']
+const CALENDAR_VIEWS: CalendarView[] = ['day', 'week', 'month', 'progress']
 
-const EMPTY_STATE: AppState = { workoutDays: [], plans: {}, logs: {} }
+const EMPTY_STATE: AppState = { workoutDays: [], plans: {}, logs: {}, bodyWeights: {} }
 
 function typesForSchedule(state: AppState): Record<number, DayType[]> {
   const types: Record<number, DayType[]> = {}
@@ -81,7 +82,12 @@ function createInitialState(result: SetupResult, previous?: AppState | null): Ap
       })),
     )
   }
-  return { workoutDays: result.workoutDays, plans, logs: previous?.logs ?? {} }
+  return {
+    workoutDays: result.workoutDays,
+    plans,
+    logs: previous?.logs ?? {},
+    bodyWeights: previous?.bodyWeights ?? {},
+  }
 }
 
 function applySchedule(current: AppState, result: SetupResult): AppState {
@@ -161,6 +167,16 @@ export default function App() {
     setEditingSchedule(false)
   }
 
+  function saveBodyWeight(iso: string, weight: number | null) {
+    setState((current) => {
+      if (!current) return current
+      const bodyWeights = { ...(current.bodyWeights ?? {}) }
+      if (weight === null) delete bodyWeights[iso]
+      else bodyWeights[iso] = weight
+      return { ...current, bodyWeights }
+    })
+  }
+
   if (configured && authLoading) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-slate-50 dark:bg-slate-950">
@@ -217,7 +233,9 @@ export default function App() {
       ? formatWeekRange(weekStart, addDays(weekStart, 6))
       : view === 'month'
         ? formatMonthYear(anchorDate)
-        : formatDateLong(anchorDate)
+        : view === 'progress'
+          ? 'Progress'
+          : formatDateLong(anchorDate)
 
   function shiftPeriod(direction: -1 | 1) {
     if (view === 'day') {
@@ -287,32 +305,45 @@ export default function App() {
 
       <main className="mx-auto max-w-6xl px-4 py-5 sm:py-7">
         <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex min-w-0 items-center gap-2">
-            <button
-              type="button"
-              onClick={() => shiftPeriod(-1)}
-              aria-label="Previous"
-              className={iconBtn}
-            >
-              <ChevronLeft className="h-5 w-5" />
-            </button>
-            <h1 className="min-w-0 flex-1 truncate px-1 text-center text-lg font-bold tracking-tight text-slate-900 dark:text-white sm:min-w-[260px] sm:text-2xl">
-              {periodLabel}
-            </h1>
-            <button
-              type="button"
-              onClick={() => shiftPeriod(1)}
-              aria-label="Next"
-              className={iconBtn}
-            >
-              <ChevronRight className="h-5 w-5" />
-            </button>
-          </div>
+          {view === 'progress' ? (
+            <div className="flex min-w-0 items-baseline gap-3">
+              <h1 className="truncate text-lg font-bold tracking-tight text-slate-900 dark:text-white sm:text-2xl">
+                Progress
+              </h1>
+              <p className="hidden truncate text-xs text-slate-500 dark:text-slate-400 sm:block">
+                Body weight, strength, and weekly activity
+              </p>
+            </div>
+          ) : (
+            <div className="flex min-w-0 items-center gap-2">
+              <button
+                type="button"
+                onClick={() => shiftPeriod(-1)}
+                aria-label="Previous"
+                className={iconBtn}
+              >
+                <ChevronLeft className="h-5 w-5" />
+              </button>
+              <h1 className="min-w-0 flex-1 truncate px-1 text-center text-lg font-bold tracking-tight text-slate-900 dark:text-white sm:min-w-[260px] sm:text-2xl">
+                {periodLabel}
+              </h1>
+              <button
+                type="button"
+                onClick={() => shiftPeriod(1)}
+                aria-label="Next"
+                className={iconBtn}
+              >
+                <ChevronRight className="h-5 w-5" />
+              </button>
+            </div>
+          )}
 
           <div className="flex items-center justify-between gap-2 sm:justify-end">
-            <button type="button" onClick={goToToday} className={secondaryBtnSm}>
-              Today
-            </button>
+            {view !== 'progress' && (
+              <button type="button" onClick={goToToday} className={secondaryBtnSm}>
+                Today
+              </button>
+            )}
             <div className="inline-flex rounded-xl bg-slate-200/70 p-1 dark:bg-slate-800">
               {CALENDAR_VIEWS.map((option) => (
                 <button
@@ -356,7 +387,16 @@ export default function App() {
             isWorkoutDay={workoutDays.includes(anchorDate.getDay())}
             plans={state.plans[anchorDate.getDay()]}
             log={state.logs[toISO(anchorDate)]}
+            bodyWeight={state.bodyWeights[toISO(anchorDate)]}
+            onSaveBodyWeight={(weight) => saveBodyWeight(toISO(anchorDate), weight)}
             onOpenDay={openDay}
+          />
+        )}
+        {view === 'progress' && (
+          <ProgressView
+            bodyWeights={state.bodyWeights}
+            logs={state.logs}
+            onSaveBodyWeight={saveBodyWeight}
           />
         )}
       </main>
@@ -368,6 +408,10 @@ export default function App() {
           initialTab={modal.initialTab}
           plans={openPlans}
           log={openLog}
+          bodyWeight={openIso !== null ? state.bodyWeights[openIso] : undefined}
+          onSaveBodyWeight={(weight) => {
+            if (openIso !== null) saveBodyWeight(openIso, weight)
+          }}
           onSavePlan={(type, items) => {
             setState((current) => {
               if (!current) return current

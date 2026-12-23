@@ -3,55 +3,63 @@ import type { DayType, ExerciseDef } from '../types';
 export const EXERCISES: Record<DayType, ExerciseDef[]> = {
   strength: [
     { id: 'pull-ups', name: 'Pull-Ups', unit: 'reps' },
-    { id: 'dumbbell-floor-press', name: 'Dumbbell Floor Press', unit: 'reps' },
+    { id: 'dumbbell-floor-press', name: 'Dumbbell Floor Press', unit: 'reps', weightMode: 'per-hand' },
     {
       id: 'single-arm-dumbbell-row',
       name: 'Single-Arm Dumbbell Row',
       unit: 'reps',
+      weightMode: 'per-hand',
     },
     {
       id: 'ez-bar-romanian-deadlift',
       name: 'EZ-Bar Romanian Deadlift',
       unit: 'reps',
+      weightMode: 'total',
     },
     {
       id: 'dumbbell-lateral-raise',
       name: 'Dumbbell Lateral Raise',
       unit: 'reps',
+      weightMode: 'per-hand',
     },
     { id: 'ab-rollout', name: 'Ab Rollout', unit: 'reps' },
 
-    { id: 'ez-bar-squat', name: 'EZ-Bar Squat', unit: 'reps' },
-    { id: 'ez-bar-row', name: 'EZ-Bar Row', unit: 'reps' },
-    { id: 'ez-bar-glute-bridge', name: 'EZ-Bar Glute Bridge', unit: 'reps' },
+    { id: 'ez-bar-squat', name: 'EZ-Bar Squat', unit: 'reps', weightMode: 'total' },
+    { id: 'ez-bar-row', name: 'EZ-Bar Row', unit: 'reps', weightMode: 'total' },
+    { id: 'ez-bar-glute-bridge', name: 'EZ-Bar Glute Bridge', unit: 'reps', weightMode: 'total' },
     {
       id: 'dumbbell-standing-calf-raise',
       name: 'Dumbbell Standing Calf Raise',
       unit: 'reps',
+      weightMode: 'per-hand',
     },
-    { id: 'ez-bar-curl', name: 'EZ-Bar Curl', unit: 'reps' },
+    { id: 'ez-bar-curl', name: 'EZ-Bar Curl', unit: 'reps', weightMode: 'total' },
     {
       id: 'ez-bar-overhead-triceps-extension',
       name: 'EZ-Bar Overhead Triceps Extension',
       unit: 'reps',
+      weightMode: 'total',
     },
     {
       id: 'dumbbell-weighted-crunch',
       name: 'Dumbbell Weighted Crunch',
       unit: 'reps',
+      weightMode: 'per-hand',
     },
 
-    { id: 'dumbbell-fly', name: 'Dumbbell Fly', unit: 'reps' },
+    { id: 'dumbbell-fly', name: 'Dumbbell Fly', unit: 'reps', weightMode: 'per-hand' },
     {
       id: 'ez-bar-kneeling-shoulder-press',
       name: 'EZ-Bar Kneeling Shoulder Press',
       unit: 'reps',
+      weightMode: 'total',
     },
-    { id: 'dumbbell-hammer-curl', name: 'Dumbbell Hammer Curl', unit: 'reps' },
+    { id: 'dumbbell-hammer-curl', name: 'Dumbbell Hammer Curl', unit: 'reps', weightMode: 'per-hand' },
     {
       id: 'dumbbell-farmer-carry',
       name: 'Dumbbell Farmer Carry',
       unit: 'secs',
+      weightMode: 'per-hand',
     },
   ],
 

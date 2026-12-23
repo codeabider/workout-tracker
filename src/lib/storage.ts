@@ -9,7 +9,7 @@ import type {
   Unit,
   WorkoutLog,
 } from '../types'
-import { MON_FIRST } from './date'
+import { MON_FIRST, isValidISODate } from './date'
 import { isDayType } from './dayTypes'
 import { sortLogSections, sortPlans } from './plans'
 
@@ -94,7 +94,22 @@ function normalizeResult(raw: unknown): ExerciseResult | null {
   const values = rawValues.map((value) =>
     typeof value === 'number' && Number.isFinite(value) && value >= 0 ? value : null,
   )
-  return { exerciseId, exerciseName, unit, values }
+  let weights: (number | null)[] | undefined
+  if (definition?.weightMode && Array.isArray(raw.weights)) {
+    const rawWeights = raw.weights
+    const normalizedWeights = values.map((value, index) => {
+      const weight = rawWeights[index]
+      return value !== null && typeof weight === 'number' && Number.isFinite(weight) && weight > 0
+        ? Math.round(weight * 100) / 100
+        : null
+    })
+    if (normalizedWeights.some((weight) => weight !== null)) {
+      weights = normalizedWeights
+    }
+  }
+  const result: ExerciseResult = { exerciseId, exerciseName, unit, values }
+  if (weights) result.weights = weights
+  return result
 }
 
 function normalizeResults(raw: unknown): ExerciseResult[] {
@@ -155,6 +170,17 @@ function normalizeLogs(raw: unknown): Record<string, WorkoutLog> {
   return logs
 }
 
+function normalizeBodyWeights(raw: unknown): Record<string, number> {
+  if (!isRecord(raw)) return {}
+  const bodyWeights: Record<string, number> = {}
+  for (const [date, value] of Object.entries(raw)) {
+    if (!isValidISODate(date)) continue
+    if (typeof value !== 'number' || !Number.isFinite(value) || value <= 0) continue
+    bodyWeights[date] = Math.round(value * 100) / 100
+  }
+  return bodyWeights
+}
+
 export function normalizeState(raw: unknown): AppState | null {
   if (!isRecord(raw) || !Array.isArray(raw.workoutDays)) return null
 
@@ -169,6 +195,7 @@ export function normalizeState(raw: unknown): AppState | null {
     workoutDays,
     plans: normalizePlans(raw.plans),
     logs: normalizeLogs(raw.logs),
+    bodyWeights: normalizeBodyWeights(raw.bodyWeights),
   }
 }
 

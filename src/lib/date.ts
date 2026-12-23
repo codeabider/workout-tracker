@@ -50,6 +50,27 @@ export function toISO(date: Date): string {
   return `${date.getFullYear()}-${pad2(date.getMonth() + 1)}-${pad2(date.getDate())}`
 }
 
+export function parseISODate(value: string): Date | null {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value)
+  if (!match) return null
+  const year = Number(match[1])
+  const month = Number(match[2])
+  const day = Number(match[3])
+  const date = new Date(year, month - 1, day)
+  if (
+    date.getFullYear() !== year ||
+    date.getMonth() !== month - 1 ||
+    date.getDate() !== day
+  ) {
+    return null
+  }
+  return date
+}
+
+export function isValidISODate(value: string): boolean {
+  return parseISODate(value) !== null
+}
+
 export function addDays(date: Date, days: number): Date {
   return new Date(date.getFullYear(), date.getMonth(), date.getDate() + days)
 }
@@ -78,6 +99,10 @@ export function formatDateLong(date: Date): string {
 
 export function formatMonthYear(date: Date): string {
   return `${MONTH_LONG[date.getMonth()]} ${date.getFullYear()}`
+}
+
+export function formatMonthDay(date: Date): string {
+  return `${MONTH_SHORT[date.getMonth()]} ${date.getDate()}`
 }
 
 export function formatWeekRange(start: Date, end: Date): string {

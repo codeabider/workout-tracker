@@ -2,7 +2,12 @@ import { useEffect, useState } from 'react'
 import { Check, ListChecks, Pencil, Plus, Trash2, X } from 'lucide-react'
 import { getExercise } from '../data/exercises'
 import { WEEKDAY_LONG, formatDateLong } from '../lib/date'
-import { unitLabel } from '../lib/format'
+import {
+  parsePositiveDecimal,
+  sanitizeDecimalInput,
+  unitLabel,
+  weightModeLabel,
+} from '../lib/format'
 import { buildDaySections, type EffectiveSection } from '../lib/plans'
 import { DAY_TYPES, TYPE_META } from '../lib/typeMeta'
 import { dangerBtn, primaryBtn } from '../lib/ui'
@@ -15,6 +20,7 @@ import type {
   PlanItem,
   WorkoutLog,
 } from '../types'
+import { BodyWeightInput } from './BodyWeightInput'
 import { PlanEditor } from './PlanEditor'
 
 interface DayModalProps {
@@ -22,11 +28,13 @@ interface DayModalProps {
   initialTab?: DayTab
   plans: DayPlan[]
   log?: WorkoutLog
+  bodyWeight?: number
   onSavePlan: (type: DayType, items: PlanItem[]) => void
   onAddPlanType: (type: DayType) => void
   onRemovePlanType: (type: DayType) => void
   onSaveLogSection: (section: LogSection) => void
   onDeleteLogSection: (type: DayType) => void
+  onSaveBodyWeight: (weight: number | null) => void
   onClose: () => void
 }
 
@@ -45,11 +53,13 @@ export function DayModal({
   initialTab = 'auto',
   plans,
   log,
+  bodyWeight,
   onSavePlan,
   onAddPlanType,
   onRemovePlanType,
   onSaveLogSection,
   onDeleteLogSection,
+  onSaveBodyWeight,
   onClose,
 }: DayModalProps) {
   const sections = buildDaySections(plans, log)
@@ -294,6 +304,20 @@ export function DayModal({
         )}
 
         <div className="flex-1 overflow-y-auto px-5 py-5 sm:px-6">
+          <div className="mb-4 flex items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-slate-50/70 px-3.5 py-2.5 dark:border-slate-700/80 dark:bg-slate-800/40">
+            <div className="min-w-0">
+              <p className="text-sm font-semibold text-slate-800 dark:text-slate-100">
+                Body weight
+              </p>
+              <p className="text-[11px] text-slate-400">Optional daily check-in (kg)</p>
+            </div>
+            <BodyWeightInput
+              value={bodyWeight}
+              onSave={onSaveBodyWeight}
+              ariaLabel="Body weight (kg)"
+            />
+          </div>
+
           {showTrack ? (
             activeType && activeSection && activeSection.items.length > 0 ? (
               <TrackPanel
@@ -427,9 +451,30 @@ function buildInitialValues(items: PlanItem[], logSection?: LogSection): Record<
   return values
 }
 
+function buildInitialWeights(
+  items: PlanItem[],
+  logSection?: LogSection,
+): Record<string, string[]> {
+  const weights: Record<string, string[]> = {}
+  for (const item of items) {
+    if (!getExercise(item.exerciseId)?.weightMode) continue
+    const saved = logSection?.results.find((result) => result.exerciseId === item.exerciseId)
+    const cells: string[] = []
+    for (let index = 0; index < item.sets; index += 1) {
+      const weight = saved?.weights?.[index]
+      cells.push(weight === null || weight === undefined ? '' : String(weight))
+    }
+    weights[item.exerciseId] = cells
+  }
+  return weights
+}
+
 function TrackPanel({ type, items, logSection, onSave, onDelete }: TrackPanelProps) {
   const [values, setValues] = useState<Record<string, string[]>>(() =>
     buildInitialValues(items, logSection),
+  )
+  const [weights, setWeights] = useState<Record<string, string[]>>(() =>
+    buildInitialWeights(items, logSection),
   )
   const maxSets = Math.max(1, ...items.map((item) => item.sets))
   const setColumns = Array.from({ length: maxSets }, (_, index) => index)
@@ -444,6 +489,15 @@ function TrackPanel({ type, items, logSection, onSave, onDelete }: TrackPanelPro
     })
   }
 
+  function updateWeight(exerciseId: string, setIndex: number, raw: string) {
+    const cleaned = sanitizeDecimalInput(raw)
+    setWeights((prev) => {
+      const nextCells = [...(prev[exerciseId] ?? [])]
+      nextCells[setIndex] = cleaned
+      return { ...prev, [exerciseId]: nextCells }
+    })
+  }
+
   function save() {
     const results: ExerciseResult[] = items.map((item) => {
       const definition = getExercise(item.exerciseId)
@@ -454,12 +508,24 @@ function TrackPanel({ type, items, logSection, onSave, onDelete }: TrackPanelPro
         const parsedNumber = Number(raw)
         return Number.isFinite(parsedNumber) ? parsedNumber : null
       })
-      return {
+      const result: ExerciseResult = {
         exerciseId: item.exerciseId,
         exerciseName: definition?.name ?? item.exerciseId,
         unit: definition?.unit ?? 'reps',
         values: parsed,
       }
+      if (definition?.weightMode) {
+        const weightCells = weights[item.exerciseId] ?? []
+        const parsedWeights = parsed.map((value, index) => {
+          if (value === null) return null
+          const raw = weightCells[index]
+          return raw === undefined || raw === '' ? null : parsePositiveDecimal(raw)
+        })
+        if (parsedWeights.some((weight) => weight !== null)) {
+          result.weights = parsedWeights
+        }
+      }
+      return result
     })
     onSave({ type, results, savedAt: new Date().toISOString() })
   }
@@ -467,7 +533,8 @@ function TrackPanel({ type, items, logSection, onSave, onDelete }: TrackPanelPro
   return (
     <div>
       <p className="text-sm text-slate-500 dark:text-slate-400">
-        Enter what you completed for each set. Leave any set blank to skip it.
+        Enter what you completed for each set. Leave any set blank to skip it. For weighted
+        exercises, add the weight in kg for each set.
       </p>
 
       <div className="mt-3 overflow-x-auto rounded-2xl border border-slate-200 dark:border-slate-700/80">
@@ -476,7 +543,7 @@ function TrackPanel({ type, items, logSection, onSave, onDelete }: TrackPanelPro
             <tr className="bg-slate-50 text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:bg-slate-800/60 dark:text-slate-400">
               <th className="whitespace-nowrap px-3 py-2.5 text-left sm:px-4">Exercise</th>
               {setColumns.map((column) => (
-                <th key={column} className="min-w-[68px] px-2 py-2.5 text-center">
+                <th key={column} className="min-w-[72px] px-2 py-2.5 text-center">
                   Set {column + 1}
                 </th>
               ))}
@@ -487,27 +554,49 @@ function TrackPanel({ type, items, logSection, onSave, onDelete }: TrackPanelPro
               const definition = getExercise(item.exerciseId)
               const name = definition?.name ?? item.exerciseId
               const unit = definition?.unit ?? 'reps'
+              const weightMode = definition?.weightMode
               const cells = values[item.exerciseId] ?? []
+              const weightCells = weights[item.exerciseId] ?? []
               return (
                 <tr key={item.exerciseId} className="border-t border-slate-100 dark:border-slate-800">
                   <td className="px-3 py-2.5 sm:px-4">
                     <span className="block text-sm font-semibold text-slate-800 dark:text-slate-100">
                       {name}
                     </span>
-                    <span className="block text-[11px] text-slate-400">{unitLabel(unit)}</span>
+                    <span className="block text-[11px] text-slate-400">
+                      {unitLabel(unit)}
+                      {weightMode ? ` · ${weightModeLabel(weightMode)}` : ''}
+                    </span>
                   </td>
                   {setColumns.map((column) => (
                     <td key={column} className="px-1.5 py-2 text-center sm:px-2">
                       {column < item.sets ? (
-                        <input
-                          value={cells[column] ?? ''}
-                          onChange={(event) => updateValue(item.exerciseId, column, event.target.value)}
-                          inputMode="numeric"
-                          autoComplete="off"
-                          placeholder="–"
-                          aria-label={`${name} set ${column + 1}`}
-                          className="mx-auto block h-9 w-14 rounded-xl border border-slate-200 bg-white text-center text-sm font-semibold text-slate-800 outline-none transition placeholder:font-normal placeholder:text-slate-300 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100 dark:placeholder:text-slate-600 dark:focus:border-indigo-400 dark:focus:ring-indigo-500/20"
-                        />
+                        <div className="mx-auto flex w-16 flex-col gap-1">
+                          <input
+                            value={cells[column] ?? ''}
+                            onChange={(event) =>
+                              updateValue(item.exerciseId, column, event.target.value)
+                            }
+                            inputMode="numeric"
+                            autoComplete="off"
+                            placeholder="–"
+                            aria-label={`${name} set ${column + 1}`}
+                            className="mx-auto block h-9 w-16 rounded-xl border border-slate-200 bg-white px-1 text-center text-sm font-semibold text-slate-800 outline-none transition placeholder:font-normal placeholder:text-slate-300 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100 dark:placeholder:text-slate-600 dark:focus:border-indigo-400 dark:focus:ring-indigo-500/20"
+                          />
+                          {weightMode && (
+                            <input
+                              value={weightCells[column] ?? ''}
+                              onChange={(event) =>
+                                updateWeight(item.exerciseId, column, event.target.value)
+                              }
+                              inputMode="decimal"
+                              autoComplete="off"
+                              placeholder="kg"
+                              aria-label={`${name} set ${column + 1} weight (kg)`}
+                              className="mx-auto block h-8 w-16 rounded-xl border border-slate-200 bg-white px-1 text-center text-xs font-semibold text-slate-700 outline-none transition placeholder:font-normal placeholder:text-slate-300 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-200 dark:placeholder:text-slate-600 dark:focus:border-indigo-400 dark:focus:ring-indigo-500/20"
+                            />
+                          )}
+                        </div>
                       ) : (
                         <span className="text-slate-200 dark:text-slate-700">—</span>
                       )}

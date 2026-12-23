@@ -11,7 +11,9 @@ Live app: https://codeabider.github.io/workout-tracker/
 - **Daily recovery walk** shortcut in setup adds Recovery with a 1-set Post-Dinner Incline Walk plan to all 7 days while preserving existing strength/cardio plans
 - Day, Week, and Month views with prev/next navigation and Today shortcut
 - Per-type exercise checklist with set targets; rep exercises default to 3 sets and timed exercises (walking, cycling, stretching) default to 1 set
-- Set-by-set logging per workout type (leave any set blank to skip it)
+- Set-by-set logging per workout type, including per-set lifted weight (kg) for dumbbell and EZ-bar exercises (dumbbell weight is per hand; EZ-bar weight is total)
+- Optional daily body weight (kg) on the Day view, in the day modal, and for today in Progress
+- **Progress** view with three graphs: body-weight trend, per-exercise progress (total reps/minutes plus top-set weight trend and recent sessions), and weekly logged sessions by workout type
 - Dark theme by default, with a light/dark toggle
 - Local-first storage in `localStorage` (`workout-tracker:v1`); theme in `workout-tracker:theme`
 - Optional cloud sync: sign in with an email magic link, email + password, or Google account to keep your data in sync across devices
@@ -30,7 +32,7 @@ npm run preview
 
 ## Exercise catalog
 
-Edit `src/data/exercises.ts` to add or change exercises. Each exercise has an `id`, `name`, and `unit` (`reps`, `mins`, or `secs`).
+Edit `src/data/exercises.ts` to add or change exercises. Each exercise has an `id`, `name`, `unit` (`reps`, `mins`, or `secs`), and an optional `weightMode`: `per-hand` (dumbbell weight per hand) or `total` (EZ-bar total weight). Weighted exercises show a per-set kilogram input while logging.
 
 ## Cloud sync (Supabase)
 
