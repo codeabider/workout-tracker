@@ -3,52 +3,45 @@ import { Check, Minus, Plus } from 'lucide-react'
 import { EXERCISES } from '../data/exercises'
 import { unitTitle } from '../lib/format'
 import { primaryBtn } from '../lib/ui'
-import { DAY_TYPES, TYPE_META } from '../lib/typeMeta'
-import type { DayPlan, DayType } from '../types'
-
-type Drafts = Record<DayType, Record<string, number>>
+import type { DayType, PlanItem } from '../types'
 
 const MIN_SETS = 1
 const MAX_SETS = 10
 const DEFAULT_SETS = 3
 
-function initialDrafts(plan?: DayPlan): Drafts {
-  const drafts: Drafts = { strength: {}, cardio: {}, recovery: {} }
-  if (plan) {
-    for (const item of plan.items) {
-      drafts[plan.type][item.exerciseId] = item.sets
-    }
+function initialDraft(items: PlanItem[]): Record<string, number> {
+  const draft: Record<string, number> = {}
+  for (const item of items) {
+    draft[item.exerciseId] = item.sets
   }
-  return drafts
+  return draft
 }
 
 interface PlanEditorProps {
-  plan?: DayPlan
-  onSave: (plan: DayPlan) => void
+  type: DayType
+  items: PlanItem[]
+  onSave: (items: PlanItem[]) => void
 }
 
-export function PlanEditor({ plan, onSave }: PlanEditorProps) {
-  const [type, setType] = useState<DayType>(plan?.type ?? 'strength')
-  const [drafts, setDrafts] = useState<Drafts>(() => initialDrafts(plan))
-
-  const draft = drafts[type]
+export function PlanEditor({ type, items: savedItems, onSave }: PlanEditorProps) {
+  const [draft, setDraft] = useState<Record<string, number>>(() => initialDraft(savedItems))
   const exercises = EXERCISES[type]
 
   function toggle(exerciseId: string) {
-    setDrafts((prev) => {
-      const nextType = { ...prev[type] }
-      if (exerciseId in nextType) delete nextType[exerciseId]
-      else nextType[exerciseId] = DEFAULT_SETS
-      return { ...prev, [type]: nextType }
+    setDraft((prev) => {
+      const next = { ...prev }
+      if (exerciseId in next) delete next[exerciseId]
+      else next[exerciseId] = DEFAULT_SETS
+      return next
     })
   }
 
   function changeSets(exerciseId: string, delta: number) {
-    setDrafts((prev) => {
-      const current = prev[type][exerciseId]
+    setDraft((prev) => {
+      const current = prev[exerciseId]
       if (current === undefined) return prev
       const next = Math.min(MAX_SETS, Math.max(MIN_SETS, current + delta))
-      return { ...prev, [type]: { ...prev[type], [exerciseId]: next } }
+      return { ...prev, [exerciseId]: next }
     })
   }
 
@@ -59,37 +52,12 @@ export function PlanEditor({ plan, onSave }: PlanEditorProps) {
 
   function save() {
     if (items.length === 0) return
-    onSave({ type, items })
+    onSave(items)
   }
 
   return (
     <div>
-      <p className="text-xs font-bold uppercase tracking-wider text-slate-400">Workout type</p>
-      <div className="mt-2 grid grid-cols-3 gap-2">
-        {DAY_TYPES.map((option) => {
-          const meta = TYPE_META[option]
-          const Icon = meta.Icon
-          const active = option === type
-          return (
-            <button
-              key={option}
-              type="button"
-              aria-pressed={active}
-              onClick={() => setType(option)}
-              className={`flex flex-col items-center justify-center gap-1 rounded-xl border-2 px-2 py-2.5 text-xs font-semibold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-slate-900 sm:flex-row sm:gap-2 sm:text-sm ${
-                active
-                  ? meta.active
-                  : 'border-slate-200 bg-white text-slate-500 hover:border-slate-300 hover:text-slate-700 dark:border-slate-700 dark:bg-slate-800/60 dark:text-slate-400 dark:hover:border-slate-600 dark:hover:text-slate-200'
-              }`}
-            >
-              <Icon className="h-4 w-4" />
-              {meta.label}
-            </button>
-          )
-        })}
-      </div>
-
-      <div className="mt-5 flex items-center justify-between gap-2">
+      <div className="flex items-center justify-between gap-2">
         <p className="text-xs font-bold uppercase tracking-wider text-slate-400">Exercises</p>
         <p className="text-xs text-slate-400">Select exercises, then adjust sets</p>
       </div>

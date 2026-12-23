@@ -2,20 +2,21 @@ import { Check } from 'lucide-react'
 import { getExerciseName } from '../data/exercises'
 import { WEEKDAY_SHORT, addDays, isToday, toISO } from '../lib/date'
 import { formatValues } from '../lib/format'
+import { buildDaySections } from '../lib/plans'
 import type { DayPlan, DayTab, WorkoutLog } from '../types'
 import { TypeBadge } from './TypeBadge'
 
 interface WeekCalendarProps {
   weekStart: Date
   workoutDays: number[]
-  plans: Record<number, DayPlan>
+  plans: Record<number, DayPlan[]>
   logs: Record<string, WorkoutLog>
   onOpenDay: (date: Date, initialTab?: DayTab) => void
 }
 
 export function WeekCalendar({ weekStart, workoutDays, plans, logs, onOpenDay }: WeekCalendarProps) {
-  const days = Array.from({ length: 7 }, (_, index) => addDays(weekStart, index)).filter((date) =>
-    workoutDays.includes(date.getDay()),
+  const days = Array.from({ length: 7 }, (_, index) => addDays(weekStart, index)).filter(
+    (date) => workoutDays.includes(date.getDay()) || Boolean(logs[toISO(date)]),
   )
 
   return (
@@ -30,7 +31,7 @@ export function WeekCalendar({ weekStart, workoutDays, plans, logs, onOpenDay }:
             <DayColumn
               key={iso}
               date={date}
-              plan={plans[date.getDay()]}
+              plans={plans[date.getDay()] ?? []}
               log={logs[iso]}
               onOpen={() => onOpenDay(date)}
             />
@@ -43,15 +44,20 @@ export function WeekCalendar({ weekStart, workoutDays, plans, logs, onOpenDay }:
 
 interface DayColumnProps {
   date: Date
-  plan?: DayPlan
+  plans: DayPlan[]
   log?: WorkoutLog
   onOpen: () => void
 }
 
-function DayColumn({ date, plan, log, onOpen }: DayColumnProps) {
+function DayColumn({ date, plans, log, onOpen }: DayColumnProps) {
   const today = isToday(date)
-  const hasPlanItems = Boolean(plan && plan.items.length > 0)
-  const hint = log ? 'Edit log' : hasPlanItems ? 'Log workout' : 'Plan workout'
+  const sections = buildDaySections(plans, log)
+  const loggedCount = sections.filter((section) => section.logSection).length
+  const allLogged = sections.length > 0 && loggedCount === sections.length
+  const hasUnloggedTrackable = sections.some(
+    (section) => section.items.length > 0 && !section.logSection,
+  )
+  const hint = allLogged ? 'Edit log' : hasUnloggedTrackable ? 'Log workout' : 'Plan workout'
 
   return (
     <button
@@ -76,9 +82,16 @@ function DayColumn({ date, plan, log, onOpen }: DayColumnProps) {
             {date.getDate()}
           </p>
         </div>
-        {log ? (
+        {allLogged ? (
           <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2 py-0.5 text-[11px] font-bold text-emerald-700 dark:bg-emerald-400/15 dark:text-emerald-300">
             <Check className="h-3 w-3" strokeWidth={3} /> Logged
+          </span>
+        ) : loggedCount > 0 ? (
+          <span
+            title={`${loggedCount} of ${sections.length} sections logged`}
+            className="inline-flex items-center gap-0.5 rounded-full bg-emerald-50 px-1.5 py-0.5 text-[11px] font-bold text-emerald-700 dark:bg-emerald-400/15 dark:text-emerald-300"
+          >
+            <Check className="h-3 w-3" strokeWidth={3} /> {loggedCount}/{sections.length}
           </span>
         ) : today ? (
           <span className="rounded-full bg-indigo-600 px-2 py-0.5 text-[11px] font-bold text-white dark:bg-indigo-500">
@@ -87,45 +100,61 @@ function DayColumn({ date, plan, log, onOpen }: DayColumnProps) {
         ) : null}
       </div>
 
-      <div className="mt-3">
-        {plan ? (
-          <TypeBadge type={plan.type} />
-        ) : (
-          <span className="text-xs text-slate-400">No type set</span>
-        )}
-      </div>
-
-      <div className="mt-3 flex-1 border-t border-slate-100 pt-2.5 dark:border-slate-800">
-        {log ? (
-          <ul className="space-y-1.5">
-            {log.results.map((result) => (
-              <li key={result.exerciseId}>
-                <span className="block truncate text-xs font-semibold text-slate-700 dark:text-slate-200">
-                  {result.exerciseName}
-                </span>
-                <span className="block truncate text-xs tabular-nums text-slate-500 dark:text-slate-400">
-                  {formatValues(result.values)}
-                </span>
-              </li>
-            ))}
-          </ul>
-        ) : plan && hasPlanItems ? (
-          <ul className="space-y-1.5">
-            {plan.items.map((item) => (
-              <li key={item.exerciseId} className="flex items-baseline justify-between gap-2">
-                <span className="truncate text-xs font-medium text-slate-600 dark:text-slate-300">
-                  {getExerciseName(item.exerciseId)}
-                </span>
-                <span className="shrink-0 text-[11px] font-semibold text-slate-400">
-                  {item.sets} sets
-                </span>
-              </li>
-            ))}
-          </ul>
-        ) : (
+      <div className="mt-3 flex-1 space-y-2.5 border-t border-slate-100 pt-2.5 dark:border-slate-800">
+        {sections.length === 0 ? (
           <p className="text-xs leading-relaxed text-slate-400">
             No exercises yet. Open to build this day's plan.
           </p>
+        ) : (
+          sections.map((section) => (
+            <div key={section.type}>
+              <div className="flex items-center justify-between gap-2">
+                <TypeBadge type={section.type} />
+                {section.logSection && (
+                  <span
+                    title="Logged"
+                    className="inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-emerald-500 text-white"
+                  >
+                    <Check className="h-2.5 w-2.5" strokeWidth={4} />
+                  </span>
+                )}
+              </div>
+              <div className="mt-1.5">
+                {section.logSection ? (
+                  <ul className="space-y-1.5">
+                    {section.logSection.results.map((result) => (
+                      <li key={result.exerciseId}>
+                        <span className="block truncate text-xs font-semibold text-slate-700 dark:text-slate-200">
+                          {result.exerciseName}
+                        </span>
+                        <span className="block truncate text-xs tabular-nums text-slate-500 dark:text-slate-400">
+                          {formatValues(result.values)}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                ) : section.plannedItems.length > 0 ? (
+                  <ul className="space-y-1.5">
+                    {section.plannedItems.map((item) => (
+                      <li
+                        key={item.exerciseId}
+                        className="flex items-baseline justify-between gap-2"
+                      >
+                        <span className="truncate text-xs font-medium text-slate-600 dark:text-slate-300">
+                          {getExerciseName(item.exerciseId)}
+                        </span>
+                        <span className="shrink-0 text-[11px] font-semibold text-slate-400">
+                          {item.sets} sets
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <p className="text-[11px] leading-relaxed text-slate-400">No exercises yet</p>
+                )}
+              </div>
+            </div>
+          ))
         )}
       </div>
 

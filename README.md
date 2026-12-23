@@ -6,10 +6,11 @@ Live app: https://codeabider.github.io/workout-tracker/
 
 ## Features
 
-- Weekly schedule (Monday-first) with Strength, Cardio, or Recovery for each day
+- Weekly schedule (Monday-first) with one or more of Strength, Cardio, or Recovery for each day
+- Multiple workout types on the same day, each with its own plan and log
 - Day, Week, and Month views with prev/next navigation and Today shortcut
-- Exercise checklist with per-exercise set targets
-- Set-by-set logging (leave any set blank to skip it)
+- Per-type exercise checklist with set targets
+- Set-by-set logging per workout type (leave any set blank to skip it)
 - Dark theme by default, with a light/dark toggle
 - Local-first storage in `localStorage` (`workout-tracker:v1`); theme in `workout-tracker:theme`
 - Optional cloud sync: sign in with an email magic link or Google account to keep your data in sync across devices

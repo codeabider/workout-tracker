@@ -25,16 +25,20 @@ export interface ExerciseResult {
   values: (number | null)[]
 }
 
-export interface WorkoutLog {
-  date: string
-  dayType: DayType
+export interface LogSection {
+  type: DayType
   results: ExerciseResult[]
   savedAt: string
 }
 
+export interface WorkoutLog {
+  date: string
+  sections: LogSection[]
+}
+
 export interface AppState {
   workoutDays: number[]
-  plans: Record<number, DayPlan>
+  plans: Record<number, DayPlan[]>
   logs: Record<string, WorkoutLog>
 }
 

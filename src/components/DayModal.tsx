@@ -1,39 +1,79 @@
 import { useEffect, useState } from 'react'
-import { Check, ListChecks, Pencil, Trash2, X } from 'lucide-react'
+import { Check, ListChecks, Pencil, Plus, Trash2, X } from 'lucide-react'
 import { getExercise } from '../data/exercises'
-import { formatDateLong, toISO } from '../lib/date'
+import { WEEKDAY_LONG, formatDateLong } from '../lib/date'
 import { unitLabel } from '../lib/format'
+import { buildDaySections, type EffectiveSection } from '../lib/plans'
+import { DAY_TYPES, TYPE_META } from '../lib/typeMeta'
 import { dangerBtn, primaryBtn } from '../lib/ui'
-import type { DayPlan, DayTab, ExerciseResult, WorkoutLog } from '../types'
+import type {
+  DayPlan,
+  DayTab,
+  DayType,
+  ExerciseResult,
+  LogSection,
+  PlanItem,
+  WorkoutLog,
+} from '../types'
 import { PlanEditor } from './PlanEditor'
-import { TypeBadge } from './TypeBadge'
 
 interface DayModalProps {
   date: Date
   initialTab?: DayTab
-  plan?: DayPlan
+  plans: DayPlan[]
   log?: WorkoutLog
-  onSavePlan: (plan: DayPlan) => void
-  onSaveLog: (log: WorkoutLog) => void
-  onDeleteLog: () => void
+  onSavePlan: (type: DayType, items: PlanItem[]) => void
+  onAddPlanType: (type: DayType) => void
+  onRemovePlanType: (type: DayType) => void
+  onSaveLogSection: (section: LogSection) => void
+  onDeleteLogSection: (type: DayType) => void
   onClose: () => void
+}
+
+function defaultActiveType(sections: EffectiveSection[]): DayType | null {
+  const withItems = sections.filter((section) => section.items.length > 0)
+  const preferred =
+    withItems.find((section) => !section.logSection) ??
+    withItems[0] ??
+    sections.find((section) => section.planned) ??
+    sections[0]
+  return preferred?.type ?? null
 }
 
 export function DayModal({
   date,
   initialTab = 'auto',
-  plan,
+  plans,
   log,
   onSavePlan,
-  onSaveLog,
-  onDeleteLog,
+  onAddPlanType,
+  onRemovePlanType,
+  onSaveLogSection,
+  onDeleteLogSection,
   onClose,
 }: DayModalProps) {
-  const hasPlanItems = Boolean(plan && plan.items.length > 0)
+  const sections = buildDaySections(plans, log)
+  const hasTrackableSections = sections.some((section) => section.items.length > 0)
   const [tab, setTab] = useState<'track' | 'plan'>(() => {
-    if (!hasPlanItems) return 'plan'
-    return initialTab === 'plan' ? 'plan' : 'track'
+    if (initialTab === 'plan') return 'plan'
+    return hasTrackableSections ? 'track' : 'plan'
   })
+  const [selectedType, setSelectedType] = useState<DayType | null>(() =>
+    defaultActiveType(sections),
+  )
+
+  const activeType =
+    selectedType && sections.some((section) => section.type === selectedType)
+      ? selectedType
+      : defaultActiveType(sections)
+  const activeSection = activeType
+    ? sections.find((section) => section.type === activeType)
+    : undefined
+  const activeLabel = activeType ? TYPE_META[activeType].label : 'workout'
+  const missingTypes = DAY_TYPES.filter(
+    (type) => !sections.some((section) => section.type === type),
+  )
+  const showTrack = tab === 'track' && hasTrackableSections
 
   useEffect(() => {
     function handleKeyDown(event: KeyboardEvent) {
@@ -51,7 +91,108 @@ export function DayModal({
     }
   }, [])
 
-  const showTrack = hasPlanItems && tab === 'track' && plan
+  function selectType(type: DayType) {
+    setSelectedType(type)
+    if (tab === 'track') {
+      const section = sections.find((entry) => entry.type === type)
+      if (!section || section.items.length === 0) setTab('plan')
+    }
+  }
+
+  function handleAddType(type: DayType) {
+    onAddPlanType(type)
+    setSelectedType(type)
+    setTab('plan')
+  }
+
+  function handleSavePlan(items: PlanItem[]) {
+    if (!activeType) return
+    onSavePlan(activeType, items)
+    setTab('track')
+  }
+
+  function handleRemoveType(type: DayType) {
+    const label = TYPE_META[type].label
+    const weekday = WEEKDAY_LONG[date.getDay()]
+    if (!window.confirm(`Remove ${label} from all ${weekday}s? Existing logs are kept.`)) return
+
+    const remaining = sections.filter(
+      (section) => section.type !== type || Boolean(section.logSection),
+    )
+    onRemovePlanType(type)
+    if (remaining.length === 0) {
+      onClose()
+      return
+    }
+
+    if (remaining.some((section) => section.type === type)) {
+      setSelectedType(type)
+      setTab('track')
+      return
+    }
+
+    const next = remaining.find((section) => section.planned) ?? remaining[0]
+    setSelectedType(next.type)
+    setTab(next.planned ? 'plan' : 'track')
+  }
+
+  function handleSaveSection(section: LogSection) {
+    onSaveLogSection(section)
+    const index = sections.findIndex((entry) => entry.type === section.type)
+    const rotated =
+      index >= 0 ? [...sections.slice(index + 1), ...sections.slice(0, index)] : sections
+    const next = rotated.find(
+      (entry) =>
+        entry.type !== section.type &&
+        entry.planned &&
+        entry.items.length > 0 &&
+        !entry.logSection,
+    )
+    if (next) {
+      setSelectedType(next.type)
+      setTab('track')
+    } else {
+      onClose()
+    }
+  }
+
+  function handleDeleteLogSection(type: DayType) {
+    const current = sections.find((section) => section.type === type)
+    if (!current) return
+
+    const remaining: EffectiveSection[] = sections
+      .filter((section) => section.type !== type || section.planned)
+      .map((section) =>
+        section.type === type
+          ? {
+              type: section.type,
+              planned: section.planned,
+              plannedItems: section.plannedItems,
+              items: section.plannedItems,
+            }
+          : section,
+      )
+    onDeleteLogSection(type)
+    if (remaining.length === 0) {
+      onClose()
+      return
+    }
+
+    const stillActive = remaining.find((section) => section.type === type)
+    if (stillActive) {
+      setSelectedType(type)
+      setTab(stillActive.items.length > 0 ? 'track' : 'plan')
+      return
+    }
+
+    const next =
+      remaining.find((section) => section.items.length > 0 && !section.logSection) ??
+      remaining.find((section) => section.items.length > 0) ??
+      remaining.find((section) => section.planned) ??
+      remaining[0]
+    setSelectedType(next.type)
+    setTab(next.items.length > 0 ? 'track' : 'plan')
+  }
 
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-6">
@@ -74,14 +215,40 @@ export function DayModal({
             <h2 className="mt-0.5 truncate text-lg font-bold tracking-tight text-slate-900 dark:text-white sm:text-xl">
               {formatDateLong(date)}
             </h2>
-            {plan && (
-              <div className="mt-1.5 flex items-center gap-2.5">
-                <TypeBadge type={plan.type} />
-                {log && (
-                  <span className="inline-flex items-center gap-1 text-xs font-bold text-emerald-600 dark:text-emerald-400">
-                    <Check className="h-3.5 w-3.5" strokeWidth={3} /> Logged
-                  </span>
-                )}
+            {sections.length > 0 && (
+              <div
+                className="mt-2.5 flex flex-wrap items-center gap-1.5"
+                role="group"
+                aria-label="Workout types"
+              >
+                {sections.map((section) => {
+                  const meta = TYPE_META[section.type]
+                  const Icon = meta.Icon
+                  const active = section.type === activeType
+                  const logged = Boolean(section.logSection)
+                  return (
+                    <button
+                      key={section.type}
+                      type="button"
+                      aria-pressed={active}
+                      onClick={() => selectType(section.type)}
+                      className={`inline-flex items-center gap-1.5 rounded-xl border-2 px-2.5 py-1.5 text-xs font-semibold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-slate-900 ${
+                        active
+                          ? meta.active
+                          : 'border-slate-200 bg-white text-slate-500 hover:border-slate-300 hover:text-slate-700 dark:border-slate-700 dark:bg-slate-800/60 dark:text-slate-400 dark:hover:border-slate-600 dark:hover:text-slate-200'
+                      }`}
+                    >
+                      <Icon className="h-4 w-4" />
+                      {meta.label}
+                      {logged && (
+                        <span className="inline-flex h-4 w-4 items-center justify-center rounded-full bg-emerald-500 text-white">
+                          <Check className="h-2.5 w-2.5" strokeWidth={4} />
+                          <span className="sr-only"> (logged)</span>
+                        </span>
+                      )}
+                    </button>
+                  )
+                })}
               </div>
             )}
           </div>
@@ -95,11 +262,12 @@ export function DayModal({
           </button>
         </div>
 
-        {hasPlanItems && (
+        {hasTrackableSections && (
           <div className="px-5 pt-4 sm:px-6">
             <div className="inline-flex rounded-xl bg-slate-100 p-1 dark:bg-slate-800">
               <button
                 type="button"
+                aria-pressed={tab === 'track'}
                 onClick={() => setTab('track')}
                 className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-semibold transition ${
                   tab === 'track'
@@ -111,6 +279,7 @@ export function DayModal({
               </button>
               <button
                 type="button"
+                aria-pressed={tab === 'plan'}
                 onClick={() => setTab('plan')}
                 className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-semibold transition ${
                   tab === 'plan'
@@ -126,28 +295,108 @@ export function DayModal({
 
         <div className="flex-1 overflow-y-auto px-5 py-5 sm:px-6">
           {showTrack ? (
-            <TrackPanel
-              key={JSON.stringify(plan)}
-              date={date}
-              plan={plan}
-              log={log}
-              onSaveLog={onSaveLog}
-              onDeleteLog={onDeleteLog}
-            />
+            activeType && activeSection && activeSection.items.length > 0 ? (
+              <TrackPanel
+                key={`${activeType}-${JSON.stringify(activeSection.items)}-${activeSection.logSection?.savedAt ?? 'none'}`}
+                type={activeType}
+                items={activeSection.items}
+                logSection={activeSection.logSection}
+                onSave={handleSaveSection}
+                onDelete={() => handleDeleteLogSection(activeType)}
+              />
+            ) : (
+              <div className="rounded-2xl border border-dashed border-slate-300 px-4 py-8 text-center dark:border-slate-700">
+                <p className="text-sm font-semibold text-slate-700 dark:text-slate-200">
+                  No exercises planned for {activeLabel} yet
+                </p>
+                <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
+                  Pick the exercises and sets you want to track for this type.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => setTab('plan')}
+                  className={`${primaryBtn} mt-4`}
+                >
+                  <Pencil className="h-4 w-4" /> Plan {activeLabel}
+                </button>
+              </div>
+            )
           ) : (
             <>
-              {!hasPlanItems && (
-                <p className="mb-4 rounded-xl bg-indigo-50 px-3.5 py-2.5 text-xs font-medium leading-relaxed text-indigo-700 dark:bg-indigo-500/10 dark:text-indigo-300">
-                  Pick the exercises and sets you plan to do for this day. You can start logging right after.
+              {missingTypes.length > 0 && (
+                <div className="mb-4 flex flex-wrap items-center gap-2 rounded-2xl border border-dashed border-slate-200 px-3 py-2.5 dark:border-slate-700/80">
+                  <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                    Add another workout type
+                  </span>
+                  {missingTypes.map((type) => {
+                    const meta = TYPE_META[type]
+                    const Icon = meta.Icon
+                    return (
+                      <button
+                        key={type}
+                        type="button"
+                        onClick={() => handleAddType(type)}
+                        className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-600 transition hover:border-slate-300 hover:bg-slate-50 hover:text-slate-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 dark:border-slate-700 dark:bg-slate-800/60 dark:text-slate-300 dark:hover:border-slate-600 dark:hover:bg-slate-800 dark:hover:text-white dark:focus-visible:ring-offset-slate-900"
+                      >
+                        <Icon className="h-3.5 w-3.5" />
+                        Add {meta.label}
+                      </button>
+                    )
+                  })}
+                </div>
+              )}
+
+              {activeSection && activeType ? (
+                activeSection.planned ? (
+                  <>
+                    {activeSection.plannedItems.length === 0 && (
+                      <p className="mb-4 rounded-xl bg-indigo-50 px-3.5 py-2.5 text-xs font-medium leading-relaxed text-indigo-700 dark:bg-indigo-500/10 dark:text-indigo-300">
+                        Pick the exercises and sets you plan to do for {activeLabel} on this day.
+                        You can start logging right after.
+                      </p>
+                    )}
+                    <PlanEditor
+                      key={activeType}
+                      type={activeType}
+                      items={activeSection.plannedItems}
+                      onSave={handleSavePlan}
+                    />
+                    <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-4 dark:border-slate-800">
+                      <p className="text-xs text-slate-400">
+                        Removing a type keeps logs already saved for it.
+                      </p>
+                      <button
+                        type="button"
+                        onClick={() => handleRemoveType(activeType)}
+                        className={dangerBtn}
+                      >
+                        <Trash2 className="h-4 w-4" /> Remove {activeLabel}
+                      </button>
+                    </div>
+                  </>
+                ) : (
+                  <div className="rounded-2xl border border-dashed border-slate-300 px-4 py-6 text-center dark:border-slate-700">
+                    <p className="text-sm font-semibold text-slate-700 dark:text-slate-200">
+                      {activeLabel} is not in your weekly schedule
+                    </p>
+                    <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
+                      It was logged on this day. Add it to every {WEEKDAY_LONG[date.getDay()]} to
+                      build a plan for it.
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => handleAddType(activeType)}
+                      className={`${primaryBtn} mt-4`}
+                    >
+                      <Plus className="h-4 w-4" /> Add to schedule
+                    </button>
+                  </div>
+                )
+              ) : (
+                <p className="rounded-2xl border border-dashed border-slate-300 px-4 py-6 text-center text-sm text-slate-500 dark:border-slate-700 dark:text-slate-400">
+                  No workout types planned for this day yet.
                 </p>
               )}
-              <PlanEditor
-                plan={plan}
-                onSave={(nextPlan) => {
-                  onSavePlan(nextPlan)
-                  setTab('track')
-                }}
-              />
             </>
           )}
         </div>
@@ -157,17 +406,17 @@ export function DayModal({
 }
 
 interface TrackPanelProps {
-  date: Date
-  plan: DayPlan
-  log?: WorkoutLog
-  onSaveLog: (log: WorkoutLog) => void
-  onDeleteLog: () => void
+  type: DayType
+  items: PlanItem[]
+  logSection?: LogSection
+  onSave: (section: LogSection) => void
+  onDelete: () => void
 }
 
-function buildInitialValues(plan: DayPlan, log?: WorkoutLog): Record<string, string[]> {
+function buildInitialValues(items: PlanItem[], logSection?: LogSection): Record<string, string[]> {
   const values: Record<string, string[]> = {}
-  for (const item of plan.items) {
-    const saved = log?.results.find((result) => result.exerciseId === item.exerciseId)
+  for (const item of items) {
+    const saved = logSection?.results.find((result) => result.exerciseId === item.exerciseId)
     const cells: string[] = []
     for (let index = 0; index < item.sets; index += 1) {
       const value = saved?.values[index]
@@ -178,9 +427,11 @@ function buildInitialValues(plan: DayPlan, log?: WorkoutLog): Record<string, str
   return values
 }
 
-function TrackPanel({ date, plan, log, onSaveLog, onDeleteLog }: TrackPanelProps) {
-  const [values, setValues] = useState<Record<string, string[]>>(() => buildInitialValues(plan, log))
-  const maxSets = Math.max(1, ...plan.items.map((item) => item.sets))
+function TrackPanel({ type, items, logSection, onSave, onDelete }: TrackPanelProps) {
+  const [values, setValues] = useState<Record<string, string[]>>(() =>
+    buildInitialValues(items, logSection),
+  )
+  const maxSets = Math.max(1, ...items.map((item) => item.sets))
   const setColumns = Array.from({ length: maxSets }, (_, index) => index)
   const hasAnyValue = Object.values(values).some((cells) => cells.some((cell) => cell !== ''))
 
@@ -194,7 +445,7 @@ function TrackPanel({ date, plan, log, onSaveLog, onDeleteLog }: TrackPanelProps
   }
 
   function save() {
-    const results: ExerciseResult[] = plan.items.map((item) => {
+    const results: ExerciseResult[] = items.map((item) => {
       const definition = getExercise(item.exerciseId)
       const cells = values[item.exerciseId] ?? []
       const parsed: (number | null)[] = Array.from({ length: item.sets }, (_, index) => {
@@ -210,12 +461,7 @@ function TrackPanel({ date, plan, log, onSaveLog, onDeleteLog }: TrackPanelProps
         values: parsed,
       }
     })
-    onSaveLog({
-      date: toISO(date),
-      dayType: plan.type,
-      results,
-      savedAt: new Date().toISOString(),
-    })
+    onSave({ type, results, savedAt: new Date().toISOString() })
   }
 
   return (
@@ -237,7 +483,7 @@ function TrackPanel({ date, plan, log, onSaveLog, onDeleteLog }: TrackPanelProps
             </tr>
           </thead>
           <tbody>
-            {plan.items.map((item) => {
+            {items.map((item) => {
               const definition = getExercise(item.exerciseId)
               const name = definition?.name ?? item.exerciseId
               const unit = definition?.unit ?? 'reps'
@@ -248,9 +494,7 @@ function TrackPanel({ date, plan, log, onSaveLog, onDeleteLog }: TrackPanelProps
                     <span className="block text-sm font-semibold text-slate-800 dark:text-slate-100">
                       {name}
                     </span>
-                    <span className="block text-[11px] text-slate-400">
-                      {unitLabel(unit)}
-                    </span>
+                    <span className="block text-[11px] text-slate-400">{unitLabel(unit)}</span>
                   </td>
                   {setColumns.map((column) => (
                     <td key={column} className="px-1.5 py-2 text-center sm:px-2">
@@ -278,11 +522,11 @@ function TrackPanel({ date, plan, log, onSaveLog, onDeleteLog }: TrackPanelProps
 
       <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
         <div>
-          {log && (
+          {logSection && (
             <button
               type="button"
               onClick={() => {
-                if (window.confirm('Delete this log?')) onDeleteLog()
+                if (window.confirm(`Delete ${TYPE_META[type].label} log?`)) onDelete()
               }}
               className={dangerBtn}
             >
@@ -291,7 +535,7 @@ function TrackPanel({ date, plan, log, onSaveLog, onDeleteLog }: TrackPanelProps
           )}
         </div>
         <button type="button" onClick={save} disabled={!hasAnyValue} className={primaryBtn}>
-          <Check className="h-4 w-4" strokeWidth={3} /> Save log
+          <Check className="h-4 w-4" strokeWidth={3} /> {logSection ? 'Update log' : 'Save log'}
         </button>
       </div>
     </div>

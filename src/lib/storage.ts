@@ -1,20 +1,174 @@
-import type { AppState } from '../types'
+import { getExercise, getExerciseName } from '../data/exercises'
+import type {
+  AppState,
+  DayPlan,
+  DayType,
+  ExerciseResult,
+  LogSection,
+  PlanItem,
+  Unit,
+  WorkoutLog,
+} from '../types'
+import { MON_FIRST } from './date'
+import { isDayType } from './dayTypes'
+import { sortLogSections, sortPlans } from './plans'
 
 const STORAGE_KEY = 'workout-tracker:v1'
 const UPDATED_AT_KEY = 'workout-tracker:v1:updatedAt'
 
-export function normalizeState(raw: unknown): AppState | null {
-  if (!raw || typeof raw !== 'object') return null
-  const parsed = raw as Partial<AppState>
-  if (!parsed.workoutDays || !Array.isArray(parsed.workoutDays)) return null
-  const workoutDays = parsed.workoutDays.filter(
-    (day): day is number => typeof day === 'number' && Number.isInteger(day) && day >= 0 && day <= 6,
+const MIN_SETS = 1
+const MAX_SETS = 10
+const UNITS: Unit[] = ['reps', 'mins', 'secs']
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return Boolean(value) && typeof value === 'object' && !Array.isArray(value)
+}
+
+function normalizeSets(value: unknown): number | null {
+  if (typeof value !== 'number' || !Number.isFinite(value)) return null
+  return Math.min(MAX_SETS, Math.max(MIN_SETS, Math.round(value)))
+}
+
+function normalizePlanItem(raw: unknown): PlanItem | null {
+  if (!isRecord(raw)) return null
+  const exerciseId = typeof raw.exerciseId === 'string' ? raw.exerciseId.trim() : ''
+  const sets = normalizeSets(raw.sets)
+  if (!exerciseId || sets === null) return null
+  return { exerciseId, sets }
+}
+
+function normalizePlanItems(raw: unknown): PlanItem[] {
+  if (!Array.isArray(raw)) return []
+  const seen = new Set<string>()
+  const items: PlanItem[] = []
+  for (const entry of raw) {
+    const item = normalizePlanItem(entry)
+    if (!item || seen.has(item.exerciseId)) continue
+    seen.add(item.exerciseId)
+    items.push(item)
+  }
+  return items
+}
+
+function normalizePlanSections(raw: unknown): DayPlan[] {
+  const rawSections = Array.isArray(raw) ? raw : isRecord(raw) ? [raw] : []
+  const byType = new Map<DayType, DayPlan>()
+  for (const entry of rawSections) {
+    if (!isRecord(entry) || !isDayType(entry.type)) continue
+    if (byType.has(entry.type)) continue
+    byType.set(entry.type, { type: entry.type, items: normalizePlanItems(entry.items) })
+  }
+  return sortPlans([...byType.values()])
+}
+
+function normalizePlans(raw: unknown): Record<number, DayPlan[]> {
+  if (!isRecord(raw)) return {}
+  const plans: Record<number, DayPlan[]> = {}
+  for (const [key, value] of Object.entries(raw)) {
+    const day = Number(key)
+    if (!Number.isInteger(day) || day < 0 || day > 6) continue
+    const sections = normalizePlanSections(value)
+    if (sections.length === 0) continue
+    plans[day] = sections
+  }
+  return plans
+}
+
+function normalizeUnit(value: unknown, fallback: Unit): Unit {
+  return UNITS.includes(value as Unit) ? (value as Unit) : fallback
+}
+
+function normalizeResult(raw: unknown): ExerciseResult | null {
+  if (!isRecord(raw)) return null
+  const exerciseId = typeof raw.exerciseId === 'string' ? raw.exerciseId.trim() : ''
+  if (!exerciseId) return null
+  const rawValues = Array.isArray(raw.values) ? raw.values : []
+  if (rawValues.length === 0) return null
+
+  const definition = getExercise(exerciseId)
+  const exerciseName =
+    typeof raw.exerciseName === 'string' && raw.exerciseName.trim()
+      ? raw.exerciseName
+      : (definition?.name ?? getExerciseName(exerciseId))
+  const unit = normalizeUnit(raw.unit, definition?.unit ?? 'reps')
+  const values = rawValues.map((value) =>
+    typeof value === 'number' && Number.isFinite(value) && value >= 0 ? value : null,
   )
-  if (workoutDays.length === 0) return null
+  return { exerciseId, exerciseName, unit, values }
+}
+
+function normalizeResults(raw: unknown): ExerciseResult[] {
+  if (!Array.isArray(raw)) return []
+  const seen = new Set<string>()
+  const results: ExerciseResult[] = []
+  for (const entry of raw) {
+    const result = normalizeResult(entry)
+    if (!result || seen.has(result.exerciseId)) continue
+    seen.add(result.exerciseId)
+    results.push(result)
+  }
+  return results
+}
+
+function normalizeLogSection(raw: unknown, fallbackDate: string): LogSection | null {
+  if (!isRecord(raw) || !isDayType(raw.type)) return null
+  const results = normalizeResults(raw.results)
+  if (results.length === 0) return null
+  const savedAt =
+    typeof raw.savedAt === 'string' && raw.savedAt ? raw.savedAt : `${fallbackDate}T00:00:00.000Z`
+  return { type: raw.type, results, savedAt }
+}
+
+function normalizeLog(key: string, raw: unknown): WorkoutLog | null {
+  if (!isRecord(raw)) return null
+
+  let rawSections: unknown[]
+  if (Array.isArray(raw.sections)) {
+    rawSections = raw.sections
+  } else if (isDayType(raw.dayType) && Array.isArray(raw.results)) {
+    rawSections = [
+      { type: raw.dayType, results: raw.results, savedAt: raw.savedAt },
+    ]
+  } else {
+    return null
+  }
+
+  const byType = new Map<DayType, LogSection>()
+  for (const entry of rawSections) {
+    const section = normalizeLogSection(entry, key)
+    if (!section || byType.has(section.type)) continue
+    byType.set(section.type, section)
+  }
+  const sections = sortLogSections([...byType.values()])
+  if (sections.length === 0) return null
+  return { date: key, sections }
+}
+
+function normalizeLogs(raw: unknown): Record<string, WorkoutLog> {
+  if (!isRecord(raw)) return {}
+  const logs: Record<string, WorkoutLog> = {}
+  for (const [key, value] of Object.entries(raw)) {
+    if (!key) continue
+    const log = normalizeLog(key, value)
+    if (log) logs[key] = log
+  }
+  return logs
+}
+
+export function normalizeState(raw: unknown): AppState | null {
+  if (!isRecord(raw) || !Array.isArray(raw.workoutDays)) return null
+
+  const selected = new Set(
+    raw.workoutDays.filter(
+      (day): day is number => typeof day === 'number' && Number.isInteger(day) && day >= 0 && day <= 6,
+    ),
+  )
+  const workoutDays = MON_FIRST.filter((day) => selected.has(day))
+
   return {
     workoutDays,
-    plans: parsed.plans && typeof parsed.plans === 'object' ? parsed.plans : {},
-    logs: parsed.logs && typeof parsed.logs === 'object' ? parsed.logs : {},
+    plans: normalizePlans(raw.plans),
+    logs: normalizeLogs(raw.logs),
   }
 }
 

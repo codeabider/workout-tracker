@@ -13,6 +13,7 @@ import { WeekCalendar } from './components/WeekCalendar'
 import { useAuthSession } from './hooks/useAuthSession'
 import { useCloudSync } from './hooks/useCloudSync'
 import {
+  MON_FIRST,
   addDays,
   formatDateLong,
   formatMonthYear,
@@ -20,12 +21,18 @@ import {
   startOfWeek,
   toISO,
 } from './lib/date'
-import { planFromLog } from './lib/logs'
+import {
+  addPlanType,
+  removePlanType,
+  setPlanForType,
+  sortLogSections,
+  sortPlans,
+} from './lib/plans'
 import { clearState, loadState, saveState } from './lib/storage'
 import { supabase } from './lib/supabase'
 import { applyTheme, getInitialTheme, type Theme } from './lib/theme'
 import { iconBtn, secondaryBtnSm } from './lib/ui'
-import type { AppState, CalendarView, DayPlan, DayTab, DayType } from './types'
+import type { AppState, CalendarView, DayPlan, DayTab, DayType, WorkoutLog } from './types'
 
 interface ModalRequest {
   date: Date
@@ -34,28 +41,40 @@ interface ModalRequest {
 
 const CALENDAR_VIEWS: CalendarView[] = ['day', 'week', 'month']
 
-function typesForSchedule(state: AppState): Record<number, DayType> {
-  const types: Record<number, DayType> = {}
+function typesForSchedule(state: AppState): Record<number, DayType[]> {
+  const types: Record<number, DayType[]> = {}
   for (const day of state.workoutDays) {
-    types[day] = state.plans[day]?.type ?? 'strength'
+    const planned = sortPlans(state.plans[day] ?? []).map((plan) => plan.type)
+    types[day] = planned.length > 0 ? planned : ['strength']
   }
   return types
 }
 
-function createInitialState(result: SetupResult): AppState {
-  const plans: Record<number, DayPlan> = {}
+function ensureWorkoutDay(days: number[], weekday: number): number[] {
+  if (days.includes(weekday)) return days
+  return MON_FIRST.filter((day) => day === weekday || days.includes(day))
+}
+
+function createInitialState(result: SetupResult, previous?: AppState | null): AppState {
+  const plans: Record<number, DayPlan[]> = {}
   for (const day of result.workoutDays) {
-    plans[day] = { type: result.types[day] ?? 'strength', items: [] }
+    const types = result.types[day]?.length ? result.types[day] : (['strength'] as DayType[])
+    plans[day] = sortPlans(types.map((type) => ({ type, items: [] })))
   }
-  return { workoutDays: result.workoutDays, plans, logs: {} }
+  return { workoutDays: result.workoutDays, plans, logs: previous?.logs ?? {} }
 }
 
 function applySchedule(current: AppState, result: SetupResult): AppState {
-  const plans: Record<number, DayPlan> = {}
+  const plans: Record<number, DayPlan[]> = {}
   for (const day of result.workoutDays) {
-    const type = result.types[day] ?? 'strength'
-    const previous = current.plans[day]
-    plans[day] = previous && previous.type === type ? previous : { type, items: [] }
+    const nextTypes = result.types[day]?.length
+      ? result.types[day]
+      : (['strength'] as DayType[])
+    const existing = current.plans[day] ?? []
+    const nextPlans = nextTypes.map(
+      (type) => existing.find((plan) => plan.type === type) ?? { type, items: [] },
+    )
+    plans[day] = sortPlans(nextPlans)
   }
   return { ...current, workoutDays: result.workoutDays, plans }
 }
@@ -133,7 +152,7 @@ export default function App() {
     )
   }
 
-  if (!state) {
+  if (!state || state.workoutDays.length === 0) {
     return (
       <div className="relative min-h-screen bg-gradient-to-b from-indigo-50 via-slate-50 to-slate-100 dark:from-slate-950 dark:via-slate-950 dark:to-slate-900">
         <div className="absolute right-4 top-4 sm:right-6 sm:top-6">
@@ -141,7 +160,7 @@ export default function App() {
         </div>
         <div className="mx-auto max-w-xl px-4 py-8 sm:py-14">
           <Brand />
-          <Setup onComplete={(result) => setState(createInitialState(result))} />
+          <Setup onComplete={(result) => setState((current) => createInitialState(result, current))} />
         </div>
       </div>
     )
@@ -179,10 +198,7 @@ export default function App() {
   const openIso = modal ? toISO(modal.date) : null
   const openWeekday = modal ? modal.date.getDay() : null
   const openLog = openIso !== null ? state.logs[openIso] : undefined
-  const openPlan =
-    openWeekday !== null
-      ? (state.plans[openWeekday] ?? (openLog ? planFromLog(openLog) : undefined))
-      : undefined
+  const openPlans = openWeekday !== null ? (state.plans[openWeekday] ?? []) : []
 
   return (
     <div className="min-h-screen bg-slate-50 dark:bg-slate-950">
@@ -292,7 +308,7 @@ export default function App() {
           <DayView
             date={anchorDate}
             isWorkoutDay={workoutDays.includes(anchorDate.getDay())}
-            plan={state.plans[anchorDate.getDay()]}
+            plans={state.plans[anchorDate.getDay()]}
             log={state.logs[toISO(anchorDate)]}
             onOpenDay={openDay}
           />
@@ -304,29 +320,69 @@ export default function App() {
           key={`${openIso}-${modal.initialTab ?? 'auto'}`}
           date={modal.date}
           initialTab={modal.initialTab}
-          plan={openPlan}
+          plans={openPlans}
           log={openLog}
-          onSavePlan={(nextPlan) => {
-            setState((current) =>
-              current
-                ? { ...current, plans: { ...current.plans, [openWeekday]: nextPlan } }
-                : current,
-            )
-          }}
-          onSaveLog={(nextLog) => {
-            setState((current) =>
-              current ? { ...current, logs: { ...current.logs, [openIso]: nextLog } } : current,
-            )
-            setModal(null)
-          }}
-          onDeleteLog={() => {
+          onSavePlan={(type, items) => {
             setState((current) => {
               if (!current) return current
+              const workoutDays = ensureWorkoutDay(current.workoutDays, openWeekday)
+              const plans = {
+                ...current.plans,
+                [openWeekday]: setPlanForType(current.plans[openWeekday] ?? [], type, items),
+              }
+              return { ...current, workoutDays, plans }
+            })
+          }}
+          onAddPlanType={(type) => {
+            setState((current) => {
+              if (!current) return current
+              const workoutDays = ensureWorkoutDay(current.workoutDays, openWeekday)
+              const plans = {
+                ...current.plans,
+                [openWeekday]: addPlanType(current.plans[openWeekday] ?? [], type),
+              }
+              return { ...current, workoutDays, plans }
+            })
+          }}
+          onRemovePlanType={(type) => {
+            setState((current) => {
+              if (!current) return current
+              const remaining = removePlanType(current.plans[openWeekday] ?? [], type)
+              const plans = { ...current.plans }
+              if (remaining.length === 0) delete plans[openWeekday]
+              else plans[openWeekday] = remaining
+              const workoutDays =
+                remaining.length === 0
+                  ? current.workoutDays.filter((day) => day !== openWeekday)
+                  : current.workoutDays
+              return { ...current, workoutDays, plans }
+            })
+          }}
+          onSaveLogSection={(section) => {
+            setState((current) => {
+              if (!current) return current
+              const existing = current.logs[openIso]
+              const sections = existing
+                ? existing.sections.filter((entry) => entry.type !== section.type)
+                : []
+              const nextLog: WorkoutLog = {
+                date: openIso,
+                sections: sortLogSections([...sections, section]),
+              }
+              return { ...current, logs: { ...current.logs, [openIso]: nextLog } }
+            })
+          }}
+          onDeleteLogSection={(type) => {
+            setState((current) => {
+              if (!current) return current
+              const existing = current.logs[openIso]
+              if (!existing) return current
+              const sections = existing.sections.filter((entry) => entry.type !== type)
               const logs = { ...current.logs }
-              delete logs[openIso]
+              if (sections.length === 0) delete logs[openIso]
+              else logs[openIso] = { ...existing, sections }
               return { ...current, logs }
             })
-            setModal(null)
           }}
           onClose={() => setModal(null)}
         />

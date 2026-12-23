@@ -7,14 +7,21 @@ import type { DayType } from '../types'
 
 export interface SetupResult {
   workoutDays: number[]
-  types: Record<number, DayType>
+  types: Record<number, DayType[]>
 }
 
 interface SetupProps {
   initialDays?: number[]
-  initialTypes?: Record<number, DayType>
+  initialTypes?: Record<number, DayType[]>
   onComplete: (result: SetupResult) => void
   onCancel?: () => void
+}
+
+const DEFAULT_TYPE: DayType = 'strength'
+
+function canonicalTypes(types?: DayType[]): DayType[] {
+  const selected = new Set<DayType>(types && types.length > 0 ? types : [DEFAULT_TYPE])
+  return DAY_TYPES.filter((type) => selected.has(type))
 }
 
 export function Setup({ initialDays, initialTypes, onComplete, onCancel }: SetupProps) {
@@ -23,7 +30,13 @@ export function Setup({ initialDays, initialTypes, onComplete, onCancel }: Setup
   const [selected, setSelected] = useState<number[]>(() =>
     MON_FIRST.filter((day) => initialDays?.includes(day)),
   )
-  const [types, setTypes] = useState<Record<number, DayType>>(() => ({ ...(initialTypes ?? {}) }))
+  const [types, setTypes] = useState<Record<number, DayType[]>>(() => {
+    const initial: Record<number, DayType[]> = {}
+    for (const day of initialDays ?? []) {
+      initial[day] = canonicalTypes(initialTypes?.[day])
+    }
+    return initial
+  })
 
   const orderedSelected = MON_FIRST.filter((day) => selected.includes(day))
 
@@ -31,10 +44,21 @@ export function Setup({ initialDays, initialTypes, onComplete, onCancel }: Setup
     setSelected((prev) => (prev.includes(day) ? prev.filter((item) => item !== day) : [...prev, day]))
   }
 
+  function toggleType(day: number, type: DayType) {
+    setTypes((prev) => {
+      const current = canonicalTypes(prev[day])
+      if (current.includes(type)) {
+        if (current.length === 1) return prev
+        return { ...prev, [day]: current.filter((item) => item !== type) }
+      }
+      return { ...prev, [day]: canonicalTypes([...current, type]) }
+    })
+  }
+
   function finish() {
-    const finalTypes: Record<number, DayType> = {}
+    const finalTypes: Record<number, DayType[]> = {}
     for (const day of orderedSelected) {
-      finalTypes[day] = types[day] ?? 'strength'
+      finalTypes[day] = canonicalTypes(types[day])
     }
     onComplete({ workoutDays: orderedSelected, types: finalTypes })
   }
@@ -47,12 +71,12 @@ export function Setup({ initialDays, initialTypes, onComplete, onCancel }: Setup
             {isEditing ? 'Schedule' : `Step ${step === 'days' ? 1 : 2} of 2`}
           </p>
           <h2 className="mt-1 text-xl font-bold tracking-tight text-slate-900 dark:text-white sm:text-2xl">
-            {step === 'days' ? 'Which days do you work out?' : 'What kind of workout is each day?'}
+            {step === 'days' ? 'Which days do you work out?' : 'What kinds of workouts are on each day?'}
           </h2>
           <p className="mt-1.5 text-sm text-slate-500 dark:text-slate-400">
             {step === 'days'
               ? 'Pick the days you usually train. Your schedule is saved on this device.'
-              : 'Choose strength, cardio, or recovery for every selected day. You can change this later.'}
+              : 'Choose one or more types for every selected day. You can change this later.'}
           </p>
         </div>
         {onCancel && (
@@ -120,39 +144,50 @@ export function Setup({ initialDays, initialTypes, onComplete, onCancel }: Setup
       ) : (
         <>
           <div className="mt-6 space-y-2.5">
-            {orderedSelected.map((day) => (
-              <div
-                key={day}
-                className="flex flex-col gap-2.5 rounded-2xl border border-slate-200 bg-slate-50/60 p-3 dark:border-slate-700/80 dark:bg-slate-800/50 sm:flex-row sm:items-center sm:justify-between sm:p-4"
-              >
-                <p className="text-sm font-bold text-slate-900 dark:text-white">
-                  {WEEKDAY_LONG[day]}
-                </p>
-                <div className="grid grid-cols-3 gap-1.5">
-                  {DAY_TYPES.map((type) => {
-                    const meta = TYPE_META[type]
-                    const Icon = meta.Icon
-                    const active = (types[day] ?? 'strength') === type
-                    return (
-                      <button
-                        key={type}
-                        type="button"
-                        aria-pressed={active}
-                        onClick={() => setTypes((prev) => ({ ...prev, [day]: type }))}
-                        className={`inline-flex items-center justify-center gap-1.5 rounded-xl border-2 px-2.5 py-2 text-xs font-semibold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-slate-900 ${
-                          active
-                            ? meta.active
-                            : 'border-transparent bg-white text-slate-500 hover:border-slate-200 hover:text-slate-700 dark:bg-slate-900 dark:text-slate-400 dark:hover:border-slate-600 dark:hover:text-slate-200'
-                        }`}
-                      >
-                        <Icon className="h-4 w-4" />
-                        {meta.label}
-                      </button>
-                    )
-                  })}
+            {orderedSelected.map((day) => {
+              const dayTypes = canonicalTypes(types[day])
+              return (
+                <div
+                  key={day}
+                  className="flex flex-col gap-2.5 rounded-2xl border border-slate-200 bg-slate-50/60 p-3 dark:border-slate-700/80 dark:bg-slate-800/50 sm:flex-row sm:items-center sm:justify-between sm:p-4"
+                >
+                  <div className="min-w-0">
+                    <p className="text-sm font-bold text-slate-900 dark:text-white">
+                      {WEEKDAY_LONG[day]}
+                    </p>
+                    <p className="text-[11px] font-medium text-slate-400">
+                      {dayTypes.length} type{dayTypes.length === 1 ? '' : 's'} selected
+                    </p>
+                  </div>
+                  <div className="grid grid-cols-3 gap-1.5">
+                    {DAY_TYPES.map((type) => {
+                      const meta = TYPE_META[type]
+                      const Icon = meta.Icon
+                      const active = dayTypes.includes(type)
+                      const locked = active && dayTypes.length === 1
+                      return (
+                        <button
+                          key={type}
+                          type="button"
+                          aria-pressed={active}
+                          aria-disabled={locked}
+                          title={locked ? 'Each day needs at least one workout type' : undefined}
+                          onClick={() => toggleType(day, type)}
+                          className={`inline-flex items-center justify-center gap-1.5 rounded-xl border-2 px-2.5 py-2 text-xs font-semibold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-slate-900 ${
+                            active
+                              ? meta.active
+                              : 'border-transparent bg-white text-slate-500 hover:border-slate-200 hover:text-slate-700 dark:bg-slate-900 dark:text-slate-400 dark:hover:border-slate-600 dark:hover:text-slate-200'
+                          }`}
+                        >
+                          <Icon className="h-4 w-4" />
+                          {meta.label}
+                        </button>
+                      )
+                    })}
+                  </div>
                 </div>
-              </div>
-            ))}
+              )
+            })}
           </div>
 
           <div className="mt-6 flex items-center justify-between gap-3 border-t border-slate-100 pt-5 dark:border-slate-800">

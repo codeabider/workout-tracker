@@ -1,5 +1,8 @@
 import { Dumbbell, HeartPulse, Leaf, type LucideIcon } from 'lucide-react'
 import type { DayType } from '../types'
+import { DAY_TYPES } from './dayTypes'
+
+export { DAY_TYPES }
 
 interface TypeMeta {
   label: string
@@ -12,8 +15,6 @@ interface TypeMeta {
   active: string
   cellTint: string
 }
-
-export const DAY_TYPES: DayType[] = ['strength', 'cardio', 'recovery']
 
 export const TYPE_META: Record<DayType, TypeMeta> = {
   strength: {

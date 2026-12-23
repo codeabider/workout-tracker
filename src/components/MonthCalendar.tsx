@@ -1,12 +1,13 @@
 import { Check } from 'lucide-react'
 import { WEEKDAY_SHORT, isToday, toISO } from '../lib/date'
+import { buildDaySections } from '../lib/plans'
 import { TYPE_META } from '../lib/typeMeta'
 import type { DayPlan, DayTab, WorkoutLog } from '../types'
 
 interface MonthCalendarProps {
   anchorDate: Date
   workoutDays: number[]
-  plans: Record<number, DayPlan>
+  plans: Record<number, DayPlan[]>
   logs: Record<string, WorkoutLog>
   onOpenDay: (date: Date, initialTab?: DayTab) => void
 }
@@ -48,13 +49,16 @@ export function MonthCalendar({
           const date = new Date(year, month, dayNumber)
           const weekday = date.getDay()
           const iso = toISO(date)
-          const plan = plans[weekday]
+          const dayPlans = plans[weekday] ?? []
           const log = logs[iso]
+          const sections = buildDaySections(dayPlans, log)
           const isWorkoutDay = workoutDays.includes(weekday)
-          const activeType = plan?.type ?? log?.dayType
-          const meta = activeType ? TYPE_META[activeType] : undefined
-          const clickable = isWorkoutDay || Boolean(log)
+          const clickable = isWorkoutDay || Boolean(log) || dayPlans.length > 0
           const today = isToday(date)
+          const loggedCount = sections.filter((section) => section.logSection).length
+          const allLogged = sections.length > 0 && loggedCount === sections.length
+          const partial = loggedCount > 0 && !allLogged
+          const meta = sections.length === 1 ? TYPE_META[sections[0].type] : undefined
 
           const classes = [
             'flex min-h-[76px] flex-col rounded-2xl border p-1.5 text-left transition sm:min-h-[108px] sm:p-2',
@@ -63,9 +67,19 @@ export function MonthCalendar({
               : 'cursor-default',
             meta
               ? `${meta.cellTint} ${meta.border}`
-              : 'border-slate-100 bg-slate-50/60 dark:border-slate-800/70 dark:bg-slate-950/40',
-            today ? 'ring-2 ring-indigo-500 ring-offset-1 dark:ring-indigo-400 dark:ring-offset-slate-900' : '',
+              : clickable
+                ? 'border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-900'
+                : 'border-slate-100 bg-slate-50/60 dark:border-slate-800/70 dark:bg-slate-950/40',
+            today
+              ? 'ring-2 ring-indigo-500 ring-offset-1 dark:ring-indigo-400 dark:ring-offset-slate-900'
+              : '',
           ].join(' ')
+
+          const status = allLogged
+            ? ', logged'
+            : loggedCount > 0
+              ? `, ${loggedCount} of ${sections.length} logged`
+              : ''
 
           const content = (
             <>
@@ -81,24 +95,37 @@ export function MonthCalendar({
                 >
                   {dayNumber}
                 </span>
-                {log && (
+                {allLogged ? (
                   <span className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-emerald-500 text-white shadow-sm">
                     <Check className="h-3 w-3" strokeWidth={3} />
                   </span>
-                )}
+                ) : partial ? (
+                  <span className="inline-flex items-center rounded-full bg-emerald-50 px-1.5 py-0.5 text-[10px] font-bold text-emerald-700 dark:bg-emerald-400/15 dark:text-emerald-300">
+                    {loggedCount}/{sections.length}
+                  </span>
+                ) : null}
               </div>
 
-              <div className="mt-auto w-full pt-1.5">
-                {meta && (
-                  <span
-                    className={`flex items-center gap-1 text-[10px] font-bold sm:text-[11px] ${meta.text}`}
-                  >
-                    <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${meta.dot}`} />
-                    <span className="hidden truncate sm:inline">{meta.label}</span>
-                  </span>
-                )}
-                {log && (
-                  <span className="mt-0.5 hidden text-[10px] font-semibold text-emerald-600 dark:text-emerald-400 sm:block">
+              <div className="mt-auto w-full space-y-0.5 pt-1.5">
+                {sections.map((section) => {
+                  const sectionMeta = TYPE_META[section.type]
+                  const logged = Boolean(section.logSection)
+                  return (
+                    <span
+                      key={section.type}
+                      className={`flex items-center gap-1 text-[10px] font-bold sm:text-[11px] ${sectionMeta.text}`}
+                    >
+                      {logged ? (
+                        <Check className="h-3 w-3 shrink-0" strokeWidth={3} />
+                      ) : (
+                        <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${sectionMeta.dot}`} />
+                      )}
+                      <span className="hidden min-w-0 truncate sm:inline">{sectionMeta.label}</span>
+                    </span>
+                  )
+                })}
+                {allLogged && sections.length === 1 && (
+                  <span className="hidden text-[10px] font-semibold text-emerald-600 dark:text-emerald-400 sm:block">
                     Logged
                   </span>
                 )}
@@ -119,7 +146,7 @@ export function MonthCalendar({
               key={iso}
               type="button"
               onClick={() => onOpenDay(date)}
-              aria-label={`Open ${date.toDateString()}`}
+              aria-label={`Open ${date.toDateString()}${status}`}
               className={classes}
             >
               {content}
