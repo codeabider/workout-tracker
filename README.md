@@ -8,12 +8,14 @@ Live app: https://codeabider.github.io/workout-tracker/
 
 - Weekly schedule (Monday-first) with one or more of Strength, Cardio, or Recovery for each day
 - Multiple workout types on the same day, each with its own plan and log
+- **Daily recovery walk** shortcut in setup adds Recovery with a 1-set Post-Dinner Incline Walk plan to all 7 days while preserving existing strength/cardio plans
 - Day, Week, and Month views with prev/next navigation and Today shortcut
-- Per-type exercise checklist with set targets
+- Per-type exercise checklist with set targets; rep exercises default to 3 sets and timed exercises (walking, cycling, stretching) default to 1 set
 - Set-by-set logging per workout type (leave any set blank to skip it)
 - Dark theme by default, with a light/dark toggle
 - Local-first storage in `localStorage` (`workout-tracker:v1`); theme in `workout-tracker:theme`
-- Optional cloud sync: sign in with an email magic link or Google account to keep your data in sync across devices
+- Optional cloud sync: sign in with an email magic link, email + password, or Google account to keep your data in sync across devices
+- Set a password from the account menu while signed in, then use email + password sign-in on new devices
 - Delete all data from the account menu to reset your schedule, plans, and logs on every signed-in device
 
 ## Development
@@ -39,6 +41,11 @@ When `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` are set at build time, the
 3. In Authentication → URL Configuration, set the Site URL to `https://codeabider.github.io/workout-tracker/` and add redirect URLs for `https://codeabider.github.io/workout-tracker/**` and `http://localhost:5173/**`.
 4. Put the Project URL and `anon` public key in `.env.local` for local development, or in the repository's Actions variables (`VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`).
 5. Optional Google sign-in: enable the Google provider in Supabase (using a Google Cloud OAuth web client whose redirect URI is `https://<project-ref>.supabase.co/auth/v1/callback`) and set `VITE_GOOGLE_LOGIN=true`.
+
+## Sign-in notes
+
+- **Email rate limit:** Magic-link emails use Supabase's built-in email sender, which is limited to **2 emails per hour for the entire project**. `email rate limit exceeded` means that hourly email quota was used, not that there is a device/login limit. Configure custom SMTP in Supabase for production, or set a password from the account menu on a signed-in device and use password sign-in on other devices (no email needed).
+- **iOS home-screen web app:** An installed home-screen web app has its own storage separate from Safari, so it needs its own one-time sign-in. Password sign-in is the most reliable option there, since magic-link emails may open in Safari instead of the home-screen app.
 
 ## Deleting your data
 

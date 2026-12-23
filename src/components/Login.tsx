@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react'
-import { AlertCircle, LoaderCircle, Mail, MailCheck } from 'lucide-react'
+import { AlertCircle, KeyRound, LoaderCircle, Mail, MailCheck } from 'lucide-react'
 import { googleLoginEnabled, supabase } from '../lib/supabase'
 import type { Theme } from '../lib/theme'
 import { primaryBtn, secondaryBtn } from '../lib/ui'
@@ -46,6 +46,16 @@ function getRedirectUrl(): string {
   return new URL(import.meta.env.BASE_URL, window.location.origin).toString()
 }
 
+function describeAuthError(message: string): string {
+  if (/rate limit/i.test(message)) {
+    return 'Email rate limit reached. Supabase’s built-in email sender allows 2 sign-in emails per hour. Use password sign-in instead, or wait about an hour.'
+  }
+  if (/invalid login credentials/i.test(message)) {
+    return 'Incorrect email or password.'
+  }
+  return message
+}
+
 function GoogleIcon() {
   return (
     <svg viewBox="0 0 24 24" className="h-4 w-4" aria-hidden="true">
@@ -70,7 +80,9 @@ function GoogleIcon() {
 }
 
 export function Login({ theme, onToggleTheme }: LoginProps) {
+  const [mode, setMode] = useState<'magic' | 'password'>('magic')
   const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
   const [linkSentTo, setLinkSentTo] = useState<string | null>(null)
   const [sending, setSending] = useState(false)
   const [googleLoading, setGoogleLoading] = useState(false)
@@ -115,7 +127,7 @@ export function Login({ theme, onToggleTheme }: LoginProps) {
         options: { emailRedirectTo: getRedirectUrl() },
       })
       if (authError) {
-        setError(authError.message)
+        setError(describeAuthError(authError.message))
         return
       }
       setLinkSentTo(address)
@@ -124,6 +136,40 @@ export function Login({ theme, onToggleTheme }: LoginProps) {
     } finally {
       setSending(false)
     }
+  }
+
+  async function handlePasswordSignIn(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    if (!supabase) return
+    const address = email.trim()
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(address)) {
+      setError('Enter a valid email address.')
+      return
+    }
+    if (!password) {
+      setError('Enter your password.')
+      return
+    }
+    setError(null)
+    setSending(true)
+    try {
+      const { error: authError } = await supabase.auth.signInWithPassword({
+        email: address,
+        password,
+      })
+      if (authError) {
+        setError(describeAuthError(authError.message))
+      }
+    } catch {
+      setError('Could not reach the sign-in service. Check your connection and try again.')
+    } finally {
+      setSending(false)
+    }
+  }
+
+  function switchMode() {
+    setMode((current) => (current === 'magic' ? 'password' : 'magic'))
+    setError(null)
   }
 
   return (
@@ -208,7 +254,11 @@ export function Login({ theme, onToggleTheme }: LoginProps) {
               )}
 
               <form
-                onSubmit={(event) => void handleMagicLink(event)}
+                onSubmit={(event) =>
+                  void (mode === 'magic'
+                    ? handleMagicLink(event)
+                    : handlePasswordSignIn(event))
+                }
                 className={googleLoginEnabled ? '' : 'mt-6'}
                 noValidate
               >
@@ -229,18 +279,51 @@ export function Login({ theme, onToggleTheme }: LoginProps) {
                   className="mt-1.5 w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 dark:border-slate-700 dark:bg-slate-950/60 dark:text-white dark:placeholder:text-slate-500"
                   required
                 />
+                {mode === 'password' && (
+                  <>
+                    <label
+                      htmlFor="login-password"
+                      className="mt-4 block text-sm font-semibold text-slate-700 dark:text-slate-200"
+                    >
+                      Password
+                    </label>
+                    <input
+                      id="login-password"
+                      type="password"
+                      autoComplete="current-password"
+                      placeholder="Your password"
+                      value={password}
+                      onChange={(event) => setPassword(event.target.value)}
+                      className="mt-1.5 w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 dark:border-slate-700 dark:bg-slate-950/60 dark:text-white dark:placeholder:text-slate-500"
+                      required
+                    />
+                  </>
+                )}
                 <button type="submit" disabled={sending} className={`${primaryBtn} mt-4 w-full`}>
                   {sending ? (
                     <LoaderCircle className="h-4 w-4 animate-spin" />
-                  ) : (
+                  ) : mode === 'magic' ? (
                     <Mail className="h-4 w-4" />
+                  ) : (
+                    <KeyRound className="h-4 w-4" />
                   )}
-                  Send magic link
+                  {mode === 'magic' ? 'Send magic link' : 'Sign in with password'}
                 </button>
               </form>
               <p className="mt-4 text-center text-xs text-slate-400 dark:text-slate-500">
-                No password needed — we'll email you a one-time sign-in link.
+                {mode === 'magic'
+                  ? "No password needed — we'll email you a one-time sign-in link."
+                  : 'Use a password you set from the account menu on a signed-in device.'}
               </p>
+              <button
+                type="button"
+                onClick={switchMode}
+                className="mx-auto mt-2 block text-xs font-semibold text-indigo-600 underline-offset-2 hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 dark:text-indigo-400"
+              >
+                {mode === 'magic'
+                  ? 'Sign in with password instead'
+                  : 'Email me a magic link instead'}
+              </button>
             </>
           )}
         </div>
