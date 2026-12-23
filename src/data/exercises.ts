@@ -1,0 +1,80 @@
+import type { DayType, ExerciseDef } from '../types';
+
+export const EXERCISES: Record<DayType, ExerciseDef[]> = {
+  strength: [
+    { id: 'pull-ups', name: 'Pull-Ups', unit: 'reps' },
+    { id: 'dumbbell-floor-press', name: 'Dumbbell Floor Press', unit: 'reps' },
+    {
+      id: 'single-arm-dumbbell-row',
+      name: 'Single-Arm Dumbbell Row',
+      unit: 'reps',
+    },
+    {
+      id: 'ez-bar-romanian-deadlift',
+      name: 'EZ-Bar Romanian Deadlift',
+      unit: 'reps',
+    },
+    {
+      id: 'dumbbell-lateral-raise',
+      name: 'Dumbbell Lateral Raise',
+      unit: 'reps',
+    },
+    { id: 'ab-rollout', name: 'Ab Rollout', unit: 'reps' },
+
+    { id: 'ez-bar-squat', name: 'EZ-Bar Squat', unit: 'reps' },
+    { id: 'ez-bar-row', name: 'EZ-Bar Row', unit: 'reps' },
+    { id: 'ez-bar-glute-bridge', name: 'EZ-Bar Glute Bridge', unit: 'reps' },
+    {
+      id: 'dumbbell-standing-calf-raise',
+      name: 'Dumbbell Standing Calf Raise',
+      unit: 'reps',
+    },
+    { id: 'ez-bar-curl', name: 'EZ-Bar Curl', unit: 'reps' },
+    {
+      id: 'ez-bar-overhead-triceps-extension',
+      name: 'EZ-Bar Overhead Triceps Extension',
+      unit: 'reps',
+    },
+    {
+      id: 'dumbbell-weighted-crunch',
+      name: 'Dumbbell Weighted Crunch',
+      unit: 'reps',
+    },
+
+    { id: 'dumbbell-fly', name: 'Dumbbell Fly', unit: 'reps' },
+    {
+      id: 'ez-bar-kneeling-shoulder-press',
+      name: 'EZ-Bar Kneeling Shoulder Press',
+      unit: 'reps',
+    },
+    { id: 'dumbbell-hammer-curl', name: 'Dumbbell Hammer Curl', unit: 'reps' },
+    {
+      id: 'dumbbell-farmer-carry',
+      name: 'Dumbbell Farmer Carry',
+      unit: 'secs',
+    },
+  ],
+
+  cardio: [
+    { id: 'cycling', name: 'Cycling', unit: 'mins' },
+    { id: 'indoor-walking', name: 'Indoor Walking', unit: 'mins' },
+  ],
+
+  recovery: [
+    { id: 'stretching', name: 'Full-Body Stretching', unit: 'mins' },
+    { id: 'foam-rolling', name: 'Foam Rolling', unit: 'mins' },
+    { id: 'mobility-flow', name: 'Mobility Flow', unit: 'mins' },
+    { id: 'easy-walk', name: 'Easy Walk', unit: 'mins' },
+    { id: 'breathing', name: 'Breathing & Wind-Down', unit: 'mins' },
+  ],
+};
+
+const ALL_EXERCISES = Object.values(EXERCISES).flat();
+
+export function getExercise(id: string): ExerciseDef | undefined {
+  return ALL_EXERCISES.find((exercise) => exercise.id === id);
+}
+
+export function getExerciseName(id: string): string {
+  return getExercise(id)?.name ?? id;
+}

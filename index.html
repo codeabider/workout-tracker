@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#4f46e5" />
+    <script>
+      ;(function () {
+        try {
+          var stored = localStorage.getItem('workout-tracker:theme')
+          var dark = stored !== 'light'
+          document.documentElement.classList.toggle('dark', dark)
+          if (dark) document.documentElement.style.backgroundColor = '#020617'
+        } catch (error) {
+          document.documentElement.classList.add('dark')
+        }
+      })()
+    </script>
+    <title>Workout Tracker</title>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
