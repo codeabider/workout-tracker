@@ -1,7 +1,7 @@
 import { CalendarDays, Check, ListChecks, Pencil } from 'lucide-react'
 import { getExerciseName } from '../data/exercises'
 import { WEEKDAY_LONG, isToday } from '../lib/date'
-import { formatValues, unitLabel } from '../lib/format'
+import { formatSets, formatValues, unitLabel } from '../lib/format'
 import { buildDaySections, type EffectiveSection } from '../lib/plans'
 import { TYPE_META } from '../lib/typeMeta'
 import { primaryBtn, primaryBtnSm, secondaryBtnSm } from '../lib/ui'
@@ -193,7 +193,7 @@ function DaySectionCard({
                     {getExerciseName(item.exerciseId)}
                   </span>
                   <span className="shrink-0 text-xs font-semibold text-slate-500 dark:text-slate-400">
-                    {item.sets} sets
+                    {formatSets(item.sets)}
                   </span>
                 </li>
               ))}

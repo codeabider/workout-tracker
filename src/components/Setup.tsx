@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Check, ChevronLeft, X } from 'lucide-react'
+import { Check, ChevronLeft, Leaf, X } from 'lucide-react'
 import { MON_FIRST, WEEKDAY_LONG, WEEKDAY_SHORT } from '../lib/date'
 import { DAY_TYPES, TYPE_META } from '../lib/typeMeta'
 import { primaryBtn, secondaryBtn } from '../lib/ui'
@@ -8,6 +8,7 @@ import type { DayType } from '../types'
 export interface SetupResult {
   workoutDays: number[]
   types: Record<number, DayType[]>
+  dailyRecoveryWalk?: boolean
 }
 
 interface SetupProps {
@@ -37,8 +38,14 @@ export function Setup({ initialDays, initialTypes, onComplete, onCancel }: Setup
     }
     return initial
   })
+  const [dailyRecoveryWalk, setDailyRecoveryWalk] = useState(false)
 
   const orderedSelected = MON_FIRST.filter((day) => selected.includes(day))
+  const recoveryWalkApplied =
+    dailyRecoveryWalk &&
+    MON_FIRST.every(
+      (day) => selected.includes(day) && canonicalTypes(types[day]).includes('recovery'),
+    )
 
   function toggleDay(day: number) {
     setSelected((prev) => (prev.includes(day) ? prev.filter((item) => item !== day) : [...prev, day]))
@@ -55,12 +62,28 @@ export function Setup({ initialDays, initialTypes, onComplete, onCancel }: Setup
     })
   }
 
+  function addDailyRecoveryWalk() {
+    setSelected(MON_FIRST)
+    setTypes((prev) => {
+      const next = { ...prev }
+      for (const day of MON_FIRST) {
+        next[day] = canonicalTypes([...(prev[day] ?? []), 'recovery'])
+      }
+      return next
+    })
+    setDailyRecoveryWalk(true)
+  }
+
   function finish() {
     const finalTypes: Record<number, DayType[]> = {}
     for (const day of orderedSelected) {
       finalTypes[day] = canonicalTypes(types[day])
     }
-    onComplete({ workoutDays: orderedSelected, types: finalTypes })
+    onComplete({
+      workoutDays: orderedSelected,
+      types: finalTypes,
+      dailyRecoveryWalk,
+    })
   }
 
   return (
@@ -143,7 +166,35 @@ export function Setup({ initialDays, initialTypes, onComplete, onCancel }: Setup
         </>
       ) : (
         <>
-          <div className="mt-6 space-y-2.5">
+          <div className="mt-5 flex flex-col gap-3 rounded-2xl border border-emerald-200 bg-emerald-50/70 p-3.5 dark:border-emerald-400/25 dark:bg-emerald-400/10 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex items-start gap-2.5">
+              <Leaf className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-300" />
+              <div>
+                <p className="text-sm font-semibold text-slate-800 dark:text-slate-100">
+                  Daily recovery walk
+                </p>
+                <p className="mt-0.5 text-xs leading-relaxed text-slate-500 dark:text-slate-400">
+                  Adds Recovery + Post-Dinner Incline Walk (1 set) to all 7 days.
+                </p>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={addDailyRecoveryWalk}
+              disabled={recoveryWalkApplied}
+              aria-label="Add daily recovery walk to all 7 days"
+              className={`${secondaryBtn} shrink-0 px-3 py-2 text-xs`}
+            >
+              {recoveryWalkApplied ? (
+                <Check className="h-4 w-4" strokeWidth={3} />
+              ) : (
+                <Leaf className="h-4 w-4" />
+              )}
+              {recoveryWalkApplied ? 'Added to all 7 days' : 'Add to all 7 days'}
+            </button>
+          </div>
+
+          <div className="mt-2.5 space-y-2.5">
             {orderedSelected.map((day) => {
               const dayTypes = canonicalTypes(types[day])
               return (

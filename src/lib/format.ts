@@ -12,6 +12,10 @@ export function unitLabel(unit: Unit): string {
   return 'mins'
 }
 
+export function formatSets(count: number): string {
+  return `${count} set${count === 1 ? '' : 's'}`
+}
+
 export function unitTitle(unit: Unit): string {
   if (unit === 'reps') return 'Reps'
   if (unit === 'secs') return 'Seconds'

@@ -1,13 +1,18 @@
 import { useState } from 'react'
 import { Check, Minus, Plus } from 'lucide-react'
-import { EXERCISES } from '../data/exercises'
-import { unitTitle } from '../lib/format'
+import { EXERCISES, getExercise } from '../data/exercises'
+import { formatSets, unitTitle } from '../lib/format'
 import { primaryBtn } from '../lib/ui'
 import type { DayType, PlanItem } from '../types'
 
 const MIN_SETS = 1
 const MAX_SETS = 10
-const DEFAULT_SETS = 3
+const DEFAULT_REP_SETS = 3
+const DEFAULT_TIMED_SETS = 1
+
+function defaultSetsFor(exerciseId: string): number {
+  return getExercise(exerciseId)?.unit === 'reps' ? DEFAULT_REP_SETS : DEFAULT_TIMED_SETS
+}
 
 function initialDraft(items: PlanItem[]): Record<string, number> {
   const draft: Record<string, number> = {}
@@ -31,7 +36,7 @@ export function PlanEditor({ type, items: savedItems, onSave }: PlanEditorProps)
     setDraft((prev) => {
       const next = { ...prev }
       if (exerciseId in next) delete next[exerciseId]
-      else next[exerciseId] = DEFAULT_SETS
+      else next[exerciseId] = defaultSetsFor(exerciseId)
       return next
     })
   }
@@ -65,7 +70,7 @@ export function PlanEditor({ type, items: savedItems, onSave }: PlanEditorProps)
       <div className="mt-2 space-y-2">
         {exercises.map((exercise) => {
           const selected = exercise.id in draft
-          const sets = draft[exercise.id] ?? DEFAULT_SETS
+          const sets = draft[exercise.id] ?? defaultSetsFor(exercise.id)
           return (
             <div
               key={exercise.id}
@@ -112,7 +117,7 @@ export function PlanEditor({ type, items: savedItems, onSave }: PlanEditorProps)
                     <Minus className="h-4 w-4" />
                   </button>
                   <span className="w-14 text-center text-xs font-semibold tabular-nums text-slate-700 dark:text-slate-200">
-                    {sets} sets
+                    {formatSets(sets)}
                   </span>
                   <button
                     type="button"
@@ -134,7 +139,7 @@ export function PlanEditor({ type, items: savedItems, onSave }: PlanEditorProps)
         <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
           {items.length === 0
             ? 'Select at least one exercise'
-            : `${items.length} exercise${items.length === 1 ? '' : 's'} · ${totalSets} sets`}
+            : `${items.length} exercise${items.length === 1 ? '' : 's'} · ${formatSets(totalSets)}`}
         </p>
         <button type="button" onClick={save} disabled={items.length === 0} className={primaryBtn}>
           Save plan

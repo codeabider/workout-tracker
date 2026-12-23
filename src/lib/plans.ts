@@ -1,6 +1,14 @@
 import type { DayPlan, DayType, LogSection, PlanItem, WorkoutLog } from '../types'
 import { DAY_TYPES } from './dayTypes'
 
+export const DAILY_RECOVERY_WALK_ITEMS: PlanItem[] = [
+  { exerciseId: 'incline-walk', sets: 1 },
+]
+
+export function dailyRecoveryWalkItems(): PlanItem[] {
+  return DAILY_RECOVERY_WALK_ITEMS.map((item) => ({ ...item }))
+}
+
 export interface EffectiveSection {
   type: DayType
   planned: boolean

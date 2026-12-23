@@ -61,6 +61,7 @@ export const EXERCISES: Record<DayType, ExerciseDef[]> = {
   ],
 
   recovery: [
+    { id: 'incline-walk', name: 'Post-Dinner Incline Walk', unit: 'mins' },
     { id: 'stretching', name: 'Full-Body Stretching', unit: 'mins' },
     { id: 'foam-rolling', name: 'Foam Rolling', unit: 'mins' },
     { id: 'mobility-flow', name: 'Mobility Flow', unit: 'mins' },

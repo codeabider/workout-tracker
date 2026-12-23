@@ -23,6 +23,7 @@ import {
 } from './lib/date'
 import {
   addPlanType,
+  dailyRecoveryWalkItems,
   removePlanType,
   setPlanForType,
   sortLogSections,
@@ -32,7 +33,15 @@ import { clearState, loadState, saveState } from './lib/storage'
 import { supabase } from './lib/supabase'
 import { applyTheme, getInitialTheme, type Theme } from './lib/theme'
 import { iconBtn, secondaryBtnSm } from './lib/ui'
-import type { AppState, CalendarView, DayPlan, DayTab, DayType, WorkoutLog } from './types'
+import type {
+  AppState,
+  CalendarView,
+  DayPlan,
+  DayTab,
+  DayType,
+  PlanItem,
+  WorkoutLog,
+} from './types'
 
 interface ModalRequest {
   date: Date
@@ -57,11 +66,20 @@ function ensureWorkoutDay(days: number[], weekday: number): number[] {
   return MON_FIRST.filter((day) => day === weekday || days.includes(day))
 }
 
+function recoveryPlanItems(seedWalk: boolean | undefined, type: DayType): PlanItem[] {
+  return seedWalk && type === 'recovery' ? dailyRecoveryWalkItems() : []
+}
+
 function createInitialState(result: SetupResult, previous?: AppState | null): AppState {
   const plans: Record<number, DayPlan[]> = {}
   for (const day of result.workoutDays) {
     const types = result.types[day]?.length ? result.types[day] : (['strength'] as DayType[])
-    plans[day] = sortPlans(types.map((type) => ({ type, items: [] })))
+    plans[day] = sortPlans(
+      types.map((type) => ({
+        type,
+        items: recoveryPlanItems(result.dailyRecoveryWalk, type),
+      })),
+    )
   }
   return { workoutDays: result.workoutDays, plans, logs: previous?.logs ?? {} }
 }
@@ -73,9 +91,20 @@ function applySchedule(current: AppState, result: SetupResult): AppState {
       ? result.types[day]
       : (['strength'] as DayType[])
     const existing = current.plans[day] ?? []
-    const nextPlans = nextTypes.map(
-      (type) => existing.find((plan) => plan.type === type) ?? { type, items: [] },
-    )
+    const nextPlans = nextTypes.map((type) => {
+      const existingPlan = existing.find((plan) => plan.type === type)
+      if (!existingPlan) {
+        return { type, items: recoveryPlanItems(result.dailyRecoveryWalk, type) }
+      }
+      if (
+        result.dailyRecoveryWalk &&
+        type === 'recovery' &&
+        existingPlan.items.length === 0
+      ) {
+        return { type, items: dailyRecoveryWalkItems() }
+      }
+      return existingPlan
+    })
     plans[day] = sortPlans(nextPlans)
   }
   return { ...current, workoutDays: result.workoutDays, plans }

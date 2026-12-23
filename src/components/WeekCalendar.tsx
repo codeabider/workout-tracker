@@ -1,7 +1,7 @@
 import { Check } from 'lucide-react'
 import { getExerciseName } from '../data/exercises'
 import { WEEKDAY_SHORT, addDays, isToday, toISO } from '../lib/date'
-import { formatValues } from '../lib/format'
+import { formatSets, formatValues } from '../lib/format'
 import { buildDaySections } from '../lib/plans'
 import type { DayPlan, DayTab, WorkoutLog } from '../types'
 import { TypeBadge } from './TypeBadge'
@@ -144,7 +144,7 @@ function DayColumn({ date, plans, log, onOpen }: DayColumnProps) {
                           {getExerciseName(item.exerciseId)}
                         </span>
                         <span className="shrink-0 text-[11px] font-semibold text-slate-400">
-                          {item.sets} sets
+                          {formatSets(item.sets)}
                         </span>
                       </li>
                     ))}
