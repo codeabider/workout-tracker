@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react'
-import { Check, ListChecks, Pencil, Plus, Trash2, X } from 'lucide-react'
+import { Check, ListChecks, Pencil, Plus, Scale, Trash2, X } from 'lucide-react'
 import { getExercise } from '../data/exercises'
 import { WEEKDAY_LONG, formatDateLong } from '../lib/date'
 import {
+  formatSets,
   parsePositiveDecimal,
   sanitizeDecimalInput,
   unitLabel,
@@ -10,7 +11,7 @@ import {
 } from '../lib/format'
 import { buildDaySections, type EffectiveSection } from '../lib/plans'
 import { DAY_TYPES, TYPE_META } from '../lib/typeMeta'
-import { dangerBtn, primaryBtn } from '../lib/ui'
+import { dangerBtn, eyebrow, primaryBtn } from '../lib/ui'
 import type {
   DayPlan,
   DayTab,
@@ -207,7 +208,7 @@ export function DayModal({
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-6">
       <div
-        className="absolute inset-0 bg-slate-900/50 backdrop-blur-sm dark:bg-black/70"
+        className="anim-fade-in absolute inset-0 bg-black/45 backdrop-blur-md dark:bg-black/75"
         onClick={onClose}
         aria-hidden="true"
       />
@@ -215,74 +216,77 @@ export function DayModal({
         role="dialog"
         aria-modal="true"
         aria-label={`Workout for ${formatDateLong(date)}`}
-        className="relative z-10 flex max-h-[92vh] w-full flex-col overflow-hidden rounded-t-3xl border border-slate-200 bg-white shadow-2xl dark:border-slate-800 dark:bg-slate-900 dark:shadow-black/50 sm:max-h-[85vh] sm:max-w-2xl sm:rounded-3xl"
+        className="anim-sheet-in relative z-10 flex max-h-[92vh] w-full flex-col overflow-hidden rounded-t-[32px] border border-line/70 bg-surface shadow-pop sm:max-h-[86vh] sm:max-w-2xl sm:rounded-[32px]"
       >
-        <div className="flex items-start justify-between gap-4 border-b border-slate-100 px-5 pb-4 pt-5 dark:border-slate-800 sm:px-6">
-          <div className="min-w-0">
-            <p className="text-[11px] font-bold uppercase tracking-widest text-indigo-600 dark:text-indigo-400">
-              Workout day
-            </p>
-            <h2 className="mt-0.5 truncate text-lg font-bold tracking-tight text-slate-900 dark:text-white sm:text-xl">
-              {formatDateLong(date)}
-            </h2>
-            {sections.length > 0 && (
-              <div
-                className="mt-2.5 flex flex-wrap items-center gap-1.5"
-                role="group"
-                aria-label="Workout types"
-              >
-                {sections.map((section) => {
-                  const meta = TYPE_META[section.type]
-                  const Icon = meta.Icon
-                  const active = section.type === activeType
-                  const logged = Boolean(section.logSection)
-                  return (
-                    <button
-                      key={section.type}
-                      type="button"
-                      aria-pressed={active}
-                      onClick={() => selectType(section.type)}
-                      className={`inline-flex items-center gap-1.5 rounded-xl border-2 px-2.5 py-1.5 text-xs font-semibold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-slate-900 ${
-                        active
-                          ? meta.active
-                          : 'border-slate-200 bg-white text-slate-500 hover:border-slate-300 hover:text-slate-700 dark:border-slate-700 dark:bg-slate-800/60 dark:text-slate-400 dark:hover:border-slate-600 dark:hover:text-slate-200'
-                      }`}
-                    >
-                      <Icon className="h-4 w-4" />
-                      {meta.label}
-                      {logged && (
-                        <span className="inline-flex h-4 w-4 items-center justify-center rounded-full bg-emerald-500 text-white">
-                          <Check className="h-2.5 w-2.5" strokeWidth={4} />
-                          <span className="sr-only"> (logged)</span>
-                        </span>
-                      )}
-                    </button>
-                  )
-                })}
-              </div>
-            )}
+        <div className="mx-auto mt-2.5 h-1.5 w-10 shrink-0 rounded-full bg-line-strong sm:hidden" />
+
+        <div className="shrink-0 px-5 pb-4 pt-3.5 sm:px-7 sm:pb-5 sm:pt-6">
+          <div className="flex items-start justify-between gap-4">
+            <div className="min-w-0">
+              <p className={eyebrow}>Workout day</p>
+              <h2 className="mt-1 text-[23px] font-bold leading-tight tracking-[-0.03em] text-ink sm:text-[28px]">
+                {formatDateLong(date)}
+              </h2>
+            </div>
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label="Close"
+              className="-mr-1 -mt-1 flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-surface-2 text-ink-2 transition hover:bg-surface-3 hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+            >
+              <X className="h-[18px] w-[18px]" />
+            </button>
           </div>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Close"
-            className="rounded-full p-2 text-slate-400 transition hover:bg-slate-100 hover:text-slate-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 dark:hover:bg-slate-800 dark:hover:text-slate-200"
-          >
-            <X className="h-5 w-5" />
-          </button>
+
+          {sections.length > 0 && (
+            <div
+              className="mt-4 flex flex-wrap items-center gap-2"
+              role="group"
+              aria-label="Workout types"
+            >
+              {sections.map((section) => {
+                const meta = TYPE_META[section.type]
+                const Icon = meta.Icon
+                const active = section.type === activeType
+                const logged = Boolean(section.logSection)
+                return (
+                  <button
+                    key={section.type}
+                    type="button"
+                    aria-pressed={active}
+                    onClick={() => selectType(section.type)}
+                    className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-[13px] font-semibold transition duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-surface ${
+                      active
+                        ? `${meta.active} shadow-sm`
+                        : 'border-line/80 bg-surface text-ink-2 hover:border-line-strong hover:bg-surface-2 hover:text-ink'
+                    }`}
+                  >
+                    <Icon className="h-4 w-4" strokeWidth={2.2} />
+                    {meta.label}
+                    {logged && (
+                      <span className="inline-flex h-4 w-4 items-center justify-center rounded-full bg-emerald-500 text-white dark:bg-emerald-400 dark:text-emerald-950">
+                        <Check className="h-2.5 w-2.5" strokeWidth={4} />
+                        <span className="sr-only"> (logged)</span>
+                      </span>
+                    )}
+                  </button>
+                )
+              })}
+            </div>
+          )}
         </div>
 
         {hasTrackableSections && (
-          <div className="px-5 pt-4 sm:px-6">
-            <div className="inline-flex rounded-xl bg-slate-100 p-1 dark:bg-slate-800">
+          <div className="shrink-0 px-5 pb-3 sm:px-7">
+            <div className="inline-flex rounded-full bg-surface-2 p-1 ring-1 ring-line/60">
               <button
                 type="button"
                 aria-pressed={tab === 'track'}
                 onClick={() => setTab('track')}
-                className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-semibold transition ${
+                className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[13px] font-semibold transition duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
                   tab === 'track'
-                    ? 'bg-white text-slate-900 shadow-sm dark:bg-slate-700 dark:text-white'
-                    : 'text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200'
+                    ? 'bg-surface text-ink shadow-card'
+                    : 'text-ink-2 hover:text-ink'
                 }`}
               >
                 <ListChecks className="h-4 w-4" /> Track
@@ -291,10 +295,10 @@ export function DayModal({
                 type="button"
                 aria-pressed={tab === 'plan'}
                 onClick={() => setTab('plan')}
-                className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-semibold transition ${
+                className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[13px] font-semibold transition duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
                   tab === 'plan'
-                    ? 'bg-white text-slate-900 shadow-sm dark:bg-slate-700 dark:text-white'
-                    : 'text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200'
+                    ? 'bg-surface text-ink shadow-card'
+                    : 'text-ink-2 hover:text-ink'
                 }`}
               >
                 <Pencil className="h-4 w-4" /> Edit plan
@@ -303,13 +307,16 @@ export function DayModal({
           </div>
         )}
 
-        <div className="flex-1 overflow-y-auto px-5 py-5 sm:px-6">
-          <div className="mb-4 flex items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-slate-50/70 px-3.5 py-2.5 dark:border-slate-700/80 dark:bg-slate-800/40">
-            <div className="min-w-0">
-              <p className="text-sm font-semibold text-slate-800 dark:text-slate-100">
-                Body weight
-              </p>
-              <p className="text-[11px] text-slate-400">Optional daily check-in (kg)</p>
+        <div className="flex-1 overflow-y-auto px-5 pb-6 pt-2 sm:px-7 sm:pb-7">
+          <div className="mb-4 flex items-center justify-between gap-3 rounded-[20px] border border-line/70 bg-surface px-4 py-3">
+            <div className="flex min-w-0 items-center gap-2.5">
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#ff6a1f]/10 text-[#d63a1f] dark:bg-[#ff8164]/10 dark:text-[#ff9a80]">
+                <Scale className="h-4 w-4" strokeWidth={2.2} />
+              </span>
+              <div className="min-w-0">
+                <p className="text-[13px] font-semibold text-ink">Body weight</p>
+                <p className="text-[11px] text-ink-3">Optional daily check-in (kg)</p>
+              </div>
             </div>
             <BodyWeightInput
               value={bodyWeight}
@@ -329,11 +336,11 @@ export function DayModal({
                 onDelete={() => handleDeleteLogSection(activeType)}
               />
             ) : (
-              <div className="rounded-2xl border border-dashed border-slate-300 px-4 py-8 text-center dark:border-slate-700">
-                <p className="text-sm font-semibold text-slate-700 dark:text-slate-200">
+              <div className="rounded-[22px] border border-dashed border-line-strong px-4 py-9 text-center">
+                <p className="text-sm font-semibold text-ink">
                   No exercises planned for {activeLabel} yet
                 </p>
-                <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
+                <p className="mt-1 text-[13px] text-ink-2">
                   Pick the exercises and sets you want to track for this type.
                 </p>
                 <button
@@ -348,8 +355,8 @@ export function DayModal({
           ) : (
             <>
               {missingTypes.length > 0 && (
-                <div className="mb-4 flex flex-wrap items-center gap-2 rounded-2xl border border-dashed border-slate-200 px-3 py-2.5 dark:border-slate-700/80">
-                  <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                <div className="mb-4 flex flex-wrap items-center gap-2">
+                  <span className="mr-1 text-[11px] font-semibold uppercase tracking-[0.12em] text-ink-3">
                     Add another workout type
                   </span>
                   {missingTypes.map((type) => {
@@ -360,7 +367,7 @@ export function DayModal({
                         key={type}
                         type="button"
                         onClick={() => handleAddType(type)}
-                        className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-600 transition hover:border-slate-300 hover:bg-slate-50 hover:text-slate-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 dark:border-slate-700 dark:bg-slate-800/60 dark:text-slate-300 dark:hover:border-slate-600 dark:hover:bg-slate-800 dark:hover:text-white dark:focus-visible:ring-offset-slate-900"
+                        className="inline-flex items-center gap-1.5 rounded-full border border-line bg-surface px-3 py-1.5 text-xs font-semibold text-ink-2 transition hover:border-line-strong hover:bg-surface-2 hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
                       >
                         <Icon className="h-3.5 w-3.5" />
                         Add {meta.label}
@@ -374,7 +381,7 @@ export function DayModal({
                 activeSection.planned ? (
                   <>
                     {activeSection.plannedItems.length === 0 && (
-                      <p className="mb-4 rounded-xl bg-indigo-50 px-3.5 py-2.5 text-xs font-medium leading-relaxed text-indigo-700 dark:bg-indigo-500/10 dark:text-indigo-300">
+                      <p className="mb-4 rounded-[18px] bg-[#ff6a1f]/8 px-4 py-3 text-[12.5px] font-medium leading-relaxed text-ink-2">
                         Pick the exercises and sets you plan to do for {activeLabel} on this day.
                         You can start logging right after.
                       </p>
@@ -385,8 +392,8 @@ export function DayModal({
                       items={activeSection.plannedItems}
                       onSave={handleSavePlan}
                     />
-                    <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-4 dark:border-slate-800">
-                      <p className="text-xs text-slate-400">
+                    <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-line/60 pt-4">
+                      <p className="text-xs text-ink-3">
                         Removing a type keeps logs already saved for it.
                       </p>
                       <button
@@ -399,11 +406,11 @@ export function DayModal({
                     </div>
                   </>
                 ) : (
-                  <div className="rounded-2xl border border-dashed border-slate-300 px-4 py-6 text-center dark:border-slate-700">
-                    <p className="text-sm font-semibold text-slate-700 dark:text-slate-200">
+                  <div className="rounded-[22px] border border-dashed border-line-strong px-4 py-7 text-center">
+                    <p className="text-sm font-semibold text-ink">
                       {activeLabel} is not in your weekly schedule
                     </p>
-                    <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
+                    <p className="mt-1 text-[13px] leading-relaxed text-ink-2">
                       It was logged on this day. Add it to every {WEEKDAY_LONG[date.getDay()]} to
                       build a plan for it.
                     </p>
@@ -417,7 +424,7 @@ export function DayModal({
                   </div>
                 )
               ) : (
-                <p className="rounded-2xl border border-dashed border-slate-300 px-4 py-6 text-center text-sm text-slate-500 dark:border-slate-700 dark:text-slate-400">
+                <p className="rounded-[22px] border border-dashed border-line-strong px-4 py-7 text-center text-sm text-ink-2">
                   No workout types planned for this day yet.
                 </p>
               )}
@@ -480,8 +487,6 @@ function TrackPanel({ type, items, logSection, onSave, onDelete }: TrackPanelPro
   const [weights, setWeights] = useState<Record<string, string[]>>(() =>
     buildInitialWeights(items, logSection),
   )
-  const maxSets = Math.max(1, ...items.map((item) => item.sets))
-  const setColumns = Array.from({ length: maxSets }, (_, index) => index)
   const hasAnyValue = Object.values(values).some((cells) => cells.some((cell) => cell !== ''))
 
   function updateValue(exerciseId: string, setIndex: number, raw: string) {
@@ -536,84 +541,95 @@ function TrackPanel({ type, items, logSection, onSave, onDelete }: TrackPanelPro
 
   return (
     <div>
-      <p className="text-sm text-slate-500 dark:text-slate-400">
+      <p className="text-[13px] leading-relaxed text-ink-2">
         Enter what you completed for each set. Leave any set blank to skip it. For weighted
         exercises, add the weight in kg for each set.
       </p>
 
-      <div className="mt-3 overflow-x-auto rounded-2xl border border-slate-200 dark:border-slate-700/80">
-        <table className="w-full border-collapse text-sm">
-          <thead>
-            <tr className="bg-slate-50 text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:bg-slate-800/60 dark:text-slate-400">
-              <th className="whitespace-nowrap px-3 py-2.5 text-left sm:px-4">Exercise</th>
-              {setColumns.map((column) => (
-                <th key={column} className="min-w-[72px] px-2 py-2.5 text-center">
-                  Set {column + 1}
-                </th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {items.map((item) => {
-              const definition = getExercise(item.exerciseId)
-              const name = definition?.name ?? item.exerciseId
-              const unit = definition?.unit ?? 'reps'
-              const weightMode = definition?.weightMode
-              const cells = values[item.exerciseId] ?? []
-              const weightCells = weights[item.exerciseId] ?? []
-              return (
-                <tr key={item.exerciseId} className="border-t border-slate-100 dark:border-slate-800">
-                  <td className="px-3 py-2.5 sm:px-4">
-                    <span className="block text-sm font-semibold text-slate-800 dark:text-slate-100">
-                      {name}
-                    </span>
-                    <span className="block text-[11px] text-slate-400">
-                      {unitLabel(unit)}
-                      {weightMode ? ` · ${weightModeLabel(weightMode)}` : ''}
-                    </span>
-                  </td>
-                  {setColumns.map((column) => (
-                    <td key={column} className="px-1.5 py-2 text-center sm:px-2">
-                      {column < item.sets ? (
-                        <div className="mx-auto flex w-16 flex-col gap-1">
+      <div className="mt-4 space-y-3">
+        {items.map((item) => {
+          const definition = getExercise(item.exerciseId)
+          const name = definition?.name ?? item.exerciseId
+          const unit = definition?.unit ?? 'reps'
+          const weightMode = definition?.weightMode
+          const cells = values[item.exerciseId] ?? []
+          const weightCells = weights[item.exerciseId] ?? []
+          return (
+            <section
+              key={item.exerciseId}
+              className="rounded-[22px] border border-line/70 bg-surface-2/50 p-3.5 sm:p-4"
+            >
+              <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-1">
+                <div className="min-w-0">
+                  <h3 className="text-[15px] font-semibold leading-tight tracking-[-0.01em] text-ink">
+                    {name}
+                  </h3>
+                  <p className="mt-0.5 text-[11.5px] font-medium text-ink-3">
+                    {unitLabel(unit)}
+                    {weightMode ? ` · ${weightModeLabel(weightMode)}` : ''}
+                  </p>
+                </div>
+                <span className="rounded-full bg-surface px-2.5 py-1 text-[11px] font-semibold tabular-nums text-ink-3 ring-1 ring-line/60">
+                  {formatSets(item.sets)}
+                </span>
+              </div>
+
+              <div className="mt-3 grid grid-cols-3 gap-2 sm:grid-cols-4">
+                {Array.from({ length: item.sets }, (_, column) => {
+                  const reps = cells[column] ?? ''
+                  const weight = weightCells[column] ?? ''
+                  const hasValue = reps !== '' || weight !== ''
+                  return (
+                    <div
+                      key={column}
+                      className={`rounded-2xl border p-2 text-center transition duration-200 focus-within:border-ink/25 focus-within:bg-surface focus-within:shadow-card ${
+                        hasValue
+                          ? 'border-ink/15 bg-surface shadow-card'
+                          : 'border-line/60 bg-surface/70'
+                      }`}
+                    >
+                      <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-ink-3">
+                        Set {column + 1}
+                      </p>
+                      <input
+                        value={reps}
+                        onChange={(event) =>
+                          updateValue(item.exerciseId, column, event.target.value)
+                        }
+                        inputMode="numeric"
+                        autoComplete="off"
+                        placeholder="–"
+                        aria-label={`${name} set ${column + 1}`}
+                        className="mt-0.5 block h-10 w-full rounded-xl bg-transparent px-1 text-center text-[20px] font-bold tabular-nums text-ink outline-none placeholder:font-semibold placeholder:text-ink-4 focus:bg-surface focus:ring-2 focus:ring-ink/10"
+                      />
+                      {weightMode && (
+                        <div className="relative mt-1">
                           <input
-                            value={cells[column] ?? ''}
+                            value={weight}
                             onChange={(event) =>
-                              updateValue(item.exerciseId, column, event.target.value)
+                              updateWeight(item.exerciseId, column, event.target.value)
                             }
-                            inputMode="numeric"
+                            inputMode="decimal"
                             autoComplete="off"
                             placeholder="–"
-                            aria-label={`${name} set ${column + 1}`}
-                            className="mx-auto block h-9 w-16 rounded-xl border border-slate-200 bg-white px-1 text-center text-sm font-semibold text-slate-800 outline-none transition placeholder:font-normal placeholder:text-slate-300 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100 dark:placeholder:text-slate-600 dark:focus:border-indigo-400 dark:focus:ring-indigo-500/20"
+                            aria-label={`${name} set ${column + 1} weight (kg)`}
+                            className="block h-8 w-full rounded-full border border-line/70 bg-surface pl-2 pr-6 text-center text-[12px] font-semibold tabular-nums text-ink outline-none transition placeholder:font-medium placeholder:text-ink-4 focus:border-ink/20 focus:ring-2 focus:ring-ink/10"
                           />
-                          {weightMode && (
-                            <input
-                              value={weightCells[column] ?? ''}
-                              onChange={(event) =>
-                                updateWeight(item.exerciseId, column, event.target.value)
-                              }
-                              inputMode="decimal"
-                              autoComplete="off"
-                              placeholder="kg"
-                              aria-label={`${name} set ${column + 1} weight (kg)`}
-                              className="mx-auto block h-8 w-16 rounded-xl border border-slate-200 bg-white px-1 text-center text-xs font-semibold text-slate-700 outline-none transition placeholder:font-normal placeholder:text-slate-300 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-200 dark:placeholder:text-slate-600 dark:focus:border-indigo-400 dark:focus:ring-indigo-500/20"
-                            />
-                          )}
+                          <span className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-[10px] font-semibold text-ink-3">
+                            kg
+                          </span>
                         </div>
-                      ) : (
-                        <span className="text-slate-200 dark:text-slate-700">—</span>
                       )}
-                    </td>
-                  ))}
-                </tr>
-              )
-            })}
-          </tbody>
-        </table>
+                    </div>
+                  )
+                })}
+              </div>
+            </section>
+          )
+        })}
       </div>
 
-      <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
+      <div className="sticky bottom-0 z-10 -mx-5 -mb-6 mt-5 flex items-center justify-between gap-3 border-t border-line/70 bg-surface/90 px-5 pb-[max(0.875rem,env(safe-area-inset-bottom))] pt-3.5 backdrop-blur-xl sm:-mx-7 sm:-mb-7 sm:px-7 sm:pb-3.5">
         <div>
           {logSection && (
             <button

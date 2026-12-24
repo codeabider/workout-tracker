@@ -19,7 +19,7 @@ import { CSS } from '@dnd-kit/utilities'
 import { Check, GripVertical, Minus, Plus } from 'lucide-react'
 import { EXERCISES, getExercise } from '../data/exercises'
 import { formatSets, unitTitle } from '../lib/format'
-import { primaryBtn } from '../lib/ui'
+import { eyebrow, primaryBtn } from '../lib/ui'
 import type { DayType, ExerciseDef, PlanItem } from '../types'
 
 const MIN_SETS = 1
@@ -48,7 +48,7 @@ function initialItems(type: DayType, savedItems: PlanItem[]): PlanItem[] {
 }
 
 const stepBtn =
-  'flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 transition hover:bg-slate-50 disabled:opacity-30 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700'
+  'flex h-8 w-8 items-center justify-center rounded-full text-ink-2 transition duration-200 hover:bg-surface hover:text-ink hover:shadow-card disabled:opacity-30 disabled:hover:bg-transparent disabled:hover:shadow-none focus:outline-none focus-visible:ring-2 focus-visible:ring-accent'
 
 interface ExerciseToggleProps {
   exercise: ExerciseDef
@@ -62,22 +62,28 @@ function ExerciseToggle({ exercise, selected, onToggle }: ExerciseToggleProps) {
       type="button"
       onClick={onToggle}
       aria-pressed={selected}
-      className="flex min-w-[100px] flex-1 items-center gap-3 text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-slate-900"
+      className="flex min-w-0 flex-1 items-center gap-2.5 rounded-xl text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
     >
       <span
-        className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-md border-2 transition ${
+        className={`flex h-[22px] w-[22px] shrink-0 items-center justify-center rounded-[8px] border-2 transition duration-200 ${
           selected
-            ? 'border-indigo-600 bg-indigo-600 text-white dark:border-indigo-500 dark:bg-indigo-500'
-            : 'border-slate-300 bg-white text-transparent dark:border-slate-600 dark:bg-slate-900'
+            ? 'border-ink bg-ink text-canvas'
+            : 'border-line-strong bg-surface text-ink-4'
         }`}
       >
-        <Check className="h-3.5 w-3.5" strokeWidth={3} />
+        {selected ? (
+          <Check className="h-3 w-3" strokeWidth={3.5} />
+        ) : (
+          <Plus className="h-3 w-3" strokeWidth={3} />
+        )}
       </span>
-      <span className="min-w-0">
-        <span className="block truncate text-sm font-semibold text-slate-800 dark:text-slate-100">
+      <span className="min-w-0 flex-1">
+        <span className="block truncate text-[13.5px] font-semibold tracking-[-0.01em] text-ink">
           {exercise.name}
         </span>
-        <span className="block text-[11px] text-slate-400">{unitTitle(exercise.unit)}</span>
+        <span className="block text-[11px] font-medium text-ink-3">
+          {unitTitle(exercise.unit)}
+        </span>
       </span>
     </button>
   )
@@ -97,28 +103,37 @@ function SortablePlanRow({ item, onToggle, onChangeSets }: SortablePlanRowProps)
 
   if (!exercise) return null
 
+  const style = {
+    transform: CSS.Transform.toString(
+      isDragging && transform ? { ...transform, scaleX: 1.02, scaleY: 1.02 } : transform,
+    ),
+    transition,
+  }
+
   return (
     <div
       ref={setNodeRef}
-      style={{ transform: CSS.Transform.toString(transform), transition }}
-      className={`relative flex flex-wrap items-center justify-between gap-2 rounded-xl border-2 border-indigo-500 bg-indigo-50/50 px-2.5 py-2.5 transition-shadow dark:border-indigo-400 dark:bg-indigo-500/10 ${
-        isDragging ? 'z-10 shadow-lg shadow-indigo-600/20 dark:shadow-black/50' : ''
+      style={style}
+      className={`relative flex items-center gap-1.5 rounded-[20px] border bg-surface p-2 pr-2.5 transition-[box-shadow,border-color,background-color] duration-200 ${
+        isDragging
+          ? 'z-20 border-[#ff6a1f]/60 shadow-lift ring-4 ring-[#ff6a1f]/10'
+          : 'border-line/70 shadow-card'
       }`}
     >
-      <div className="flex min-w-0 flex-1 items-center gap-1.5">
-        <button
-          type="button"
-          {...attributes}
-          {...listeners}
-          aria-label={`Reorder ${exercise.name}`}
-          className="flex h-8 w-7 shrink-0 touch-none cursor-grab items-center justify-center rounded-lg text-slate-400 transition hover:bg-white hover:text-slate-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 active:cursor-grabbing dark:hover:bg-slate-800 dark:hover:text-slate-200"
-        >
-          <GripVertical className="h-4 w-4" />
-        </button>
-        <ExerciseToggle exercise={exercise} selected onToggle={onToggle} />
-      </div>
+      <button
+        type="button"
+        {...attributes}
+        {...listeners}
+        aria-label={`Reorder ${exercise.name}`}
+        title="Drag to reorder"
+        className="flex h-9 w-7 shrink-0 touch-none cursor-grab items-center justify-center rounded-xl text-ink-4 transition hover:bg-surface-2 hover:text-ink-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent active:cursor-grabbing"
+      >
+        <GripVertical className="h-4 w-4" />
+      </button>
 
-      <div className="ml-auto flex shrink-0 items-center gap-1.5">
+      <ExerciseToggle exercise={exercise} selected onToggle={onToggle} />
+
+      <div className="ml-auto flex shrink-0 items-center gap-0.5 rounded-full bg-surface-2 p-0.5">
         <button
           type="button"
           onClick={() => onChangeSets(-1)}
@@ -126,9 +141,9 @@ function SortablePlanRow({ item, onToggle, onChangeSets }: SortablePlanRowProps)
           aria-label={`Remove a set from ${exercise.name}`}
           className={stepBtn}
         >
-          <Minus className="h-4 w-4" />
+          <Minus className="h-3.5 w-3.5" strokeWidth={2.6} />
         </button>
-        <span className="w-14 text-center text-xs font-semibold tabular-nums text-slate-700 dark:text-slate-200">
+        <span className="w-12 text-center text-xs font-bold tabular-nums text-ink">
           {formatSets(item.sets)}
         </span>
         <button
@@ -138,7 +153,7 @@ function SortablePlanRow({ item, onToggle, onChangeSets }: SortablePlanRowProps)
           aria-label={`Add a set to ${exercise.name}`}
           className={stepBtn}
         >
-          <Plus className="h-4 w-4" />
+          <Plus className="h-3.5 w-3.5" strokeWidth={2.6} />
         </button>
       </div>
     </div>
@@ -199,12 +214,14 @@ export function PlanEditor({ type, items: savedItems, onSave }: PlanEditorProps)
   return (
     <div>
       <div className="flex items-center justify-between gap-2">
-        <p className="text-xs font-bold uppercase tracking-wider text-slate-400">Exercises</p>
-        <p className="text-xs text-slate-400">Drag to reorder, adjust sets</p>
+        <p className={eyebrow}>Exercises</p>
+        {items.length > 1 && (
+          <p className="text-[11px] font-medium text-ink-3">Hold the grip to reorder</p>
+        )}
       </div>
 
       {items.length === 0 ? (
-        <p className="mt-2 text-xs text-slate-400">
+        <p className="mt-2.5 rounded-[18px] border border-dashed border-line-strong px-4 py-5 text-center text-[13px] text-ink-3">
           No exercises selected yet — pick from the list below.
         </p>
       ) : (
@@ -217,7 +234,7 @@ export function PlanEditor({ type, items: savedItems, onSave }: PlanEditorProps)
             items={items.map((item) => item.exerciseId)}
             strategy={verticalListSortingStrategy}
           >
-            <div className="mt-2 space-y-2">
+            <div className="mt-2.5 space-y-2">
               {items.map((item) => (
                 <SortablePlanRow
                   key={item.exerciseId}
@@ -232,13 +249,13 @@ export function PlanEditor({ type, items: savedItems, onSave }: PlanEditorProps)
       )}
 
       {available.length > 0 && (
-        <div className="mt-4">
-          <p className="text-xs font-bold uppercase tracking-wider text-slate-400">Add exercises</p>
-          <div className="mt-2 space-y-2">
+        <div className="mt-5">
+          <p className={eyebrow}>Add exercises</p>
+          <div className="mt-2.5 space-y-2">
             {available.map((exercise) => (
               <div
                 key={exercise.id}
-                className="flex items-center justify-between gap-3 rounded-xl border-2 border-slate-200 bg-white px-3 py-2.5 transition hover:border-slate-300 dark:border-slate-700 dark:bg-slate-900 dark:hover:border-slate-600"
+                className="rounded-[20px] border border-line/70 bg-surface px-3.5 py-2.5 shadow-card transition duration-200 hover:border-line-strong hover:shadow-lift"
               >
                 <ExerciseToggle
                   exercise={exercise}
@@ -251,8 +268,8 @@ export function PlanEditor({ type, items: savedItems, onSave }: PlanEditorProps)
         </div>
       )}
 
-      <div className="mt-5 flex items-center justify-between gap-3 border-t border-slate-100 pt-4 dark:border-slate-800">
-        <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
+      <div className="mt-5 flex items-center justify-between gap-3 border-t border-line/70 pt-4">
+        <p className="text-xs font-medium text-ink-3">
           {items.length === 0
             ? 'Select at least one exercise'
             : `${items.length} exercise${items.length === 1 ? '' : 's'} · ${formatSets(totalSets)}`}

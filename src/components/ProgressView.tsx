@@ -24,7 +24,7 @@ interface ProgressViewProps {
 }
 
 const CARD_CLASS =
-  'min-w-0 rounded-3xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900 dark:shadow-black/20 sm:p-5'
+  'min-w-0 rounded-[28px] border border-line/70 bg-surface p-5 shadow-card sm:p-6'
 
 function defaultExerciseId(exercises: ExerciseProgress[]): string {
   const preferred =
@@ -40,7 +40,7 @@ function defaultExerciseId(exercises: ExerciseProgress[]): string {
 
 function EmptyState({ children }: { children: ReactNode }) {
   return (
-    <p className="mt-5 rounded-2xl border border-dashed border-slate-200 px-4 py-8 text-center text-sm text-slate-500 dark:border-slate-700 dark:text-slate-400">
+    <p className="mt-5 rounded-[20px] border border-dashed border-line-strong px-4 py-8 text-center text-[13px] leading-relaxed text-ink-3">
       {children}
     </p>
   )
@@ -48,12 +48,12 @@ function EmptyState({ children }: { children: ReactNode }) {
 
 function Stat({ label, value, hint }: { label: string; value: string; hint?: string }) {
   return (
-    <div className="rounded-2xl bg-slate-50 px-3 py-2.5 dark:bg-slate-800/60">
-      <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">{label}</p>
-      <p className="mt-0.5 text-lg font-bold tabular-nums text-slate-900 dark:text-white">
+    <div className="rounded-[18px] bg-surface-2 px-3.5 py-3">
+      <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-ink-3">{label}</p>
+      <p className="mt-1 text-[22px] font-bold leading-none tracking-[-0.03em] tabular-nums text-ink">
         {value}
       </p>
-      {hint && <p className="text-[10px] font-medium text-slate-400">{hint}</p>}
+      {hint && <p className="mt-1 text-[10px] font-medium text-ink-3">{hint}</p>}
     </div>
   )
 }
@@ -127,27 +127,25 @@ export function ProgressView({ bodyWeights, logs, onSaveBodyWeight }: ProgressVi
     : ''
 
   return (
-    <div className="grid gap-4 lg:grid-cols-2">
+    <div className="grid gap-4 sm:gap-5 lg:grid-cols-2">
       <section className={CARD_CLASS} aria-labelledby="progress-body-weight-title">
-        <div className="flex flex-wrap items-start justify-between gap-3">
-          <div className="flex items-start gap-3">
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600 dark:bg-indigo-500/10 dark:text-indigo-300">
-              <Scale className="h-5 w-5" />
+        <div className="flex flex-wrap items-center gap-3">
+          <div className="flex items-center gap-3">
+            <span className="brand-gradient flex h-10 w-10 shrink-0 items-center justify-center rounded-[14px] text-white shadow-[0_10px_20px_-10px_rgba(255,90,31,0.75)]">
+              <Scale className="h-5 w-5" strokeWidth={2.2} />
             </span>
             <div>
               <h2
                 id="progress-body-weight-title"
-                className="text-base font-bold tracking-tight text-slate-900 dark:text-white"
+                className="text-[17px] font-bold tracking-[-0.02em] text-ink"
               >
                 Body weight
               </h2>
-              <p className="text-xs text-slate-500 dark:text-slate-400">
-                Daily check-in in kilograms
-              </p>
+              <p className="text-xs text-ink-3">Daily check-in in kilograms</p>
             </div>
           </div>
-          <div className="flex items-center gap-2">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+          <div className="ml-auto flex items-center gap-2">
+            <span className="text-[10px] font-bold uppercase tracking-[0.14em] text-ink-3">
               Today
             </span>
             <BodyWeightInput
@@ -160,19 +158,19 @@ export function ProgressView({ bodyWeights, logs, onSaveBodyWeight }: ProgressVi
 
         {latestWeight ? (
           <>
-            <div className="mt-5 flex flex-wrap items-end justify-between gap-2">
+            <div className="mt-6 flex flex-wrap items-end justify-between gap-3">
               <div>
-                <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-ink-3">
                   Latest
                 </p>
                 <p
-                  className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white"
+                  className="mt-1.5 flex items-baseline gap-1.5 text-[40px] font-bold leading-none tracking-[-0.04em] tabular-nums text-ink sm:text-[44px]"
                   data-testid="latest-body-weight"
                 >
-                  {formatMetric(latestWeight.weight)}{' '}
-                  <span className="text-sm font-semibold text-slate-400">kg</span>
+                  {formatMetric(latestWeight.weight)}
+                  <span className="text-[15px] font-semibold tracking-normal text-ink-3">kg</span>
                 </p>
-                <p className="text-xs text-slate-500 dark:text-slate-400">
+                <p className="mt-2 text-xs font-medium text-ink-3">
                   {(() => {
                     const date = parseISODate(latestWeight.date)
                     return date ? formatMonthDay(date) : latestWeight.date
@@ -181,7 +179,7 @@ export function ProgressView({ bodyWeights, logs, onSaveBodyWeight }: ProgressVi
               </div>
               {entries.length > 1 && (
                 <p
-                  className="rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold tabular-nums text-slate-600 dark:bg-slate-800 dark:text-slate-300"
+                  className="rounded-full bg-surface-2 px-3 py-1.5 text-xs font-semibold tabular-nums text-ink-2"
                   data-testid="body-weight-change"
                 >
                   {latestDelta === 0
@@ -190,10 +188,10 @@ export function ProgressView({ bodyWeights, logs, onSaveBodyWeight }: ProgressVi
                 </p>
               )}
             </div>
-            <div className="mt-3">
+            <div className="mt-5">
               <LineTrendChart
                 points={bodyPoints}
-                colorClass="text-indigo-500 dark:text-indigo-400"
+                colorClass="text-[#ff375f] dark:text-[#ff6b8a]"
                 ariaLabel={`Body weight trend in kilograms: ${bodyPoints.map((point) => point.tooltip).join(', ')}`}
               />
             </div>
@@ -206,31 +204,32 @@ export function ProgressView({ bodyWeights, logs, onSaveBodyWeight }: ProgressVi
       </section>
 
       <section className={CARD_CLASS} aria-labelledby="progress-exercise-title">
-        <div className="flex flex-wrap items-start justify-between gap-3">
-          <div className="flex items-start gap-3">
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-amber-50 text-amber-600 dark:bg-amber-400/10 dark:text-amber-300">
-              <TrendingUp className="h-5 w-5" />
-            </span>
-            <div>
-              <h2
-                id="progress-exercise-title"
-                className="text-base font-bold tracking-tight text-slate-900 dark:text-white"
-              >
-                Exercise progress
-              </h2>
-              <p className="text-xs text-slate-500 dark:text-slate-400">
-                Reps, sets, and top set weight
-              </p>
-            </div>
+        <div className="flex items-start gap-3">
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[14px] bg-amber-500/10 text-amber-600 dark:bg-amber-400/10 dark:text-amber-400">
+            <TrendingUp className="h-5 w-5" strokeWidth={2.2} />
+          </span>
+          <div className="min-w-0">
+            <h2
+              id="progress-exercise-title"
+              className="text-[17px] font-bold tracking-[-0.02em] text-ink"
+            >
+              Exercise progress
+            </h2>
+            <p className="text-xs text-ink-3">Reps, sets, and top set weight</p>
           </div>
-          {selected && (
-            <label className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-wider text-slate-400">
-              Exercise
+        </div>
+
+        {selected ? (
+          <>
+            <label className="mt-4 flex w-full items-center gap-2.5">
+              <span className="shrink-0 text-[10px] font-bold uppercase tracking-[0.14em] text-ink-3">
+                Exercise
+              </span>
               <select
                 value={selected.exerciseId}
                 onChange={(event) => setSelectedId(event.target.value)}
                 aria-label="Progress exercise"
-                className="max-w-[190px] rounded-xl border border-slate-200 bg-white px-2.5 py-2 text-xs font-semibold normal-case tracking-normal text-slate-700 outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-200 dark:focus:border-indigo-400 dark:focus:ring-indigo-500/20"
+                className="min-w-0 flex-1 truncate rounded-full border border-line bg-surface-2 px-3.5 py-2 text-xs font-semibold text-ink outline-none transition focus:border-ink/20 focus:bg-surface focus:ring-4 focus:ring-ink/5"
               >
                 {exercises.map((exercise) => (
                   <option key={exercise.exerciseId} value={exercise.exerciseId}>
@@ -239,13 +238,9 @@ export function ProgressView({ bodyWeights, logs, onSaveBodyWeight }: ProgressVi
                 ))}
               </select>
             </label>
-          )}
-        </div>
 
-        {selected ? (
-          <>
             <div
-              className={`mt-5 grid grid-cols-2 gap-2 ${
+              className={`mt-4 grid grid-cols-2 gap-2.5 ${
                 selected.weightMode ? 'sm:grid-cols-4' : 'sm:grid-cols-3'
               }`}
             >
@@ -265,31 +260,35 @@ export function ProgressView({ bodyWeights, logs, onSaveBodyWeight }: ProgressVi
             </div>
 
             {chartPoints.length > 0 ? (
-              <div className="mt-4">
+              <div className="mt-6">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <p className="text-xs font-semibold text-slate-500 dark:text-slate-400">
-                    {chartTitle}
-                  </p>
+                  <p className="text-xs font-semibold text-ink-2">{chartTitle}</p>
                   {selected.weightMode && !usesWeight && (
-                    <p className="text-[11px] text-slate-400">No weights recorded yet</p>
+                    <p className="text-[11px] text-ink-3">No weights recorded yet</p>
                   )}
                 </div>
-                <LineTrendChart
-                  points={chartPoints}
-                  colorClass="text-amber-500 dark:text-amber-400"
-                  ariaLabel={chartAriaLabel}
-                />
+                <div className="mt-2">
+                  <LineTrendChart
+                    points={chartPoints}
+                    colorClass={
+                      usesWeight
+                        ? 'text-[#ff9500] dark:text-[#ffb340]'
+                        : 'text-[#0a84ff] dark:text-[#4da3ff]'
+                    }
+                    ariaLabel={chartAriaLabel}
+                  />
+                </div>
               </div>
             ) : (
               <EmptyState>No completed sets logged for this exercise yet.</EmptyState>
             )}
 
             {selectedSessions.length > 0 && (
-              <div className="mt-4">
-                <h3 className="text-[10px] font-bold uppercase tracking-widest text-slate-400">
+              <div className="mt-5">
+                <h3 className="text-[10px] font-bold uppercase tracking-[0.14em] text-ink-3">
                   Recent sessions
                 </h3>
-                <ul className="mt-2 divide-y divide-slate-100 rounded-2xl border border-slate-200 dark:divide-slate-800 dark:border-slate-700/80">
+                <ul className="mt-2.5 divide-y divide-line/60 overflow-hidden rounded-2xl bg-surface-2/50 ring-1 ring-line/60">
                   {selectedSessions
                     .slice(-4)
                     .reverse()
@@ -298,12 +297,12 @@ export function ProgressView({ bodyWeights, logs, onSaveBodyWeight }: ProgressVi
                       return (
                         <li
                           key={session.date}
-                          className="flex flex-wrap items-center justify-between gap-x-3 gap-y-0.5 px-3 py-2 text-xs"
+                          className="flex flex-wrap items-center justify-between gap-x-3 gap-y-0.5 px-3.5 py-2.5 text-xs"
                         >
-                          <span className="font-semibold text-slate-600 dark:text-slate-300">
+                          <span className="font-semibold text-ink">
                             {date ? formatMonthDay(date) : session.date}
                           </span>
-                          <span className="text-right tabular-nums text-slate-500 dark:text-slate-400">
+                          <span className="text-right tabular-nums text-ink-2">
                             {formatSets(session.sets)} · {formatMetric(session.total)}{' '}
                             {unitLabel(selected.unit)}
                             {selected.weightMode && session.topWeight !== null
@@ -327,29 +326,29 @@ export function ProgressView({ bodyWeights, logs, onSaveBodyWeight }: ProgressVi
       <section className={`${CARD_CLASS} lg:col-span-2`} aria-labelledby="progress-weekly-title">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="flex items-start gap-3">
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600 dark:bg-emerald-400/10 dark:text-emerald-300">
-              <Activity className="h-5 w-5" />
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[14px] bg-emerald-500/10 text-emerald-600 dark:bg-emerald-400/10 dark:text-emerald-400">
+              <Activity className="h-5 w-5" strokeWidth={2.2} />
             </span>
             <div>
               <h2
                 id="progress-weekly-title"
-                className="text-base font-bold tracking-tight text-slate-900 dark:text-white"
+                className="text-[17px] font-bold tracking-[-0.02em] text-ink"
               >
                 Weekly activity
               </h2>
-              <p className="text-xs text-slate-500 dark:text-slate-400">
+              <p className="text-xs text-ink-3">
                 Logged workout sessions by type · last 8 weeks
               </p>
             </div>
           </div>
           {currentWeek && (
             <div className="text-right">
-              <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+              <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-ink-3">
                 This week
               </p>
-              <p className="text-lg font-bold tabular-nums text-slate-900 dark:text-white">
+              <p className="mt-1.5 text-[26px] font-bold leading-none tracking-[-0.03em] tabular-nums text-ink">
                 <span data-testid="weekly-total">{currentWeek.total}</span>{' '}
-                <span className="text-xs font-semibold text-slate-400">
+                <span className="text-xs font-semibold tracking-normal text-ink-3">
                   session{currentWeek.total === 1 ? '' : 's'}
                 </span>
               </p>
@@ -358,7 +357,7 @@ export function ProgressView({ bodyWeights, logs, onSaveBodyWeight }: ProgressVi
         </div>
 
         {hasAnyActivity ? (
-          <div className="mt-4">
+          <div className="mt-5">
             <WeeklyActivityChart weeks={weeks} />
           </div>
         ) : (

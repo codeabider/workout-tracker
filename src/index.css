@@ -2,25 +2,175 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
+:root {
+  color-scheme: light;
+  --canvas: #f2f2f7;
+  --surface: #ffffff;
+  --surface-2: #f3f3f8;
+  --surface-3: #e7e7ee;
+  --ink: #0e0e12;
+  --ink-2: #5a5a66;
+  --ink-3: #8b8b97;
+  --ink-4: #bcbcc6;
+  --line: #e4e4eb;
+  --line-strong: #d0d0da;
+  --accent: #d63a1f;
+  --accent-bright: #ff5a1f;
+  --elev-card: 0 1px 2px 0 rgb(14 14 18 / 0.04), 0 12px 32px -20px rgb(14 14 18 / 0.22);
+  --elev-lift: 0 24px 48px -20px rgb(14 14 18 / 0.28), 0 4px 12px -4px rgb(14 14 18 / 0.08);
+  --elev-pop: 0 28px 70px -24px rgb(14 14 18 / 0.35), 0 2px 8px rgb(14 14 18 / 0.06);
+}
+
+.dark {
+  color-scheme: dark;
+  --canvas: #050507;
+  --surface: #121216;
+  --surface-2: #1c1c22;
+  --surface-3: #292932;
+  --ink: #f5f5f7;
+  --ink-2: #a8a8b3;
+  --ink-3: #7b7b87;
+  --ink-4: #55555f;
+  --line: #26262d;
+  --line-strong: #383842;
+  --accent: #ff8164;
+  --accent-bright: #ff6a3d;
+  --elev-card: 0 1px 0 0 rgb(255 255 255 / 0.03) inset, 0 18px 40px -24px rgb(0 0 0 / 0.8);
+  --elev-lift: 0 28px 60px -24px rgb(0 0 0 / 0.9), 0 0 0 1px rgb(255 255 255 / 0.04);
+  --elev-pop: 0 32px 80px -24px rgb(0 0 0 / 0.9), 0 0 0 1px rgb(255 255 255 / 0.04);
+}
+
+@theme inline {
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-surface-3: var(--surface-3);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-ink-3: var(--ink-3);
+  --color-ink-4: var(--ink-4);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-accent: var(--accent);
+  --color-accent-bright: var(--accent-bright);
+  --shadow-card: var(--elev-card);
+  --shadow-lift: var(--elev-lift);
+  --shadow-pop: var(--elev-pop);
+  --font-sans:
+    -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'SF Pro Display', 'Segoe UI', Roboto,
+    'Helvetica Neue', Arial, sans-serif;
+}
+
 @layer base {
   html {
     -webkit-tap-highlight-color: transparent;
-    color-scheme: light;
-  }
-
-  html.dark {
-    color-scheme: dark;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
   }
 
   body {
-    @apply bg-slate-50 text-slate-900 antialiased dark:bg-slate-950 dark:text-slate-100;
+    @apply bg-canvas font-sans text-ink antialiased;
+    text-rendering: optimizeLegibility;
   }
 
-  button {
+  button,
+  [role='button'] {
     cursor: pointer;
   }
 
   button:disabled {
     cursor: not-allowed;
+  }
+
+  ::selection {
+    background: rgb(255 90 31 / 0.22);
+  }
+}
+
+/* Brand mark — warm sunrise gradient (orange → coral → rose). */
+.brand-gradient {
+  background-image: linear-gradient(135deg, #ffb340 0%, #ff6a1f 46%, #ff2d55 100%);
+}
+
+.brand-text-gradient {
+  background-image: linear-gradient(135deg, #ff9a2e 0%, #ff5a1f 46%, #ff2d55 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Motion — restrained, Apple-like springs. */
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes sheet-in {
+  from {
+    opacity: 0;
+    transform: translateY(28px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes pop-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.anim-fade-in {
+  animation: fade-in 0.24s ease-out both;
+}
+
+.anim-sheet-in {
+  animation: sheet-in 0.42s cubic-bezier(0.32, 0.72, 0, 1) both;
+}
+
+.anim-pop-in {
+  animation: pop-in 0.2s cubic-bezier(0.2, 0.9, 0.3, 1.12) both;
+}
+
+.anim-rise-in {
+  animation: rise-in 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .anim-fade-in,
+  .anim-sheet-in,
+  .anim-pop-in,
+  .anim-rise-in {
+    animation: none !important;
   }
 }

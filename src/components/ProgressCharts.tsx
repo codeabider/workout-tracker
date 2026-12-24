@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 import type { WeeklyActivity } from '../lib/progress'
 import { DAY_TYPES } from '../lib/dayTypes'
 import { formatMetric } from '../lib/format'
@@ -56,14 +56,16 @@ interface LineTrendChartProps {
   ariaLabel: string
 }
 
-const CHART_HEIGHT = 210
-const PAD_LEFT = 44
-const PAD_RIGHT = 16
-const PAD_TOP = 18
+const CHART_HEIGHT = 216
+const PAD_LEFT = 42
+const PAD_RIGHT = 14
+const PAD_TOP = 20
 const PAD_BOTTOM = 30
 
 export function LineTrendChart({ points, colorClass, ariaLabel }: LineTrendChartProps) {
   const { ref, width } = useChartWidth(520)
+  const rawId = useId()
+  const gradientId = `trend-${rawId.replace(/[^a-zA-Z0-9]/g, '')}`
   const sorted = [...points].sort((a, b) => a.date.localeCompare(b.date))
   const plotWidth = Math.max(60, width - PAD_LEFT - PAD_RIGHT)
   const plotHeight = CHART_HEIGHT - PAD_TOP - PAD_BOTTOM
@@ -125,7 +127,7 @@ export function LineTrendChart({ points, colorClass, ariaLabel }: LineTrendChart
       >
         <title>{ariaLabel}</title>
 
-        <g className="text-slate-200 dark:text-slate-800" aria-hidden="true">
+        <g className="text-line" aria-hidden="true">
           {yTicks.map((tick, index) => (
             <line
               key={index}
@@ -134,13 +136,13 @@ export function LineTrendChart({ points, colorClass, ariaLabel }: LineTrendChart
               y1={yFor(tick)}
               y2={yFor(tick)}
               stroke="currentColor"
-              strokeDasharray={index === yTicks.length - 1 ? undefined : '3 4'}
+              strokeDasharray={index === yTicks.length - 1 ? undefined : '3 5'}
               strokeWidth={1}
             />
           ))}
         </g>
 
-        <g className="fill-slate-400" aria-hidden="true" fontSize={10}>
+        <g className="fill-ink-3" aria-hidden="true" fontSize={10} fontWeight={500}>
           {yTicks.map((tick, index) => (
             <text
               key={index}
@@ -175,15 +177,20 @@ export function LineTrendChart({ points, colorClass, ariaLabel }: LineTrendChart
         </g>
 
         <g className={colorClass}>
-          {areaPath && (
-            <path d={areaPath} fill="currentColor" fillOpacity={0.1} stroke="none" />
-          )}
+          <defs>
+            <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor="currentColor" stopOpacity={0.26} />
+              <stop offset="65%" stopColor="currentColor" stopOpacity={0.08} />
+              <stop offset="100%" stopColor="currentColor" stopOpacity={0} />
+            </linearGradient>
+          </defs>
+          {areaPath && <path d={areaPath} fill={`url(#${gradientId})`} stroke="none" />}
           {coordinates.length > 1 && (
             <path
               d={linePath}
               fill="none"
               stroke="currentColor"
-              strokeWidth={2.5}
+              strokeWidth={3}
               strokeLinecap="round"
               strokeLinejoin="round"
             />
@@ -191,30 +198,30 @@ export function LineTrendChart({ points, colorClass, ariaLabel }: LineTrendChart
           {coordinates.map((point, index) => {
             const isLast = index === coordinates.length - 1
             return (
-              <circle
-                key={`${point.date}-${index}`}
-                cx={point.x}
-                cy={point.y}
-                r={isLast ? 4.5 : 3.5}
-                fill="white"
-                stroke="currentColor"
-                strokeWidth={2.5}
-              >
-                <title>{point.tooltip}</title>
-              </circle>
+              <g key={`${point.date}-${index}`}>
+                {isLast && (
+                  <circle
+                    cx={point.x}
+                    cy={point.y}
+                    r={10}
+                    fill="currentColor"
+                    fillOpacity={0.14}
+                    aria-hidden="true"
+                  />
+                )}
+                <circle
+                  cx={point.x}
+                  cy={point.y}
+                  r={isLast ? 4.5 : 3.5}
+                  className="fill-surface"
+                  stroke="currentColor"
+                  strokeWidth={isLast ? 3 : 2.5}
+                >
+                  <title>{point.tooltip}</title>
+                </circle>
+              </g>
             )
           })}
-          {coordinates.length === 1 && (
-            <circle
-              cx={coordinates[0].x}
-              cy={coordinates[0].y}
-              r={8}
-              fill="currentColor"
-              fillOpacity={0.12}
-              stroke="none"
-              aria-hidden="true"
-            />
-          )}
         </g>
       </svg>
     </div>
@@ -235,7 +242,7 @@ export function WeeklyActivityChart({ weeks }: WeeklyActivityChartProps) {
 
   return (
     <div>
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[11px] font-semibold text-slate-500 dark:text-slate-400">
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[11px] font-semibold text-ink-2">
         {DAY_TYPES.map((type) => (
           <span key={type} className="inline-flex items-center gap-1.5">
             <span className={`h-2 w-2 rounded-full ${TYPE_META[type].dot}`} />
@@ -244,10 +251,10 @@ export function WeeklyActivityChart({ weeks }: WeeklyActivityChartProps) {
         ))}
       </div>
 
-      <div className="mt-4" role="img" aria-label={`Weekly logged sessions: ${summary}`}>
+      <div className="mt-5" role="img" aria-label={`Weekly logged sessions: ${summary}`}>
         <div className="flex gap-2">
           <div
-            className="relative h-44 w-7 shrink-0 text-right text-[10px] font-medium tabular-nums text-slate-400"
+            className="relative h-44 w-7 shrink-0 text-right text-[10px] font-medium tabular-nums text-ink-3"
             aria-hidden="true"
           >
             {ticks.map((tick, index) => (
@@ -266,15 +273,13 @@ export function WeeklyActivityChart({ weeks }: WeeklyActivityChartProps) {
                 <span
                   key={index}
                   className={`absolute inset-x-0 border-t ${
-                    index === ticks.length - 1
-                      ? 'border-slate-300 dark:border-slate-700'
-                      : 'border-slate-100 dark:border-slate-800'
+                    index === ticks.length - 1 ? 'border-line-strong' : 'border-line/70'
                   }`}
                   style={{ top: `${(index / (ticks.length - 1)) * 100}%` }}
                 />
               ))}
             </div>
-            <div className="absolute inset-0 flex items-end gap-1 sm:gap-1.5">
+            <div className="absolute inset-0 flex items-end gap-1.5 sm:gap-2">
               {weeks.map((week) => {
                 const heightPercent = (week.total / axisMax) * 100
                 const tooltip = `${week.label}: ${DAY_TYPES.map(
@@ -288,7 +293,7 @@ export function WeeklyActivityChart({ weeks }: WeeklyActivityChartProps) {
                   >
                     {week.total > 0 && (
                       <div
-                        className="flex w-full flex-col-reverse overflow-hidden rounded-t-md"
+                        className="flex w-full flex-col-reverse overflow-hidden rounded-t-lg"
                         style={{ height: `${heightPercent}%` }}
                       >
                         {DAY_TYPES.map((type) => {
@@ -311,7 +316,7 @@ export function WeeklyActivityChart({ weeks }: WeeklyActivityChartProps) {
           </div>
         </div>
         <div
-          className="ml-9 mt-2 grid gap-1 text-center text-[10px] font-medium text-slate-400 sm:text-[11px]"
+          className="ml-9 mt-2.5 grid gap-1 text-center text-[10px] font-medium text-ink-3 sm:text-[11px]"
           style={{ gridTemplateColumns: `repeat(${weeks.length}, minmax(0, 1fr))` }}
           aria-hidden="true"
         >

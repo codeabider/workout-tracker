@@ -1,7 +1,7 @@
 import { Check } from 'lucide-react'
 import { WEEKDAY_SHORT, isToday, toISO } from '../lib/date'
 import { buildDaySections } from '../lib/plans'
-import { TYPE_META } from '../lib/typeMeta'
+import { DAY_TYPES, TYPE_META } from '../lib/typeMeta'
 import type { DayPlan, DayTab, WorkoutLog } from '../types'
 
 interface MonthCalendarProps {
@@ -29,12 +29,12 @@ export function MonthCalendar({
   const totalCells = Math.ceil((leading + daysInMonth) / 7) * 7
 
   return (
-    <div className="rounded-3xl border border-slate-200 bg-white p-3 shadow-sm dark:border-slate-800 dark:bg-slate-900 dark:shadow-black/20 sm:p-5">
-      <div className="grid grid-cols-7 gap-1.5 sm:gap-2">
+    <div className="rounded-[28px] border border-line/70 bg-surface p-2.5 shadow-card sm:p-5">
+      <div className="grid grid-cols-7 gap-1 sm:gap-2">
         {WEEK_HEADERS.map((day) => (
           <div
             key={day}
-            className="pb-1 text-center text-[11px] font-bold uppercase tracking-widest text-slate-400"
+            className="pb-1.5 text-center text-[10px] font-bold uppercase tracking-[0.16em] text-ink-3 sm:pb-2 sm:text-[11px]"
           >
             {WEEKDAY_SHORT[day]}
           </div>
@@ -43,7 +43,7 @@ export function MonthCalendar({
         {Array.from({ length: totalCells }, (_, index) => {
           const dayNumber = index - leading + 1
           if (dayNumber < 1 || dayNumber > daysInMonth) {
-            return <div key={`blank-${index}`} className="min-h-[76px] sm:min-h-[108px]" />
+            return <div key={`blank-${index}`} className="min-h-[66px] sm:min-h-[108px]" />
           }
 
           const date = new Date(year, month, dayNumber)
@@ -61,17 +61,17 @@ export function MonthCalendar({
           const meta = sections.length === 1 ? TYPE_META[sections[0].type] : undefined
 
           const classes = [
-            'flex min-h-[76px] flex-col rounded-2xl border p-1.5 text-left transition sm:min-h-[108px] sm:p-2',
+            'flex min-h-[66px] flex-col rounded-2xl border p-1.5 text-left transition duration-200 sm:min-h-[108px] sm:p-2.5',
             clickable
-              ? 'cursor-pointer hover:-translate-y-0.5 hover:shadow-md hover:shadow-slate-900/5 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 dark:hover:shadow-black/30'
+              ? 'cursor-pointer hover:-translate-y-0.5 hover:shadow-card focus:outline-none focus-visible:ring-2 focus-visible:ring-accent'
               : 'cursor-default',
             meta
               ? `${meta.cellTint} ${meta.border}`
               : clickable
-                ? 'border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-900'
-                : 'border-slate-100 bg-slate-50/60 dark:border-slate-800/70 dark:bg-slate-950/40',
+                ? 'border-line/70 bg-surface hover:border-line-strong'
+                : 'border-line/40 bg-surface-2/40',
             today
-              ? 'ring-2 ring-indigo-500 ring-offset-1 dark:ring-indigo-400 dark:ring-offset-slate-900'
+              ? 'border-transparent ring-2 ring-[#ff6a1f]/80 dark:ring-[#ff8164]/70'
               : '',
           ].join(' ')
 
@@ -85,42 +85,44 @@ export function MonthCalendar({
             <>
               <div className="flex w-full items-start justify-between gap-1">
                 <span
-                  className={`inline-flex h-6 w-6 items-center justify-center rounded-full text-xs font-bold ${
+                  className={`inline-flex h-6 w-6 items-center justify-center rounded-full text-[12px] font-bold tabular-nums sm:h-7 sm:w-7 sm:text-[13px] ${
                     today
-                      ? 'bg-indigo-600 text-white dark:bg-indigo-500'
+                      ? 'brand-gradient text-white shadow-[0_6px_14px_-6px_rgba(255,90,31,0.8)]'
                       : clickable
-                        ? 'text-slate-700 dark:text-slate-200'
-                        : 'text-slate-400'
+                        ? 'text-ink'
+                        : 'text-ink-4'
                   }`}
                 >
                   {dayNumber}
                 </span>
                 {allLogged ? (
-                  <span className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-emerald-500 text-white shadow-sm">
-                    <Check className="h-3 w-3" strokeWidth={3} />
+                  <span className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-emerald-500 text-white dark:bg-emerald-400 dark:text-emerald-950">
+                    <Check className="h-3 w-3" strokeWidth={3.5} />
                   </span>
                 ) : partial ? (
-                  <span className="inline-flex items-center rounded-full bg-emerald-50 px-1.5 py-0.5 text-[10px] font-bold text-emerald-700 dark:bg-emerald-400/15 dark:text-emerald-300">
+                  <span className="inline-flex items-center rounded-full bg-emerald-500/10 px-1.5 py-0.5 text-[10px] font-bold tabular-nums text-emerald-700 dark:bg-emerald-400/15 dark:text-emerald-300">
                     {loggedCount}/{sections.length}
                   </span>
                 ) : null}
               </div>
 
-              <div className="mt-auto w-full space-y-0.5 pt-1.5">
+              <div className="mt-auto w-full space-y-1 pt-1.5">
                 {sections.map((section) => {
                   const sectionMeta = TYPE_META[section.type]
                   const logged = Boolean(section.logSection)
                   return (
                     <span
                       key={section.type}
-                      className={`flex items-center gap-1 text-[10px] font-bold sm:text-[11px] ${sectionMeta.text}`}
+                      className={`flex items-center gap-1.5 text-[10px] font-bold sm:text-[11px] ${sectionMeta.text}`}
                     >
                       {logged ? (
-                        <Check className="h-3 w-3 shrink-0" strokeWidth={3} />
+                        <Check className="h-3 w-3 shrink-0" strokeWidth={3.5} />
                       ) : (
                         <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${sectionMeta.dot}`} />
                       )}
-                      <span className="hidden min-w-0 truncate sm:inline">{sectionMeta.label}</span>
+                      <span className="hidden min-w-0 truncate sm:inline">
+                        {sectionMeta.label}
+                      </span>
                     </span>
                   )
                 })}
@@ -128,6 +130,9 @@ export function MonthCalendar({
                   <span className="hidden text-[10px] font-semibold text-emerald-600 dark:text-emerald-400 sm:block">
                     Logged
                   </span>
+                )}
+                {!clickable && sections.length === 0 && (
+                  <span className="hidden text-[10px] font-medium text-ink-4 sm:block">Rest</span>
                 )}
               </div>
             </>
@@ -153,6 +158,19 @@ export function MonthCalendar({
             </button>
           )
         })}
+      </div>
+
+      <div className="mt-3 flex flex-wrap items-center justify-center gap-x-4 gap-y-1.5 border-t border-line/60 px-2 pt-3 text-[11px] font-semibold text-ink-3 sm:hidden">
+        {DAY_TYPES.map((type) => (
+          <span key={type} className="inline-flex items-center gap-1.5">
+            <span className={`h-1.5 w-1.5 rounded-full ${TYPE_META[type].dot}`} />
+            {TYPE_META[type].label}
+          </span>
+        ))}
+        <span className="inline-flex items-center gap-1">
+          <Check className="h-3 w-3 text-emerald-600 dark:text-emerald-400" strokeWidth={3.5} />
+          Logged
+        </span>
       </div>
     </div>
   )

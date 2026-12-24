@@ -2,7 +2,8 @@ import { useEffect, useState, type FormEvent } from 'react'
 import { AlertCircle, KeyRound, LoaderCircle, Mail, MailCheck } from 'lucide-react'
 import { googleLoginEnabled, supabase } from '../lib/supabase'
 import type { Theme } from '../lib/theme'
-import { primaryBtn, secondaryBtn } from '../lib/ui'
+import { eyebrow, field, primaryBtn, secondaryBtn } from '../lib/ui'
+import { AmbientBackdrop } from './AmbientBackdrop'
 import { Brand } from './Brand'
 import { ThemeToggle } from './ThemeToggle'
 
@@ -173,27 +174,26 @@ export function Login({ theme, onToggleTheme }: LoginProps) {
   }
 
   return (
-    <div className="relative min-h-screen bg-gradient-to-b from-indigo-50 via-slate-50 to-slate-100 dark:from-slate-950 dark:via-slate-950 dark:to-slate-900">
-      <div className="absolute right-4 top-4 sm:right-6 sm:top-6">
+    <div className="relative min-h-screen overflow-hidden bg-canvas">
+      <AmbientBackdrop />
+      <div className="absolute right-4 top-4 z-10 sm:right-6 sm:top-6">
         <ThemeToggle theme={theme} onToggle={onToggleTheme} />
       </div>
-      <div className="mx-auto max-w-md px-4 py-8 sm:py-14">
+      <div className="relative mx-auto flex min-h-screen max-w-md flex-col justify-center px-4 py-12 sm:py-16">
         <Brand />
-        <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-xl shadow-slate-900/5 dark:border-slate-800 dark:bg-slate-900 dark:shadow-black/40 sm:p-8">
+        <div className="rounded-[32px] border border-line/70 bg-surface p-6 shadow-lift sm:p-8">
           {linkSentTo ? (
             <div className="text-center">
-              <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-100 text-emerald-700 dark:bg-emerald-400/15 dark:text-emerald-300">
-                <MailCheck className="h-6 w-6" />
+              <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-[20px] bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
+                <MailCheck className="h-7 w-7" />
               </span>
-              <h1 className="mt-4 text-xl font-bold tracking-tight text-slate-900 dark:text-white">
+              <h1 className="mt-4 text-[24px] font-bold tracking-[-0.03em] text-ink">
                 Check your email
               </h1>
-              <p className="mt-2 text-sm text-slate-500 dark:text-slate-400">
+              <p className="mt-2 text-sm leading-relaxed text-ink-2">
                 We sent a sign-in link to{' '}
-                <span className="font-semibold text-slate-700 dark:text-slate-200">
-                  {linkSentTo}
-                </span>
-                . Open it in this browser to finish signing in.
+                <span className="font-semibold text-ink">{linkSentTo}</span>. Open it in this
+                browser to finish signing in.
               </p>
               <button
                 type="button"
@@ -208,20 +208,18 @@ export function Login({ theme, onToggleTheme }: LoginProps) {
             </div>
           ) : (
             <>
-              <p className="text-[11px] font-bold uppercase tracking-widest text-indigo-600 dark:text-indigo-400">
-                Account
-              </p>
-              <h1 className="mt-1 text-xl font-bold tracking-tight text-slate-900 dark:text-white sm:text-2xl">
+              <p className={eyebrow}>Account</p>
+              <h1 className="mt-2 text-[26px] font-bold leading-[1.1] tracking-[-0.03em] text-ink sm:text-[30px]">
                 Sign in to Workout Tracker
               </h1>
-              <p className="mt-1.5 text-sm text-slate-500 dark:text-slate-400">
+              <p className="mt-2 text-sm leading-relaxed text-ink-2">
                 Sign in to keep your schedule and logs synced across your devices.
               </p>
 
               {error && (
                 <div
                   role="alert"
-                  className="mt-5 flex items-start gap-2 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-sm text-rose-700 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-300"
+                  className="mt-5 flex items-start gap-2.5 rounded-2xl border border-rose-500/20 bg-rose-500/10 px-4 py-3 text-[13px] leading-relaxed text-rose-700 dark:text-rose-300"
                 >
                   <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
                   <span>{error}</span>
@@ -234,7 +232,7 @@ export function Login({ theme, onToggleTheme }: LoginProps) {
                     type="button"
                     onClick={() => void handleGoogle()}
                     disabled={googleLoading}
-                    className={`${secondaryBtn} mt-6 w-full`}
+                    className={`${secondaryBtn} mt-6 w-full py-3`}
                   >
                     {googleLoading ? (
                       <LoaderCircle className="h-4 w-4 animate-spin" />
@@ -244,11 +242,11 @@ export function Login({ theme, onToggleTheme }: LoginProps) {
                     Continue with Google
                   </button>
                   <div className="my-5 flex items-center gap-3">
-                    <span className="h-px flex-1 bg-slate-200 dark:bg-slate-800" />
-                    <span className="text-xs font-medium uppercase tracking-wide text-slate-400">
+                    <span className="h-px flex-1 bg-line" />
+                    <span className="text-[11px] font-medium uppercase tracking-[0.14em] text-ink-3">
                       or
                     </span>
-                    <span className="h-px flex-1 bg-slate-200 dark:bg-slate-800" />
+                    <span className="h-px flex-1 bg-line" />
                   </div>
                 </>
               )}
@@ -264,7 +262,7 @@ export function Login({ theme, onToggleTheme }: LoginProps) {
               >
                 <label
                   htmlFor="login-email"
-                  className="block text-sm font-semibold text-slate-700 dark:text-slate-200"
+                  className="block text-[13px] font-semibold text-ink"
                 >
                   Email
                 </label>
@@ -276,14 +274,14 @@ export function Login({ theme, onToggleTheme }: LoginProps) {
                   placeholder="you@example.com"
                   value={email}
                   onChange={(event) => setEmail(event.target.value)}
-                  className="mt-1.5 w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 dark:border-slate-700 dark:bg-slate-950/60 dark:text-white dark:placeholder:text-slate-500"
+                  className={`${field} mt-1.5`}
                   required
                 />
                 {mode === 'password' && (
                   <>
                     <label
                       htmlFor="login-password"
-                      className="mt-4 block text-sm font-semibold text-slate-700 dark:text-slate-200"
+                      className="mt-4 block text-[13px] font-semibold text-ink"
                     >
                       Password
                     </label>
@@ -294,12 +292,12 @@ export function Login({ theme, onToggleTheme }: LoginProps) {
                       placeholder="Your password"
                       value={password}
                       onChange={(event) => setPassword(event.target.value)}
-                      className="mt-1.5 w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 dark:border-slate-700 dark:bg-slate-950/60 dark:text-white dark:placeholder:text-slate-500"
+                      className={`${field} mt-1.5`}
                       required
                     />
                   </>
                 )}
-                <button type="submit" disabled={sending} className={`${primaryBtn} mt-4 w-full`}>
+                <button type="submit" disabled={sending} className={`${primaryBtn} mt-5 w-full py-3`}>
                   {sending ? (
                     <LoaderCircle className="h-4 w-4 animate-spin" />
                   ) : mode === 'magic' ? (
@@ -310,7 +308,7 @@ export function Login({ theme, onToggleTheme }: LoginProps) {
                   {mode === 'magic' ? 'Send magic link' : 'Sign in with password'}
                 </button>
               </form>
-              <p className="mt-4 text-center text-xs text-slate-400 dark:text-slate-500">
+              <p className="mt-4 text-center text-xs leading-relaxed text-ink-3">
                 {mode === 'magic'
                   ? "No password needed — we'll email you a one-time sign-in link."
                   : 'Use a password you set from the account menu on a signed-in device.'}
@@ -318,7 +316,7 @@ export function Login({ theme, onToggleTheme }: LoginProps) {
               <button
                 type="button"
                 onClick={switchMode}
-                className="mx-auto mt-2 block text-xs font-semibold text-indigo-600 underline-offset-2 hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 dark:text-indigo-400"
+                className="mx-auto mt-2.5 block rounded-lg text-xs font-semibold text-accent underline-offset-4 transition hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
               >
                 {mode === 'magic'
                   ? 'Sign in with password instead'

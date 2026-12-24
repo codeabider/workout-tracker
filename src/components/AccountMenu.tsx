@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { KeyRound, LoaderCircle, LogOut, Trash2 } from 'lucide-react'
 import type { SyncStatus } from '../hooks/useCloudSync'
 import { supabase } from '../lib/supabase'
+import { eyebrow, field } from '../lib/ui'
 
 interface AccountMenuProps {
   email: string
@@ -130,7 +131,7 @@ export function AccountMenu({ email, status, onSignOut, onDeleteAllData }: Accou
         aria-expanded={open}
         aria-label="Account menu"
         title={email}
-        className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white text-xs font-bold text-slate-700 transition hover:bg-slate-50 hover:text-slate-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800 dark:hover:text-white dark:focus-visible:ring-offset-slate-900"
+        className="brand-gradient inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-xs font-bold text-white shadow-[0_8px_18px_-8px_rgba(255,90,31,0.8)] ring-1 ring-white/25 transition duration-200 hover:opacity-90 active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-canvas dark:ring-white/10"
       >
         {initial}
       </button>
@@ -138,24 +139,22 @@ export function AccountMenu({ email, status, onSignOut, onDeleteAllData }: Accou
         <div
           role={panel === 'menu' ? 'menu' : 'dialog'}
           aria-label={panel === 'password' ? 'Set password' : undefined}
-          className="absolute right-0 top-full z-40 mt-2 w-72 max-w-[calc(100vw-2rem)] rounded-2xl border border-slate-200 bg-white p-3 shadow-xl shadow-slate-900/10 dark:border-slate-700 dark:bg-slate-900 dark:shadow-black/40"
+          className="anim-pop-in absolute right-0 top-full z-40 mt-2 w-72 max-w-[calc(100vw-2rem)] origin-top-right rounded-[24px] border border-line/70 bg-surface p-3.5 shadow-pop"
         >
           {panel === 'password' ? (
             <form onSubmit={(event) => void handleSavePassword(event)} noValidate>
-              <p className="px-1 text-[11px] font-bold uppercase tracking-widest text-slate-400">
-                Account
-              </p>
-              <h2 className="mt-0.5 px-1 text-sm font-bold text-slate-900 dark:text-white">
+              <p className={`px-1 ${eyebrow}`}>Account</p>
+              <h2 className="mt-1 px-1 text-[15px] font-bold tracking-[-0.01em] text-ink">
                 Set password
               </h2>
-              <p className="mt-1 px-1 text-xs leading-relaxed text-slate-500 dark:text-slate-400">
+              <p className="mt-1 px-1 text-xs leading-relaxed text-ink-2">
                 Use email and password to sign in on new devices, including home-screen web apps.
               </p>
 
               {passwordError && (
                 <p
                   role="alert"
-                  className="mt-3 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-700 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-300"
+                  className="mt-3 rounded-xl border border-rose-500/20 bg-rose-500/10 px-3 py-2 text-xs leading-relaxed text-rose-700 dark:text-rose-300"
                 >
                   {passwordError}
                 </p>
@@ -165,7 +164,7 @@ export function AccountMenu({ email, status, onSignOut, onDeleteAllData }: Accou
                 <>
                   <p
                     role="status"
-                    className="mt-3 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs text-emerald-700 dark:border-emerald-400/25 dark:bg-emerald-400/10 dark:text-emerald-300"
+                    className="mt-3 rounded-xl border border-emerald-500/20 bg-emerald-500/10 px-3 py-2 text-xs leading-relaxed text-emerald-700 dark:text-emerald-300"
                   >
                     Password saved. Sign in with your email and password on your other devices.
                   </p>
@@ -175,7 +174,7 @@ export function AccountMenu({ email, status, onSignOut, onDeleteAllData }: Accou
                       setPasswordSaved(false)
                       setPanel('menu')
                     }}
-                    className="mt-3 flex w-full items-center justify-center rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-600 transition hover:bg-slate-50 hover:text-slate-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white"
+                    className="mt-3 flex w-full items-center justify-center rounded-full bg-surface-2 px-3 py-2 text-xs font-semibold text-ink transition hover:bg-surface-3 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
                   >
                     Back to account menu
                   </button>
@@ -184,7 +183,7 @@ export function AccountMenu({ email, status, onSignOut, onDeleteAllData }: Accou
                 <>
                   <label
                     htmlFor="account-new-password"
-                    className="mt-3 block px-1 text-xs font-semibold text-slate-700 dark:text-slate-200"
+                    className="mt-3 block px-1 text-xs font-semibold text-ink"
                   >
                     New password
                   </label>
@@ -195,11 +194,11 @@ export function AccountMenu({ email, status, onSignOut, onDeleteAllData }: Accou
                     value={password}
                     onChange={(event) => setPassword(event.target.value)}
                     placeholder="At least 8 characters"
-                    className="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 dark:border-slate-700 dark:bg-slate-950/60 dark:text-white dark:placeholder:text-slate-500"
+                    className={`${field} mt-1 px-3.5 py-2.5 text-xs`}
                   />
                   <label
                     htmlFor="account-confirm-password"
-                    className="mt-3 block px-1 text-xs font-semibold text-slate-700 dark:text-slate-200"
+                    className="mt-3 block px-1 text-xs font-semibold text-ink"
                   >
                     Confirm password
                   </label>
@@ -209,23 +208,23 @@ export function AccountMenu({ email, status, onSignOut, onDeleteAllData }: Accou
                     autoComplete="new-password"
                     value={confirmPassword}
                     onChange={(event) => setConfirmPassword(event.target.value)}
-                    className="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 dark:border-slate-700 dark:bg-slate-950/60 dark:text-white dark:placeholder:text-slate-500"
+                    className={`${field} mt-1 px-3.5 py-2.5 text-xs`}
                   />
-                  <div className="mt-3 flex items-center justify-between gap-2">
+                  <div className="mt-3.5 flex items-center justify-between gap-2">
                     <button
                       type="button"
                       onClick={() => {
                         resetPasswordForm()
                         setPanel('menu')
                       }}
-                      className="rounded-xl px-2.5 py-2 text-xs font-semibold text-slate-600 transition hover:bg-slate-50 hover:text-slate-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white"
+                      className="rounded-full px-3 py-2 text-xs font-semibold text-ink-2 transition hover:bg-surface-2 hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
                     >
                       Cancel
                     </button>
                     <button
                       type="submit"
                       disabled={savingPassword}
-                      className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-indigo-600 px-3 py-2 text-xs font-semibold text-white shadow-sm shadow-indigo-600/25 transition hover:bg-indigo-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 disabled:opacity-40 dark:bg-indigo-500 dark:hover:bg-indigo-400 dark:focus-visible:ring-offset-slate-900"
+                      className="inline-flex items-center justify-center gap-1.5 rounded-full bg-ink px-4 py-2 text-xs font-semibold text-canvas shadow-[0_8px_18px_-10px_rgba(0,0,0,0.5)] transition hover:opacity-85 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-surface disabled:opacity-40"
                     >
                       {savingPassword && <LoaderCircle className="h-3.5 w-3.5 animate-spin" />}
                       Save password
@@ -236,20 +235,18 @@ export function AccountMenu({ email, status, onSignOut, onDeleteAllData }: Accou
             </form>
           ) : (
             <>
-              <p className="px-1 text-[11px] font-bold uppercase tracking-widest text-slate-400">
-                Signed in as
-              </p>
+              <p className={`px-1 ${eyebrow}`}>Signed in as</p>
               <p
-                className="mt-1 truncate px-1 text-sm font-semibold text-slate-900 dark:text-white"
+                className="mt-1 truncate px-1 text-sm font-semibold text-ink"
                 title={email}
               >
                 {email}
               </p>
-              <p className="mt-1 flex items-center gap-1.5 px-1 text-xs font-medium text-slate-500 dark:text-slate-400">
+              <p className="mt-1 flex items-center gap-1.5 px-1 text-xs font-medium text-ink-2">
                 <span className={`h-1.5 w-1.5 rounded-full ${statusDot}`} />
                 {statusLabel}
               </p>
-              <div className="my-3 h-px bg-slate-100 dark:bg-slate-800" />
+              <div className="my-3 h-px bg-line/70" />
               <button
                 type="button"
                 role="menuitem"
@@ -257,7 +254,7 @@ export function AccountMenu({ email, status, onSignOut, onDeleteAllData }: Accou
                   resetPasswordForm()
                   setPanel('password')
                 }}
-                className="flex w-full items-center gap-2 rounded-xl px-2.5 py-2 text-sm font-semibold text-slate-600 transition hover:bg-slate-50 hover:text-slate-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white"
+                className="flex w-full items-center gap-2.5 rounded-xl px-2.5 py-2.5 text-[13px] font-semibold text-ink-2 transition hover:bg-surface-2 hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
               >
                 <KeyRound className="h-4 w-4" />
                 Set password
@@ -266,7 +263,7 @@ export function AccountMenu({ email, status, onSignOut, onDeleteAllData }: Accou
                 type="button"
                 role="menuitem"
                 onClick={deleteAllData}
-                className="mt-0.5 flex w-full items-center gap-2 rounded-xl px-2.5 py-2 text-sm font-semibold text-rose-600 transition hover:bg-rose-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-400 dark:text-rose-400 dark:hover:bg-rose-500/10"
+                className="mt-0.5 flex w-full items-center gap-2.5 rounded-xl px-2.5 py-2.5 text-[13px] font-semibold text-rose-600 transition hover:bg-rose-500/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-400 dark:text-rose-400"
               >
                 <Trash2 className="h-4 w-4" />
                 Delete all data
@@ -278,7 +275,7 @@ export function AccountMenu({ email, status, onSignOut, onDeleteAllData }: Accou
                   closeMenu()
                   onSignOut()
                 }}
-                className="mt-0.5 flex w-full items-center gap-2 rounded-xl px-2.5 py-2 text-sm font-semibold text-slate-600 transition hover:bg-slate-50 hover:text-slate-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white"
+                className="mt-0.5 flex w-full items-center gap-2.5 rounded-xl px-2.5 py-2.5 text-[13px] font-semibold text-ink-2 transition hover:bg-surface-2 hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
               >
                 <LogOut className="h-4 w-4" />
                 Sign out

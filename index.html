@@ -3,15 +3,19 @@
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#4f46e5" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#050507" media="(prefers-color-scheme: dark)" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <script>
       ;(function () {
         try {
           var stored = localStorage.getItem('workout-tracker:theme')
           var dark = stored !== 'light'
           document.documentElement.classList.toggle('dark', dark)
-          if (dark) document.documentElement.style.backgroundColor = '#020617'
+          if (dark) document.documentElement.style.backgroundColor = '#050507'
+          else document.documentElement.style.backgroundColor = '#f2f2f7'
         } catch (error) {
           document.documentElement.classList.add('dark')
         }

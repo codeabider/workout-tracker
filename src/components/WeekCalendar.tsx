@@ -1,10 +1,11 @@
-import { Check } from 'lucide-react'
+import type { CSSProperties } from 'react'
+import { ArrowRight, Check } from 'lucide-react'
 import { getExerciseName } from '../data/exercises'
 import { WEEKDAY_SHORT, addDays, isToday, toISO } from '../lib/date'
 import { formatResult, formatSets } from '../lib/format'
 import { buildDaySections } from '../lib/plans'
+import { TYPE_META } from '../lib/typeMeta'
 import type { DayPlan, DayTab, WorkoutLog } from '../types'
-import { TypeBadge } from './TypeBadge'
 
 interface WeekCalendarProps {
   weekStart: Date
@@ -20,24 +21,22 @@ export function WeekCalendar({ weekStart, workoutDays, plans, logs, onOpenDay }:
   )
 
   return (
-    <div className="overflow-x-auto pb-2">
-      <div
-        className="grid gap-3"
-        style={{ gridTemplateColumns: `repeat(${days.length}, minmax(144px, 1fr))` }}
-      >
-        {days.map((date) => {
-          const iso = toISO(date)
-          return (
-            <DayColumn
-              key={iso}
-              date={date}
-              plans={plans[date.getDay()] ?? []}
-              log={logs[iso]}
-              onOpen={() => onOpenDay(date)}
-            />
-          )
-        })}
-      </div>
+    <div
+      className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-[repeat(var(--week-cols),minmax(0,1fr))]"
+      style={{ '--week-cols': days.length } as CSSProperties}
+    >
+      {days.map((date) => {
+        const iso = toISO(date)
+        return (
+          <DayColumn
+            key={iso}
+            date={date}
+            plans={plans[date.getDay()] ?? []}
+            log={logs[iso]}
+            onOpen={() => onOpenDay(date)}
+          />
+        )
+      })}
     </div>
   )
 }
@@ -54,6 +53,7 @@ function DayColumn({ date, plans, log, onOpen }: DayColumnProps) {
   const sections = buildDaySections(plans, log)
   const loggedCount = sections.filter((section) => section.logSection).length
   const allLogged = sections.length > 0 && loggedCount === sections.length
+  const partial = loggedCount > 0 && !allLogged
   const hasUnloggedTrackable = sections.some(
     (section) => section.items.length > 0 && !section.logSection,
   )
@@ -63,107 +63,118 @@ function DayColumn({ date, plans, log, onOpen }: DayColumnProps) {
     <button
       type="button"
       onClick={onOpen}
-      className={`group flex min-h-[240px] flex-col rounded-2xl border bg-white p-3.5 text-left transition hover:-translate-y-0.5 hover:shadow-lg hover:shadow-slate-900/5 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 dark:bg-slate-900 dark:hover:shadow-black/30 sm:p-4 ${
+      className={`group relative flex w-full flex-col rounded-[26px] border bg-surface p-4 text-left transition duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent sm:min-h-[252px] sm:p-5 lg:p-4 xl:p-5 ${
         today
-          ? 'border-indigo-500 shadow-md shadow-indigo-600/10 ring-2 ring-indigo-500/15 dark:border-indigo-400 dark:shadow-indigo-500/10 dark:ring-indigo-400/20'
-          : 'border-slate-200 shadow-sm dark:border-slate-800 dark:hover:border-slate-700'
+          ? 'border-transparent bg-[linear-gradient(180deg,rgba(255,106,31,0.10),rgba(255,106,31,0)_46%)] shadow-[0_22px_44px_-24px_rgba(255,90,31,0.6)] ring-2 ring-[#ff6a1f]/70 dark:bg-[linear-gradient(180deg,rgba(255,129,100,0.12),rgba(255,129,100,0)_46%)] dark:ring-[#ff8164]/60'
+          : 'border-line/70 shadow-card hover:-translate-y-0.5 hover:border-line-strong/60 hover:shadow-lift'
       }`}
     >
       <div className="flex items-start justify-between gap-2">
-        <div>
-          <p
-            className={`text-[11px] font-bold uppercase tracking-widest ${
-              today ? 'text-indigo-600 dark:text-indigo-400' : 'text-slate-400'
+        <div className="flex items-baseline gap-2 sm:flex-col sm:items-start sm:gap-1">
+          <span
+            className={`text-[10px] font-bold uppercase tracking-[0.16em] sm:text-[11px] ${
+              today ? 'text-[#d63a1f] dark:text-[#ff8164]' : 'text-ink-3'
             }`}
           >
             {WEEKDAY_SHORT[date.getDay()]}
-          </p>
-          <p className="text-2xl font-bold leading-tight tracking-tight text-slate-900 dark:text-white">
+          </span>
+          <span className="text-[24px] font-bold leading-none tracking-[-0.035em] text-ink sm:text-[32px]">
             {date.getDate()}
-          </p>
+          </span>
         </div>
-        {allLogged ? (
-          <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2 py-0.5 text-[11px] font-bold text-emerald-700 dark:bg-emerald-400/15 dark:text-emerald-300">
-            <Check className="h-3 w-3" strokeWidth={3} /> Logged
-          </span>
-        ) : loggedCount > 0 ? (
-          <span
-            title={`${loggedCount} of ${sections.length} sections logged`}
-            className="inline-flex items-center gap-0.5 rounded-full bg-emerald-50 px-1.5 py-0.5 text-[11px] font-bold text-emerald-700 dark:bg-emerald-400/15 dark:text-emerald-300"
-          >
-            <Check className="h-3 w-3" strokeWidth={3} /> {loggedCount}/{sections.length}
-          </span>
-        ) : today ? (
-          <span className="rounded-full bg-indigo-600 px-2 py-0.5 text-[11px] font-bold text-white dark:bg-indigo-500">
-            Today
-          </span>
-        ) : null}
+
+        <div className="flex flex-wrap items-center justify-end gap-1.5">
+          {allLogged && (
+            <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/10 px-2.5 py-1 text-[11px] font-bold text-emerald-700 dark:bg-emerald-400/15 dark:text-emerald-300">
+              <Check className="h-3 w-3" strokeWidth={3.5} /> Logged
+            </span>
+          )}
+          {partial && (
+            <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/10 px-2.5 py-1 text-[11px] font-bold tabular-nums text-emerald-700 dark:bg-emerald-400/15 dark:text-emerald-300">
+              <Check className="h-3 w-3" strokeWidth={3.5} />
+              {loggedCount}/{sections.length}
+            </span>
+          )}
+          {today && (
+            <span className="brand-gradient rounded-full px-2.5 py-1 text-[11px] font-bold text-white shadow-[0_6px_14px_-6px_rgba(255,90,31,0.8)]">
+              Today
+            </span>
+          )}
+        </div>
       </div>
 
-      <div className="mt-3 flex-1 space-y-2.5 border-t border-slate-100 pt-2.5 dark:border-slate-800">
+      <div className="mt-3.5 flex-1 space-y-3 sm:mt-4 sm:space-y-3.5">
         {sections.length === 0 ? (
-          <p className="text-xs leading-relaxed text-slate-400">
-            No exercises yet. Open to build this day's plan.
+          <p className="text-[13px] leading-relaxed text-ink-3">
+            No exercises yet.
+            <span className="block text-[12px]">Open to build this day&rsquo;s plan.</span>
           </p>
         ) : (
-          sections.map((section) => (
-            <div key={section.type}>
-              <div className="flex items-center justify-between gap-2">
-                <TypeBadge type={section.type} />
-                {section.logSection && (
+          sections.map((section) => {
+            const meta = TYPE_META[section.type]
+            const logSection = section.logSection
+            return (
+              <div key={section.type}>
+                <div className="flex items-center justify-between gap-2">
                   <span
-                    title="Logged"
-                    className="inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-emerald-500 text-white"
+                    className={`inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.1em] ${meta.text}`}
                   >
-                    <Check className="h-2.5 w-2.5" strokeWidth={4} />
+                    <span className={`h-1.5 w-1.5 rounded-full ${meta.dot}`} />
+                    {meta.label}
                   </span>
-                )}
-              </div>
-              <div className="mt-1.5">
-                {section.logSection ? (
-                  <ul className="space-y-1.5">
-                    {section.logSection.results.map((result) => (
-                      <li key={result.exerciseId}>
-                        <span className="block truncate text-xs font-semibold text-slate-700 dark:text-slate-200">
+                  {logSection && (
+                    <span className="inline-flex h-4 w-4 items-center justify-center rounded-full bg-emerald-500 text-white dark:bg-emerald-400 dark:text-emerald-950">
+                      <Check className="h-2.5 w-2.5" strokeWidth={4} />
+                    </span>
+                  )}
+                </div>
+
+                {logSection ? (
+                  <ul className="mt-1.5 space-y-1.5">
+                    {logSection.results.map((result) => (
+                      <li key={result.exerciseId} className="leading-tight">
+                        <span className="block text-[12.5px] font-semibold text-ink">
                           {result.exerciseName}
                         </span>
-                        <span className="block truncate text-xs tabular-nums text-slate-500 dark:text-slate-400">
+                        <span className="mt-0.5 block text-[11.5px] tabular-nums text-ink-2">
                           {formatResult(result)}
                         </span>
                       </li>
                     ))}
                   </ul>
                 ) : section.plannedItems.length > 0 ? (
-                  <ul className="space-y-1.5">
+                  <ul className="mt-1.5 space-y-1">
                     {section.plannedItems.map((item) => (
                       <li
                         key={item.exerciseId}
-                        className="flex items-baseline justify-between gap-2"
+                        className="flex items-baseline justify-between gap-2 leading-tight"
                       >
-                        <span className="truncate text-xs font-medium text-slate-600 dark:text-slate-300">
+                        <span className="min-w-0 truncate text-[12.5px] font-medium text-ink-2">
                           {getExerciseName(item.exerciseId)}
                         </span>
-                        <span className="shrink-0 text-[11px] font-semibold text-slate-400">
+                        <span className="shrink-0 text-[11px] font-semibold tabular-nums text-ink-3">
                           {formatSets(item.sets)}
                         </span>
                       </li>
                     ))}
                   </ul>
                 ) : (
-                  <p className="text-[11px] leading-relaxed text-slate-400">No exercises yet</p>
+                  <p className="mt-1 text-[11.5px] text-ink-3">No exercises yet</p>
                 )}
               </div>
-            </div>
-          ))
+            )
+          })
         )}
       </div>
 
-      <p className="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-indigo-600 dark:text-indigo-400">
-        {hint}{' '}
-        <span aria-hidden="true" className="transition group-hover:translate-x-0.5">
-          →
+      <div className="mt-4 flex items-center justify-between gap-2 border-t border-line/70 pt-3">
+        <span className="min-w-0 text-[13px] font-semibold leading-tight tracking-[-0.01em] text-ink transition-colors group-hover:text-accent">
+          {hint}
         </span>
-      </p>
+        <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-surface-2 text-ink-2 transition duration-200 group-hover:bg-ink group-hover:text-canvas">
+          <ArrowRight className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5" />
+        </span>
+      </div>
     </button>
   )
 }

@@ -1,6 +1,17 @@
 import { useEffect, useMemo, useState } from 'react'
-import { ChevronLeft, ChevronRight, Dumbbell, LoaderCircle, Settings2 } from 'lucide-react'
+import {
+  CalendarDays,
+  ChartNoAxesColumnIncreasing,
+  ChevronLeft,
+  ChevronRight,
+  Dumbbell,
+  Grid3x3,
+  LoaderCircle,
+  Rows3,
+  Settings2,
+} from 'lucide-react'
 import { AccountMenu } from './components/AccountMenu'
+import { AmbientBackdrop } from './components/AmbientBackdrop'
 import { Brand } from './components/Brand'
 import { DayModal } from './components/DayModal'
 import { DayView } from './components/DayView'
@@ -33,7 +44,7 @@ import {
 import { clearState, loadState, saveState } from './lib/storage'
 import { supabase } from './lib/supabase'
 import { applyTheme, getInitialTheme, type Theme } from './lib/theme'
-import { iconBtn, secondaryBtnSm } from './lib/ui'
+import { chipBtnSm, eyebrow, iconBtn } from './lib/ui'
 import type {
   AppState,
   CalendarView,
@@ -50,6 +61,13 @@ interface ModalRequest {
 }
 
 const CALENDAR_VIEWS: CalendarView[] = ['day', 'week', 'month', 'progress']
+
+const VIEW_ICONS = {
+  day: CalendarDays,
+  week: Rows3,
+  month: Grid3x3,
+  progress: ChartNoAxesColumnIncreasing,
+} as const
 
 const EMPTY_STATE: AppState = { workoutDays: [], plans: {}, logs: {}, bodyWeights: {} }
 
@@ -179,11 +197,8 @@ export default function App() {
 
   if (configured && authLoading) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-slate-50 dark:bg-slate-950">
-        <LoaderCircle
-          className="h-6 w-6 animate-spin text-indigo-500 dark:text-indigo-400"
-          aria-label="Loading"
-        />
+      <div className="flex min-h-screen items-center justify-center bg-canvas">
+        <LoaderCircle className="h-6 w-6 animate-spin text-accent" aria-label="Loading" />
       </div>
     )
   }
@@ -207,8 +222,9 @@ export default function App() {
 
   if (!state || state.workoutDays.length === 0) {
     return (
-      <div className="relative min-h-screen bg-gradient-to-b from-indigo-50 via-slate-50 to-slate-100 dark:from-slate-950 dark:via-slate-950 dark:to-slate-900">
-        <div className="absolute right-4 top-4 flex items-center gap-2 sm:right-6 sm:top-6">
+      <div className="relative min-h-screen overflow-hidden bg-canvas">
+        <AmbientBackdrop />
+        <div className="absolute right-4 top-4 z-10 flex items-center gap-2 sm:right-6 sm:top-6">
           <ThemeToggle theme={theme} onToggle={toggleTheme} />
           {configured && session && (
             <AccountMenu
@@ -219,7 +235,7 @@ export default function App() {
             />
           )}
         </div>
-        <div className="mx-auto max-w-xl px-4 py-8 sm:py-14">
+        <div className="relative mx-auto max-w-xl px-4 py-9 sm:py-16">
           <Brand />
           <Setup onComplete={(result) => setState((current) => createInitialState(result, current))} />
         </div>
@@ -264,18 +280,18 @@ export default function App() {
   const openPlans = openWeekday !== null ? (state.plans[openWeekday] ?? []) : []
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-slate-950">
-      <header className="sticky top-0 z-30 border-b border-slate-200/70 bg-white/80 backdrop-blur dark:border-slate-800/80 dark:bg-slate-950/80">
-        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-4">
+    <div className="min-h-screen bg-canvas">
+      <header className="sticky top-0 z-30 border-b border-line/60 bg-canvas/80 backdrop-blur-xl">
+        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
           <div className="flex min-w-0 items-center gap-2.5">
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-indigo-600 text-white shadow-sm shadow-indigo-600/30 dark:bg-indigo-500 dark:shadow-indigo-500/30">
-              <Dumbbell className="h-5 w-5" />
+            <span className="brand-gradient flex h-9 w-9 shrink-0 items-center justify-center rounded-[13px] text-white shadow-[0_8px_18px_-8px_rgba(255,90,31,0.8)]">
+              <Dumbbell className="h-[18px] w-[18px]" strokeWidth={2.4} />
             </span>
             <div className="min-w-0 leading-tight">
-              <p className="truncate text-base font-bold tracking-tight text-slate-900 dark:text-white">
+              <p className="truncate text-[16px] font-bold tracking-[-0.02em] text-ink">
                 Workout Tracker
               </p>
-              <p className="text-[11px] font-medium text-slate-400">
+              <p className="text-[11px] font-medium text-ink-3">
                 {workoutDays.length} day{workoutDays.length === 1 ? '' : 's'} a week
               </p>
             </div>
@@ -285,11 +301,19 @@ export default function App() {
             <button
               type="button"
               onClick={() => setEditingSchedule(true)}
-              className={secondaryBtnSm}
+              className={`${chipBtnSm} hidden sm:inline-flex`}
             >
               <Settings2 className="h-4 w-4" />
-              <span className="hidden sm:inline">Edit schedule</span>
-              <span className="sm:hidden">Schedule</span>
+              Edit schedule
+            </button>
+            <button
+              type="button"
+              onClick={() => setEditingSchedule(true)}
+              aria-label="Edit schedule"
+              title="Edit schedule"
+              className={`${iconBtn} sm:hidden`}
+            >
+              <Settings2 className="h-[18px] w-[18px]" />
             </button>
             {configured && session && (
               <AccountMenu
@@ -303,19 +327,20 @@ export default function App() {
         </div>
       </header>
 
-      <main className="mx-auto max-w-6xl px-4 py-5 sm:py-7">
-        <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+      <main className="mx-auto max-w-6xl px-4 pb-10 pt-5 sm:px-6 sm:pt-8 max-sm:pb-32">
+        <div className="mb-5 flex flex-col gap-3.5 sm:mb-7 sm:flex-row sm:items-end sm:justify-between">
           {view === 'progress' ? (
-            <div className="flex min-w-0 items-baseline gap-3">
-              <h1 className="truncate text-lg font-bold tracking-tight text-slate-900 dark:text-white sm:text-2xl">
+            <div className="min-w-0">
+              <p className={eyebrow}>Overview</p>
+              <h1 className="mt-1.5 text-[30px] font-bold leading-none tracking-[-0.035em] text-ink sm:text-4xl">
                 Progress
               </h1>
-              <p className="hidden truncate text-xs text-slate-500 dark:text-slate-400 sm:block">
+              <p className="mt-2 hidden text-[13px] text-ink-2 sm:block">
                 Body weight, strength, and weekly activity
               </p>
             </div>
           ) : (
-            <div className="flex min-w-0 items-center gap-2">
+            <div className="flex min-w-0 items-center gap-2 sm:gap-2.5">
               <button
                 type="button"
                 onClick={() => shiftPeriod(-1)}
@@ -324,9 +349,14 @@ export default function App() {
               >
                 <ChevronLeft className="h-5 w-5" />
               </button>
-              <h1 className="min-w-0 flex-1 truncate px-1 text-center text-lg font-bold tracking-tight text-slate-900 dark:text-white sm:min-w-[260px] sm:text-2xl">
-                {periodLabel}
-              </h1>
+              <div className="min-w-0 flex-1 px-2 text-center sm:min-w-[280px] sm:flex-none">
+                <p className={eyebrow}>
+                  {view === 'day' ? 'Day' : view === 'week' ? 'Week' : 'Month'}
+                </p>
+                <h1 className="mt-0.5 truncate text-[22px] font-bold leading-tight tracking-[-0.03em] text-ink sm:text-[30px]">
+                  {periodLabel}
+                </h1>
+              </div>
               <button
                 type="button"
                 onClick={() => shiftPeriod(1)}
@@ -340,26 +370,35 @@ export default function App() {
 
           <div className="flex items-center justify-between gap-2 sm:justify-end">
             {view !== 'progress' && (
-              <button type="button" onClick={goToToday} className={secondaryBtnSm}>
+              <button type="button" onClick={goToToday} className={chipBtnSm}>
                 Today
               </button>
             )}
-            <div className="inline-flex rounded-xl bg-slate-200/70 p-1 dark:bg-slate-800">
-              {CALENDAR_VIEWS.map((option) => (
-                <button
-                  key={option}
-                  type="button"
-                  onClick={() => setView(option)}
-                  className={`rounded-lg px-3 py-1.5 text-sm font-semibold capitalize transition ${
-                    view === option
-                      ? 'bg-white text-slate-900 shadow-sm dark:bg-slate-700 dark:text-white'
-                      : 'text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200'
-                  }`}
-                >
-                  {option}
-                </button>
-              ))}
-            </div>
+            <nav
+              aria-label="Views"
+              className="inline-flex items-center gap-0.5 rounded-full border border-line/70 bg-surface-2 p-1 max-sm:fixed max-sm:inset-x-4 max-sm:bottom-[max(0.85rem,env(safe-area-inset-bottom))] max-sm:z-40 max-sm:grid max-sm:grid-cols-4 max-sm:gap-0.5 max-sm:rounded-[28px] max-sm:border-line max-sm:bg-surface/85 max-sm:p-1.5 max-sm:shadow-lift max-sm:backdrop-blur-2xl"
+            >
+              {CALENDAR_VIEWS.map((option) => {
+                const Icon = VIEW_ICONS[option]
+                const active = view === option
+                return (
+                  <button
+                    key={option}
+                    type="button"
+                    onClick={() => setView(option)}
+                    aria-pressed={active}
+                    className={`inline-flex items-center justify-center gap-1.5 rounded-full px-3.5 py-1.5 text-sm font-semibold capitalize transition duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent max-sm:flex-col max-sm:gap-0.5 max-sm:rounded-[22px] max-sm:px-1 max-sm:py-2 max-sm:text-[10px] ${
+                      active
+                        ? 'bg-ink text-canvas shadow-sm'
+                        : 'text-ink-2 hover:bg-surface/70 hover:text-ink'
+                    }`}
+                  >
+                    <Icon aria-hidden="true" className="h-[17px] w-[17px] max-sm:h-[20px] max-sm:w-[20px]" />
+                    <span>{option}</span>
+                  </button>
+                )
+              })}
+            </nav>
           </div>
         </div>
 
@@ -479,22 +518,29 @@ export default function App() {
       )}
 
       {editingSchedule && (
-        <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto p-4 sm:items-center sm:p-6">
+        <div className="fixed inset-0 z-50 overflow-y-auto">
           <div
-            className="absolute inset-0 bg-slate-900/50 backdrop-blur-sm dark:bg-black/70"
+            className="anim-fade-in fixed inset-0 bg-black/45 backdrop-blur-md dark:bg-black/70"
             onClick={() => setEditingSchedule(false)}
             aria-hidden="true"
           />
-          <div className="relative z-10 my-6 w-full max-w-xl">
-            <Setup
-              initialDays={workoutDays}
-              initialTypes={typesForSchedule(state)}
-              onComplete={(result) => {
-                setState((current) => (current ? applySchedule(current, result) : current))
-                setEditingSchedule(false)
-              }}
-              onCancel={() => setEditingSchedule(false)}
-            />
+          <div
+            className="relative z-10 flex min-h-full items-start justify-center p-4 sm:items-center sm:p-6"
+            onClick={(event) => {
+              if (event.target === event.currentTarget) setEditingSchedule(false)
+            }}
+          >
+            <div className="anim-sheet-in w-full max-w-xl">
+              <Setup
+                initialDays={workoutDays}
+                initialTypes={typesForSchedule(state)}
+                onComplete={(result) => {
+                  setState((current) => (current ? applySchedule(current, result) : current))
+                  setEditingSchedule(false)
+                }}
+                onCancel={() => setEditingSchedule(false)}
+              />
+            </div>
           </div>
         </div>
       )}

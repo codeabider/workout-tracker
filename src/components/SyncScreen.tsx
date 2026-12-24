@@ -1,6 +1,7 @@
 import { AlertCircle, LoaderCircle, LogOut, RefreshCw } from 'lucide-react'
 import type { Theme } from '../lib/theme'
 import { primaryBtn, secondaryBtn } from '../lib/ui'
+import { AmbientBackdrop } from './AmbientBackdrop'
 import { Brand } from './Brand'
 import { ThemeToggle } from './ThemeToggle'
 
@@ -22,31 +23,28 @@ export function SyncScreen({
   onSignOut,
 }: SyncScreenProps) {
   return (
-    <div className="relative min-h-screen bg-gradient-to-b from-indigo-50 via-slate-50 to-slate-100 dark:from-slate-950 dark:via-slate-950 dark:to-slate-900">
-      <div className="absolute right-4 top-4 sm:right-6 sm:top-6">
+    <div className="relative min-h-screen overflow-hidden bg-canvas">
+      <AmbientBackdrop />
+      <div className="absolute right-4 top-4 z-10 sm:right-6 sm:top-6">
         <ThemeToggle theme={theme} onToggle={onToggleTheme} />
       </div>
-      <div className="mx-auto max-w-md px-4 py-8 sm:py-14">
+      <div className="relative mx-auto flex min-h-screen max-w-md flex-col justify-center px-4 py-12 sm:py-16">
         <Brand />
-        <div className="rounded-3xl border border-slate-200 bg-white p-6 text-center shadow-xl shadow-slate-900/5 dark:border-slate-800 dark:bg-slate-900 dark:shadow-black/40 sm:p-8">
+        <div className="rounded-[32px] border border-line/70 bg-surface p-6 text-center shadow-lift sm:p-8">
           {error ? (
             <>
-              <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-rose-100 text-rose-600 dark:bg-rose-500/15 dark:text-rose-400">
-                <AlertCircle className="h-6 w-6" />
+              <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-[20px] bg-rose-500/10 text-rose-600 dark:text-rose-400">
+                <AlertCircle className="h-7 w-7" />
               </span>
-              <h1 className="mt-4 text-xl font-bold tracking-tight text-slate-900 dark:text-white">
-                Couldn't load your data
+              <h1 className="mt-4 text-[24px] font-bold tracking-[-0.03em] text-ink">
+                Couldn&rsquo;t load your data
               </h1>
-              <p className="mt-2 text-sm text-slate-500 dark:text-slate-400">
+              <p className="mt-2 text-sm leading-relaxed text-ink-2">
                 Check your connection and try again.
                 {email ? (
                   <>
                     {' '}
-                    Signed in as{' '}
-                    <span className="font-semibold text-slate-700 dark:text-slate-200">
-                      {email}
-                    </span>
-                    .
+                    Signed in as <span className="font-semibold text-ink">{email}</span>.
                   </>
                 ) : null}
               </p>
@@ -63,13 +61,13 @@ export function SyncScreen({
             </>
           ) : (
             <>
-              <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-indigo-100 text-indigo-600 dark:bg-indigo-500/15 dark:text-indigo-400">
-                <LoaderCircle className="h-6 w-6 animate-spin" />
+              <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-[20px] bg-surface-2 text-accent">
+                <LoaderCircle className="h-7 w-7 animate-spin" />
               </span>
-              <h1 className="mt-4 text-xl font-bold tracking-tight text-slate-900 dark:text-white">
+              <h1 className="mt-4 text-[24px] font-bold tracking-[-0.03em] text-ink">
                 Syncing your workouts…
               </h1>
-              <p className="mt-2 text-sm text-slate-500 dark:text-slate-400">
+              <p className="mt-2 text-sm leading-relaxed text-ink-2">
                 Loading your schedule and logs from the cloud.
               </p>
             </>

@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Check, ChevronLeft, Leaf, X } from 'lucide-react'
 import { MON_FIRST, WEEKDAY_LONG, WEEKDAY_SHORT } from '../lib/date'
 import { DAY_TYPES, TYPE_META } from '../lib/typeMeta'
-import { primaryBtn, secondaryBtn } from '../lib/ui'
+import { eyebrow, primaryBtn, secondaryBtn } from '../lib/ui'
 import type { DayType } from '../types'
 
 export interface SetupResult {
@@ -87,16 +87,14 @@ export function Setup({ initialDays, initialTypes, onComplete, onCancel }: Setup
   }
 
   return (
-    <div className="rounded-3xl border border-slate-200 bg-white p-5 shadow-xl shadow-slate-900/5 dark:border-slate-800 dark:bg-slate-900 dark:shadow-black/40 sm:p-8">
+    <div className="rounded-[32px] border border-line/70 bg-surface p-5 shadow-lift sm:p-8">
       <div className="flex items-start justify-between gap-4">
         <div>
-          <p className="text-[11px] font-bold uppercase tracking-widest text-indigo-600 dark:text-indigo-400">
-            {isEditing ? 'Schedule' : `Step ${step === 'days' ? 1 : 2} of 2`}
-          </p>
-          <h2 className="mt-1 text-xl font-bold tracking-tight text-slate-900 dark:text-white sm:text-2xl">
+          <p className={eyebrow}>{isEditing ? 'Schedule' : `Step ${step === 'days' ? 1 : 2} of 2`}</p>
+          <h2 className="mt-2 text-[24px] font-bold leading-[1.1] tracking-[-0.03em] text-ink sm:text-[30px]">
             {step === 'days' ? 'Which days do you work out?' : 'What kinds of workouts are on each day?'}
           </h2>
-          <p className="mt-1.5 text-sm text-slate-500 dark:text-slate-400">
+          <p className="mt-2 text-sm leading-relaxed text-ink-2">
             {step === 'days'
               ? 'Pick the days you usually train. Your schedule is saved on this device.'
               : 'Choose one or more types for every selected day. You can change this later.'}
@@ -107,16 +105,16 @@ export function Setup({ initialDays, initialTypes, onComplete, onCancel }: Setup
             type="button"
             onClick={onCancel}
             aria-label="Close"
-            className="-mr-1 -mt-1 rounded-full p-2 text-slate-400 transition hover:bg-slate-100 hover:text-slate-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 dark:hover:bg-slate-800 dark:hover:text-slate-200"
+            className="-mr-1 -mt-1 flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-surface-2 text-ink-2 transition hover:bg-surface-3 hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
           >
-            <X className="h-5 w-5" />
+            <X className="h-[18px] w-[18px]" />
           </button>
         )}
       </div>
 
       {step === 'days' ? (
         <>
-          <div className="mt-6 grid grid-cols-7 gap-1.5 sm:gap-2">
+          <div className="mt-7 grid grid-cols-7 gap-1.5 sm:gap-2">
             {MON_FIRST.map((day) => {
               const isSelected = selected.includes(day)
               return (
@@ -125,31 +123,31 @@ export function Setup({ initialDays, initialTypes, onComplete, onCancel }: Setup
                   type="button"
                   aria-pressed={isSelected}
                   onClick={() => toggleDay(day)}
-                  className={`flex flex-col items-center justify-center gap-1.5 rounded-2xl border-2 py-3 transition focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-slate-900 sm:py-4 ${
+                  className={`flex flex-col items-center justify-center gap-2 rounded-[18px] border-2 py-3.5 transition duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-surface sm:gap-2.5 sm:rounded-[22px] sm:py-5 ${
                     isSelected
-                      ? 'border-indigo-600 bg-indigo-600 text-white shadow-md shadow-indigo-600/25 dark:border-indigo-500 dark:bg-indigo-500 dark:shadow-indigo-500/30'
-                      : 'border-slate-200 bg-white text-slate-500 hover:border-indigo-300 hover:text-indigo-600 dark:border-slate-700 dark:bg-slate-800/60 dark:text-slate-300 dark:hover:border-indigo-400 dark:hover:text-indigo-300'
+                      ? 'border-transparent bg-ink text-canvas shadow-[0_14px_28px_-16px_rgba(0,0,0,0.6)]'
+                      : 'border-line bg-surface-2/50 text-ink-2 hover:border-line-strong hover:bg-surface-2 hover:text-ink'
                   }`}
                 >
-                  <span className="text-xs font-bold uppercase tracking-wide sm:text-sm">
+                  <span className="text-[11px] font-bold uppercase tracking-[0.08em] sm:text-xs">
                     {WEEKDAY_SHORT[day]}
                   </span>
                   <span
-                    className={`flex h-5 w-5 items-center justify-center rounded-full border-2 ${
+                    className={`flex h-5 w-5 items-center justify-center rounded-full border-2 transition ${
                       isSelected
-                        ? 'border-white bg-white text-indigo-600'
-                        : 'border-slate-200 text-transparent dark:border-slate-600'
+                        ? 'border-transparent bg-canvas text-ink'
+                        : 'border-line-strong text-transparent'
                     }`}
                   >
-                    <Check className="h-3.5 w-3.5" strokeWidth={3} />
+                    <Check className="h-3 w-3" strokeWidth={3.5} />
                   </span>
                 </button>
               )
             })}
           </div>
 
-          <div className="mt-6 flex items-center justify-between gap-3 border-t border-slate-100 pt-5 dark:border-slate-800">
-            <p className="text-sm font-medium text-slate-500 dark:text-slate-400">
+          <div className="mt-7 flex items-center justify-between gap-3 border-t border-line/70 pt-5">
+            <p className="text-sm font-medium text-ink-2">
               {selected.length === 0
                 ? 'Select at least one day'
                 : `${selected.length} day${selected.length === 1 ? '' : 's'} per week`}
@@ -166,14 +164,12 @@ export function Setup({ initialDays, initialTypes, onComplete, onCancel }: Setup
         </>
       ) : (
         <>
-          <div className="mt-5 flex flex-col gap-3 rounded-2xl border border-emerald-200 bg-emerald-50/70 p-3.5 dark:border-emerald-400/25 dark:bg-emerald-400/10 sm:flex-row sm:items-center sm:justify-between">
+          <div className="mt-6 flex flex-col gap-3 rounded-[22px] border border-emerald-500/20 bg-emerald-500/5 p-4 dark:border-emerald-400/20 dark:bg-emerald-400/10 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex items-start gap-2.5">
               <Leaf className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-300" />
               <div>
-                <p className="text-sm font-semibold text-slate-800 dark:text-slate-100">
-                  Daily recovery walk
-                </p>
-                <p className="mt-0.5 text-xs leading-relaxed text-slate-500 dark:text-slate-400">
+                <p className="text-sm font-semibold text-ink">Daily recovery walk</p>
+                <p className="mt-0.5 text-xs leading-relaxed text-ink-2">
                   Adds Recovery + Post-Dinner Incline Walk (1 set) to all 7 days.
                 </p>
               </div>
@@ -183,7 +179,7 @@ export function Setup({ initialDays, initialTypes, onComplete, onCancel }: Setup
               onClick={addDailyRecoveryWalk}
               disabled={recoveryWalkApplied}
               aria-label="Add daily recovery walk to all 7 days"
-              className={`${secondaryBtn} shrink-0 px-3 py-2 text-xs`}
+              className={`${secondaryBtn} shrink-0 px-3.5 py-2 text-xs`}
             >
               {recoveryWalkApplied ? (
                 <Check className="h-4 w-4" strokeWidth={3} />
@@ -194,23 +190,23 @@ export function Setup({ initialDays, initialTypes, onComplete, onCancel }: Setup
             </button>
           </div>
 
-          <div className="mt-2.5 space-y-2.5">
+          <div className="mt-3 space-y-2.5">
             {orderedSelected.map((day) => {
               const dayTypes = canonicalTypes(types[day])
               return (
                 <div
                   key={day}
-                  className="flex flex-col gap-2.5 rounded-2xl border border-slate-200 bg-slate-50/60 p-3 dark:border-slate-700/80 dark:bg-slate-800/50 sm:flex-row sm:items-center sm:justify-between sm:p-4"
+                  className="flex flex-col gap-3 rounded-2xl border border-line/70 bg-surface-2/40 p-3.5 sm:flex-row sm:items-center sm:justify-between sm:p-4"
                 >
                   <div className="min-w-0">
-                    <p className="text-sm font-bold text-slate-900 dark:text-white">
+                    <p className="text-[15px] font-bold tracking-[-0.01em] text-ink">
                       {WEEKDAY_LONG[day]}
                     </p>
-                    <p className="text-[11px] font-medium text-slate-400">
+                    <p className="mt-0.5 text-[11px] font-medium text-ink-3">
                       {dayTypes.length} type{dayTypes.length === 1 ? '' : 's'} selected
                     </p>
                   </div>
-                  <div className="grid grid-cols-3 gap-1.5">
+                  <div className="grid shrink-0 grid-cols-3 gap-1.5">
                     {DAY_TYPES.map((type) => {
                       const meta = TYPE_META[type]
                       const Icon = meta.Icon
@@ -224,13 +220,13 @@ export function Setup({ initialDays, initialTypes, onComplete, onCancel }: Setup
                           aria-disabled={locked}
                           title={locked ? 'Each day needs at least one workout type' : undefined}
                           onClick={() => toggleType(day, type)}
-                          className={`inline-flex items-center justify-center gap-1.5 rounded-xl border-2 px-2.5 py-2 text-xs font-semibold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-slate-900 ${
+                          className={`inline-flex items-center justify-center gap-1 rounded-full border-2 px-2 py-1.5 text-[11px] font-semibold transition duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-surface min-[400px]:gap-1.5 min-[400px]:px-2.5 min-[400px]:text-xs sm:py-2 ${
                             active
                               ? meta.active
-                              : 'border-transparent bg-white text-slate-500 hover:border-slate-200 hover:text-slate-700 dark:bg-slate-900 dark:text-slate-400 dark:hover:border-slate-600 dark:hover:text-slate-200'
+                              : 'border-transparent bg-surface text-ink-3 hover:border-line hover:text-ink'
                           }`}
                         >
-                          <Icon className="h-4 w-4" />
+                          <Icon className="h-3.5 w-3.5 shrink-0 min-[400px]:h-4 min-[400px]:w-4" strokeWidth={2.2} />
                           {meta.label}
                         </button>
                       )
@@ -241,7 +237,7 @@ export function Setup({ initialDays, initialTypes, onComplete, onCancel }: Setup
             })}
           </div>
 
-          <div className="mt-6 flex items-center justify-between gap-3 border-t border-slate-100 pt-5 dark:border-slate-800">
+          <div className="mt-7 flex items-center justify-between gap-3 border-t border-line/70 pt-5">
             <button type="button" onClick={() => setStep('days')} className={secondaryBtn}>
               <ChevronLeft className="h-4 w-4" /> Back
             </button>
