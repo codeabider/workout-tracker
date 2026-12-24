@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react'
-import { Activity, Scale, TrendingUp } from 'lucide-react'
+import { Activity, Scale, TrendingUp, Trophy } from 'lucide-react'
 import { formatMonthDay, parseISODate, toISO } from '../lib/date'
 import {
   formatMetric,
@@ -13,6 +13,8 @@ import {
   weeklyActivity,
   type ExerciseProgress,
 } from '../lib/progress'
+import { personalRecords } from '../lib/progression'
+import { TYPE_META } from '../lib/typeMeta'
 import type { WorkoutLog } from '../types'
 import { BodyWeightInput } from './BodyWeightInput'
 import { LineTrendChart, WeeklyActivityChart, type TrendPoint } from './ProgressCharts'
@@ -64,6 +66,7 @@ export function ProgressView({ bodyWeights, logs, onSaveBodyWeight }: ProgressVi
   const entries = bodyWeightEntries(bodyWeights)
   const exercises = exerciseProgress(logs)
   const weeks = weeklyActivity(logs, today, 8)
+  const records = personalRecords(logs)
   const [selectedId, setSelectedId] = useState(() => defaultExerciseId(exercises))
 
   const selected = exercises.find((exercise) => exercise.exerciseId === selectedId) ?? exercises[0]
@@ -363,6 +366,82 @@ export function ProgressView({ bodyWeights, logs, onSaveBodyWeight }: ProgressVi
         ) : (
           <EmptyState>
             Log a workout or recovery session to see your weekly activity bars.
+          </EmptyState>
+        )}
+      </section>
+
+      <section className={`${CARD_CLASS} lg:col-span-2`} aria-labelledby="progress-records-title">
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div className="flex items-start gap-3">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[14px] bg-amber-500/10 text-amber-600 dark:bg-amber-400/10 dark:text-amber-400">
+              <Trophy className="h-5 w-5" strokeWidth={2.2} />
+            </span>
+            <div>
+              <h2
+                id="progress-records-title"
+                className="text-[17px] font-bold tracking-[-0.02em] text-ink"
+              >
+                Personal records
+              </h2>
+              <p className="text-xs text-ink-3">
+                Best top weight or reps per exercise · newest first
+              </p>
+            </div>
+          </div>
+          {records.length > 0 && (
+            <p className="rounded-full bg-surface-2 px-3 py-1.5 text-xs font-semibold tabular-nums text-ink-2">
+              {records.length} record{records.length === 1 ? '' : 's'}
+            </p>
+          )}
+        </div>
+
+        {records.length > 0 ? (
+          <ul className="mt-4 grid gap-2 sm:grid-cols-2">
+            {records.map((record) => {
+              const date = parseISODate(record.date)
+              const meta = TYPE_META[record.type]
+              return (
+                <li
+                  key={record.exerciseId}
+                  className="flex items-center justify-between gap-3 rounded-2xl bg-surface-2/60 px-3.5 py-3 ring-1 ring-line/60"
+                >
+                  <div className="min-w-0">
+                    <p className="flex items-center gap-1.5 truncate text-[13px] font-semibold text-ink">
+                      <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${meta.dot}`} />
+                      {record.exerciseName}
+                    </p>
+                    <p className="mt-0.5 truncate text-[11px] font-medium text-ink-3">
+                      {meta.label} · {record.prDates.length} PR
+                      {record.prDates.length === 1 ? '' : 's'} ·{' '}
+                      {date ? formatMonthDay(date) : record.date}
+                    </p>
+                  </div>
+                  <div className="shrink-0 text-right">
+                    <p className="text-[15px] font-bold leading-none tabular-nums tracking-[-0.02em] text-ink">
+                      {record.kind === 'weight'
+                        ? `${formatMetric(record.value)} kg`
+                        : `${formatMetric(record.value)} reps`}
+                    </p>
+                    <p className="mt-1 text-[10px] font-semibold text-ink-3">
+                      {record.kind === 'weight'
+                        ? [
+                            record.reps !== null ? `${record.reps} reps` : null,
+                            record.weightMode
+                              ? weightModeLabel(record.weightMode).replace('kg ', '')
+                              : null,
+                          ]
+                            .filter(Boolean)
+                            .join(' · ')
+                        : 'best set'}
+                    </p>
+                  </div>
+                </li>
+              )
+            })}
+          </ul>
+        ) : (
+          <EmptyState>
+            Log a weighted or rep-based exercise to set your first personal record.
           </EmptyState>
         )}
       </section>

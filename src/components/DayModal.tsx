@@ -1,8 +1,19 @@
-import { useEffect, useState } from 'react'
-import { Check, ListChecks, Pencil, Plus, Scale, Trash2, X } from 'lucide-react'
-import { getExercise } from '../data/exercises'
-import { WEEKDAY_LONG, formatDateLong } from '../lib/date'
+import { useEffect, useMemo, useState } from 'react'
 import {
+  Check,
+  ListChecks,
+  Pencil,
+  Plus,
+  RotateCcw,
+  Scale,
+  Sparkles,
+  Trash2,
+  X,
+} from 'lucide-react'
+import { getExercise } from '../data/exercises'
+import { WEEKDAY_LONG, formatDateLong, formatMonthDay, parseISODate } from '../lib/date'
+import {
+  formatMetric,
   formatSets,
   parsePositiveDecimal,
   sanitizeDecimalInput,
@@ -10,6 +21,13 @@ import {
   weightModeLabel,
 } from '../lib/format'
 import { buildDaySections, type EffectiveSection } from '../lib/plans'
+import {
+  findPreviousSession,
+  personalRecords,
+  progressionAdvice,
+  resolveExerciseTarget,
+  type PreviousSession,
+} from '../lib/progression'
 import { DAY_TYPES, TYPE_META } from '../lib/typeMeta'
 import { dangerBtn, eyebrow, primaryBtn } from '../lib/ui'
 import type {
@@ -26,8 +44,10 @@ import { PlanEditor } from './PlanEditor'
 
 interface DayModalProps {
   date: Date
+  dateIso: string
   initialTab?: DayTab
   plans: DayPlan[]
+  logs: Record<string, WorkoutLog>
   log?: WorkoutLog
   bodyWeight?: number
   onSavePlan: (type: DayType, items: PlanItem[]) => void
@@ -51,8 +71,10 @@ function defaultActiveType(sections: EffectiveSection[]): DayType | null {
 
 export function DayModal({
   date,
+  dateIso,
   initialTab = 'auto',
   plans,
+  logs,
   log,
   bodyWeight,
   onSavePlan,
@@ -330,7 +352,9 @@ export function DayModal({
               <TrackPanel
                 key={`${activeType}-${JSON.stringify(activeSection.items)}-${activeSection.logSection?.savedAt ?? 'none'}`}
                 type={activeType}
+                dateIso={dateIso}
                 items={activeSection.items}
+                logs={logs}
                 logSection={activeSection.logSection}
                 onSave={handleSaveSection}
                 onDelete={() => handleDeleteLogSection(activeType)}
@@ -438,7 +462,9 @@ export function DayModal({
 
 interface TrackPanelProps {
   type: DayType
+  dateIso: string
   items: PlanItem[]
+  logs: Record<string, WorkoutLog>
   logSection?: LogSection
   onSave: (section: LogSection) => void
   onDelete: () => void
@@ -460,6 +486,8 @@ function buildInitialValues(items: PlanItem[], logSection?: LogSection): Record<
 
 function buildInitialWeights(
   items: PlanItem[],
+  logs: Record<string, WorkoutLog>,
+  dateIso: string,
   logSection?: LogSection,
 ): Record<string, string[]> {
   const weights: Record<string, string[]> = {}
@@ -467,27 +495,107 @@ function buildInitialWeights(
     const definition = getExercise(item.exerciseId)
     if (!definition?.weightMode) continue
     const saved = logSection?.results.find((result) => result.exerciseId === item.exerciseId)
+    const previous = logSection ? null : findPreviousSession(logs, item.exerciseId, dateIso)
     const cells: string[] = []
     for (let index = 0; index < item.sets; index += 1) {
-      let raw = String(saved?.weights?.[index] ?? '')
-      if (!raw && definition.defaultWeight) {
-        raw = String(definition.defaultWeight)
+      if (logSection) {
+        const savedWeight = saved?.weights?.[index]
+        cells.push(
+          typeof savedWeight === 'number' && Number.isFinite(savedWeight)
+            ? String(savedWeight)
+            : '',
+        )
+        continue
       }
-      cells.push(raw === '' ? '' : raw)
+      const previousWeight = previous?.result.weights?.[index]
+      if (typeof previousWeight === 'number' && Number.isFinite(previousWeight)) {
+        cells.push(String(previousWeight))
+      } else if (definition.defaultWeight) {
+        cells.push(String(definition.defaultWeight))
+      } else {
+        cells.push('')
+      }
     }
     weights[item.exerciseId] = cells
   }
   return weights
 }
 
-function TrackPanel({ type, items, logSection, onSave, onDelete }: TrackPanelProps) {
+function TrackPanel({
+  type,
+  dateIso,
+  items,
+  logs,
+  logSection,
+  onSave,
+  onDelete,
+}: TrackPanelProps) {
   const [values, setValues] = useState<Record<string, string[]>>(() =>
     buildInitialValues(items, logSection),
   )
   const [weights, setWeights] = useState<Record<string, string[]>>(() =>
-    buildInitialWeights(items, logSection),
+    buildInitialWeights(items, logs, dateIso, logSection),
   )
   const hasAnyValue = Object.values(values).some((cells) => cells.some((cell) => cell !== ''))
+  const previousById = useMemo(() => {
+    const map: Record<string, PreviousSession | null> = {}
+    for (const item of items) {
+      map[item.exerciseId] = findPreviousSession(logs, item.exerciseId, dateIso)
+    }
+    return map
+  }, [items, logs, dateIso])
+  const recordById = useMemo(
+    () => new Map(personalRecords(logs).map((record) => [record.exerciseId, record])),
+    [logs],
+  )
+
+  function isPrSet(
+    exerciseId: string,
+    repsRaw: string | undefined,
+    weightRaw: string | undefined,
+  ): boolean {
+    const definition = getExercise(exerciseId)
+    const record = recordById.get(exerciseId)
+    if (!definition || !record || definition.unit !== 'reps') return false
+    const reps = repsRaw ? Number(repsRaw) : NaN
+    if (!Number.isFinite(reps) || reps <= 0) return false
+    if (definition.weightMode) {
+      const weight = weightRaw ? parsePositiveDecimal(weightRaw) : null
+      if (weight === null) return false
+      if (weight > record.value) return true
+      return weight === record.value && reps > (record.reps ?? 0)
+    }
+    return reps > record.value
+  }
+
+  function repeatLast(item: PlanItem, previous: PreviousSession) {
+    setValues((prev) => {
+      const cells = Array.from({ length: item.sets }, (_, index) => {
+        const value = previous.result.values[index]
+        return typeof value === 'number' && Number.isFinite(value) ? String(value) : ''
+      })
+      return { ...prev, [item.exerciseId]: cells }
+    })
+    const definition = getExercise(item.exerciseId)
+    if (!definition?.weightMode) return
+    setWeights((prev) => {
+      const existing = prev[item.exerciseId] ?? []
+      const cells = Array.from({ length: item.sets }, (_, index) => {
+        const value = previous.result.weights?.[index]
+        if (typeof value === 'number' && Number.isFinite(value)) return String(value)
+        if (existing[index]) return existing[index]
+        return definition.defaultWeight ? String(definition.defaultWeight) : ''
+      })
+      return { ...prev, [item.exerciseId]: cells }
+    })
+  }
+
+  function applySuggestedWeight(exerciseId: string, sets: number, weight: number) {
+    setWeights((prev) => ({
+      ...prev,
+      [exerciseId]: Array.from({ length: sets }, () => String(weight)),
+    }))
+  }
 
   function updateValue(exerciseId: string, setIndex: number, raw: string) {
     const digits = raw.replace(/\D/g, '').slice(0, 4)
@@ -542,8 +650,8 @@ function TrackPanel({ type, items, logSection, onSave, onDelete }: TrackPanelPro
   return (
     <div>
       <p className="text-[13px] leading-relaxed text-ink-2">
-        Enter what you completed for each set. Leave any set blank to skip it. For weighted
-        exercises, add the weight in kg for each set.
+        Enter what you completed for each set. Grey numbers are from your last session — tap
+        Repeat last to fill them in. Leave a set blank to skip it.
       </p>
 
       <div className="mt-4 space-y-3">
@@ -554,12 +662,22 @@ function TrackPanel({ type, items, logSection, onSave, onDelete }: TrackPanelPro
           const weightMode = definition?.weightMode
           const cells = values[item.exerciseId] ?? []
           const weightCells = weights[item.exerciseId] ?? []
+          const target = resolveExerciseTarget(item)
+          const previous = previousById[item.exerciseId] ?? null
+          const advice = previous ? progressionAdvice(item, previous) : null
+          const suggestedWeight = advice?.suggestedWeight ?? null
+          const previousDate = previous ? parseISODate(previous.date) : null
+          const previousDateLabel = previous
+            ? previousDate
+              ? formatMonthDay(previousDate)
+              : previous.date
+            : ''
           return (
             <section
               key={item.exerciseId}
               className="rounded-[22px] border border-line/70 bg-surface-2/50 p-3.5 sm:p-4"
             >
-              <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-1">
+              <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-1.5">
                 <div className="min-w-0">
                   <h3 className="text-[15px] font-semibold leading-tight tracking-[-0.01em] text-ink">
                     {name}
@@ -567,18 +685,69 @@ function TrackPanel({ type, items, logSection, onSave, onDelete }: TrackPanelPro
                   <p className="mt-0.5 text-[11.5px] font-medium text-ink-3">
                     {unitLabel(unit)}
                     {weightMode ? ` · ${weightModeLabel(weightMode)}` : ''}
+                    {target ? ` · target ${target.repMin}–${target.repMax} reps` : ''}
                   </p>
                 </div>
-                <span className="rounded-full bg-surface px-2.5 py-1 text-[11px] font-semibold tabular-nums text-ink-3 ring-1 ring-line/60">
-                  {formatSets(item.sets)}
-                </span>
+                <div className="flex shrink-0 flex-wrap items-center justify-end gap-1.5">
+                  {previous && (
+                    <button
+                      type="button"
+                      onClick={() => repeatLast(item, previous)}
+                      aria-label={`Repeat last session for ${name}`}
+                      title={`Copy values from ${previous.date}`}
+                      className="inline-flex items-center gap-1 rounded-full bg-surface px-2.5 py-1 text-[11px] font-semibold text-ink-2 ring-1 ring-line/60 transition hover:bg-surface-2 hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                    >
+                      <RotateCcw className="h-3 w-3" strokeWidth={2.4} /> Repeat last
+                    </button>
+                  )}
+                  <span className="rounded-full bg-surface px-2.5 py-1 text-[11px] font-semibold tabular-nums text-ink-3 ring-1 ring-line/60">
+                    {formatSets(item.sets)}
+                  </span>
+                </div>
               </div>
+
+              {previous && (
+                <p className="mt-1 text-[10.5px] font-medium text-ink-3">
+                  Last logged {previousDateLabel}
+                </p>
+              )}
+
+              {suggestedWeight !== null && (
+                <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[#ff6a1f]/20 bg-[#ff6a1f]/8 px-3 py-2">
+                  <p className="flex items-center gap-1.5 text-[12px] font-semibold text-ink-2">
+                    <Sparkles
+                      className="h-3.5 w-3.5 shrink-0 text-[#d63a1f] dark:text-[#ff9a80]"
+                      strokeWidth={2.2}
+                    />
+                    All sets hit {advice?.repMax} reps last time
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => applySuggestedWeight(item.exerciseId, item.sets, suggestedWeight)}
+                    aria-label={`Use suggested weight ${formatMetric(suggestedWeight)} kg for ${name}`}
+                    className="inline-flex items-center gap-1 rounded-full bg-ink px-3 py-1.5 text-[11px] font-bold text-canvas transition hover:opacity-90 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-surface"
+                  >
+                    Try {formatMetric(suggestedWeight)} kg
+                  </button>
+                </div>
+              )}
 
               <div className="mt-3 grid grid-cols-3 gap-2 sm:grid-cols-4">
                 {Array.from({ length: item.sets }, (_, column) => {
                   const reps = cells[column] ?? ''
                   const weight = weightCells[column] ?? ''
                   const hasValue = reps !== '' || weight !== ''
+                  const ghostRepsRaw = previous?.result.values[column]
+                  const ghostReps =
+                    typeof ghostRepsRaw === 'number' && Number.isFinite(ghostRepsRaw)
+                      ? String(ghostRepsRaw)
+                      : null
+                  const ghostWeightRaw = previous?.result.weights?.[column]
+                  const ghostWeight =
+                    typeof ghostWeightRaw === 'number' && Number.isFinite(ghostWeightRaw)
+                      ? formatMetric(ghostWeightRaw)
+                      : null
+                  const isPr = isPrSet(item.exerciseId, reps, weight)
                   return (
                     <div
                       key={column}
@@ -588,9 +757,19 @@ function TrackPanel({ type, items, logSection, onSave, onDelete }: TrackPanelPro
                           : 'border-line/60 bg-surface/70'
                       }`}
                     >
-                      <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-ink-3">
-                        Set {column + 1}
-                      </p>
+                      <div className="flex items-center justify-center gap-1">
+                        <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-ink-3">
+                          Set {column + 1}
+                        </p>
+                        {isPr && (
+                          <span
+                            title="Personal record"
+                            className="rounded-full bg-amber-500/15 px-1.5 py-0.5 text-[8.5px] font-extrabold uppercase tracking-[0.08em] text-amber-700 dark:bg-amber-400/15 dark:text-amber-300"
+                          >
+                            PR
+                          </span>
+                        )}
+                      </div>
                       <input
                         value={reps}
                         onChange={(event) =>
@@ -598,7 +777,7 @@ function TrackPanel({ type, items, logSection, onSave, onDelete }: TrackPanelPro
                         }
                         inputMode="numeric"
                         autoComplete="off"
-                        placeholder="–"
+                        placeholder={ghostReps ?? '–'}
                         aria-label={`${name} set ${column + 1}`}
                         className="mt-0.5 block h-10 w-full rounded-xl bg-transparent px-1 text-center text-[20px] font-bold tabular-nums text-ink outline-none placeholder:font-semibold placeholder:text-ink-4 focus:bg-surface focus:ring-2 focus:ring-ink/10"
                       />
@@ -611,7 +790,7 @@ function TrackPanel({ type, items, logSection, onSave, onDelete }: TrackPanelPro
                             }
                             inputMode="decimal"
                             autoComplete="off"
-                            placeholder="–"
+                            placeholder={ghostWeight ?? '–'}
                             aria-label={`${name} set ${column + 1} weight (kg)`}
                             className="block h-8 w-full rounded-full border border-line/70 bg-surface pl-2 pr-6 text-center text-[12px] font-semibold tabular-nums text-ink outline-none transition placeholder:font-medium placeholder:text-ink-4 focus:border-ink/20 focus:ring-2 focus:ring-ink/10"
                           />

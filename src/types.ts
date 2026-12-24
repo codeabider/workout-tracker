@@ -15,6 +15,9 @@ export interface ExerciseDef {
 export interface PlanItem {
   exerciseId: string
   sets: number
+  repMin?: number
+  repMax?: number
+  increment?: number
 }
 
 export interface DayPlan {

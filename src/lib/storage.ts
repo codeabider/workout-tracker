@@ -12,6 +12,12 @@ import type {
 import { MON_FIRST, isValidISODate } from './date'
 import { isDayType } from './dayTypes'
 import { sortLogSections, sortPlans } from './plans'
+import {
+  DEFAULT_REP_MAX,
+  DEFAULT_REP_MIN,
+  clampIncrement,
+  clampRepTarget,
+} from './progression'
 
 const STORAGE_KEY = 'workout-tracker:v1'
 const UPDATED_AT_KEY = 'workout-tracker:v1:updatedAt'
@@ -29,12 +35,38 @@ function normalizeSets(value: unknown): number | null {
   return Math.min(MAX_SETS, Math.max(MIN_SETS, Math.round(value)))
 }
 
+function normalizeRepTarget(value: unknown): number | undefined {
+  if (typeof value !== 'number' || !Number.isFinite(value)) return undefined
+  return clampRepTarget(value)
+}
+
+function normalizeIncrement(value: unknown): number | undefined {
+  if (typeof value !== 'number' || !Number.isFinite(value) || value <= 0) return undefined
+  return clampIncrement(value)
+}
+
 function normalizePlanItem(raw: unknown): PlanItem | null {
   if (!isRecord(raw)) return null
   const exerciseId = typeof raw.exerciseId === 'string' ? raw.exerciseId.trim() : ''
   const sets = normalizeSets(raw.sets)
   if (!exerciseId || sets === null) return null
-  return { exerciseId, sets }
+  const item: PlanItem = { exerciseId, sets }
+
+  let repMin = normalizeRepTarget(raw.repMin)
+  let repMax = normalizeRepTarget(raw.repMax)
+  if (repMin !== undefined && repMax === undefined && repMin > DEFAULT_REP_MAX) {
+    repMax = repMin
+  } else if (repMax !== undefined && repMin === undefined && repMax < DEFAULT_REP_MIN) {
+    repMin = repMax
+  }
+  if (repMin !== undefined && repMax !== undefined && repMax < repMin) {
+    repMax = repMin
+  }
+  if (repMin !== undefined) item.repMin = repMin
+  if (repMax !== undefined) item.repMax = repMax
+  const increment = normalizeIncrement(raw.increment)
+  if (increment !== undefined) item.increment = increment
+  return item
 }
 
 function normalizePlanItems(raw: unknown): PlanItem[] {

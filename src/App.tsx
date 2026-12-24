@@ -9,6 +9,8 @@ import {
   LoaderCircle,
   Rows3,
   Settings2,
+  Trophy,
+  X,
 } from 'lucide-react'
 import { AccountMenu } from './components/AccountMenu'
 import { AmbientBackdrop } from './components/AmbientBackdrop'
@@ -41,6 +43,8 @@ import {
   sortLogSections,
   sortPlans,
 } from './lib/plans'
+import { formatMetric, weightModeLabel } from './lib/format'
+import { detectNewPrs, type NewPr } from './lib/progression'
 import { clearState, loadState, saveState } from './lib/storage'
 import { supabase } from './lib/supabase'
 import { applyTheme, getInitialTheme, type Theme } from './lib/theme'
@@ -145,6 +149,7 @@ export default function App() {
   })
   const [modal, setModal] = useState<ModalRequest | null>(null)
   const [editingSchedule, setEditingSchedule] = useState(false)
+  const [prToast, setPrToast] = useState<NewPr[] | null>(null)
 
   const userId = session?.user.id ?? null
   const {
@@ -160,6 +165,12 @@ export default function App() {
   useEffect(() => {
     applyTheme(theme)
   }, [theme])
+
+  useEffect(() => {
+    if (!prToast) return
+    const timer = window.setTimeout(() => setPrToast(null), 8000)
+    return () => window.clearTimeout(timer)
+  }, [prToast])
 
   const weekStart = useMemo(() => startOfWeek(anchorDate), [anchorDate])
 
@@ -177,12 +188,14 @@ export default function App() {
     setState(null)
     setModal(null)
     setEditingSchedule(false)
+    setPrToast(null)
   }
 
   function handleDeleteAllData() {
     setState(EMPTY_STATE)
     setModal(null)
     setEditingSchedule(false)
+    setPrToast(null)
   }
 
   function saveBodyWeight(iso: string, weight: number | null) {
@@ -282,47 +295,40 @@ export default function App() {
   return (
     <div className="min-h-screen bg-canvas">
       <header className="sticky top-0 z-30 border-b border-line/60 bg-canvas/80 backdrop-blur-xl">
-        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
-          <div className="flex min-w-0 items-center gap-2.5">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-3 gap-y-2 px-4 py-2.5 sm:h-16 sm:flex-nowrap sm:px-6 sm:py-0">
+          <div className="flex min-w-0 flex-1 items-center gap-2.5">
             <span className="brand-gradient flex h-9 w-9 shrink-0 items-center justify-center rounded-[13px] text-white shadow-[0_8px_18px_-8px_rgba(255,90,31,0.8)]">
               <Dumbbell className="h-[18px] w-[18px]" strokeWidth={2.4} />
             </span>
             <div className="min-w-0 leading-tight">
-              <p className="truncate text-[16px] font-bold tracking-[-0.02em] text-ink">
+              <p className="text-[17px] font-bold leading-tight tracking-[-0.025em] text-ink sm:text-[16px] sm:tracking-[-0.02em]">
                 Workout Tracker
               </p>
-              <p className="text-[11px] font-medium text-ink-3">
+              <p className="mt-0.5 text-[11px] font-medium text-ink-3 sm:mt-0">
                 {workoutDays.length} day{workoutDays.length === 1 ? '' : 's'} a week
               </p>
             </div>
           </div>
-          <div className="flex shrink-0 items-center gap-2">
-            <ThemeToggle theme={theme} onToggle={toggleTheme} />
+          <div className="flex w-full items-center justify-between gap-2 sm:w-auto sm:justify-end">
             <button
               type="button"
               onClick={() => setEditingSchedule(true)}
-              className={`${chipBtnSm} hidden sm:inline-flex`}
+              className={chipBtnSm}
             >
               <Settings2 className="h-4 w-4" />
               Edit schedule
             </button>
-            <button
-              type="button"
-              onClick={() => setEditingSchedule(true)}
-              aria-label="Edit schedule"
-              title="Edit schedule"
-              className={`${iconBtn} sm:hidden`}
-            >
-              <Settings2 className="h-[18px] w-[18px]" />
-            </button>
-            {configured && session && (
-              <AccountMenu
-                email={session.user.email ?? 'Account'}
-                status={syncStatus}
-                onSignOut={() => void handleSignOut()}
-                onDeleteAllData={handleDeleteAllData}
-              />
-            )}
+            <div className="flex items-center gap-2">
+              <ThemeToggle theme={theme} onToggle={toggleTheme} />
+              {configured && session && (
+                <AccountMenu
+                  email={session.user.email ?? 'Account'}
+                  status={syncStatus}
+                  onSignOut={() => void handleSignOut()}
+                  onDeleteAllData={handleDeleteAllData}
+                />
+              )}
+            </div>
           </div>
         </div>
       </header>
@@ -444,8 +450,10 @@ export default function App() {
         <DayModal
           key={`${openIso}-${modal.initialTab ?? 'auto'}`}
           date={modal.date}
+          dateIso={openIso}
           initialTab={modal.initialTab}
           plans={openPlans}
+          logs={state.logs}
           log={openLog}
           bodyWeight={openIso !== null ? state.bodyWeights[openIso] : undefined}
           onSaveBodyWeight={(weight) => {
@@ -488,6 +496,7 @@ export default function App() {
             })
           }}
           onSaveLogSection={(section) => {
+            const newPrs = detectNewPrs(state?.logs, section)
             setState((current) => {
               if (!current) return current
               const existing = current.logs[openIso]
@@ -500,6 +509,7 @@ export default function App() {
               }
               return { ...current, logs: { ...current.logs, [openIso]: nextLog } }
             })
+            setPrToast(newPrs.length > 0 ? newPrs : null)
           }}
           onDeleteLogSection={(type) => {
             setState((current) => {
@@ -515,6 +525,45 @@ export default function App() {
           }}
           onClose={() => setModal(null)}
         />
+      )}
+
+      {prToast && prToast.length > 0 && (
+        <div
+          role="status"
+          aria-live="polite"
+          className="anim-rise-in fixed inset-x-4 top-[max(0.75rem,env(safe-area-inset-top))] z-[70] mx-auto flex max-w-sm items-start gap-3 rounded-[24px] bg-surface p-3.5 pr-2.5 shadow-pop ring-1 ring-line/70 sm:left-auto sm:right-6 sm:mx-0"
+        >
+          <span className="brand-gradient flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-white">
+            <Trophy className="h-[18px] w-[18px]" strokeWidth={2.3} />
+          </span>
+          <div className="min-w-0 flex-1">
+            <p className="text-[13px] font-bold tracking-[-0.01em] text-ink">
+              {prToast.length === 1
+                ? 'New personal record'
+                : `${prToast.length} new personal records`}
+            </p>
+            <ul className="mt-1 space-y-0.5">
+              {prToast.map((pr) => (
+                <li
+                  key={`${pr.exerciseId}-${pr.kind}`}
+                  className="truncate text-[12px] font-medium text-ink-2"
+                >
+                  {pr.kind === 'weight' && pr.weightMode
+                    ? `${pr.exerciseName} · ${formatMetric(pr.value)} ${weightModeLabel(pr.weightMode)}`
+                    : `${pr.exerciseName} · ${formatMetric(pr.value)} reps`}
+                </li>
+              ))}
+            </ul>
+          </div>
+          <button
+            type="button"
+            onClick={() => setPrToast(null)}
+            aria-label="Dismiss personal record notification"
+            className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-ink-3 transition hover:bg-surface-2 hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+          >
+            <X className="h-4 w-4" />
+          </button>
+        </div>
       )}
 
       {editingSchedule && (

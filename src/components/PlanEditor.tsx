@@ -16,9 +16,17 @@ import {
   verticalListSortingStrategy,
 } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
-import { Check, GripVertical, Minus, Plus } from 'lucide-react'
+import { Check, ChevronDown, GripVertical, Minus, Plus, Target } from 'lucide-react'
 import { EXERCISES, getExercise } from '../data/exercises'
-import { formatSets, unitTitle } from '../lib/format'
+import { formatMetric, formatSets, parsePositiveDecimal, sanitizeDecimalInput, unitTitle } from '../lib/format'
+import {
+  DEFAULT_REP_MAX,
+  DEFAULT_REP_MIN,
+  clampIncrement,
+  clampRepTarget,
+  defaultIncrement,
+  resolveExerciseTarget,
+} from '../lib/progression'
 import { eyebrow, primaryBtn } from '../lib/ui'
 import type { DayType, ExerciseDef, PlanItem } from '../types'
 
@@ -42,7 +50,32 @@ function initialItems(type: DayType, savedItems: PlanItem[]): PlanItem[] {
   for (const item of savedItems) {
     if (!validIds.has(item.exerciseId) || seen.has(item.exerciseId)) continue
     seen.add(item.exerciseId)
-    items.push({ exerciseId: item.exerciseId, sets: clampSets(item.sets) })
+    const next: PlanItem = { exerciseId: item.exerciseId, sets: clampSets(item.sets) }
+    const repMin =
+      typeof item.repMin === 'number' && Number.isFinite(item.repMin)
+        ? clampRepTarget(item.repMin)
+        : undefined
+    const repMax =
+      typeof item.repMax === 'number' && Number.isFinite(item.repMax)
+        ? clampRepTarget(item.repMax)
+        : undefined
+    if (repMin !== undefined) next.repMin = repMin
+    if (repMax !== undefined) next.repMax = repMax
+    if (next.repMin !== undefined && next.repMax === undefined && next.repMin > DEFAULT_REP_MAX) {
+      next.repMax = next.repMin
+    } else if (next.repMax !== undefined && next.repMin === undefined && next.repMax < DEFAULT_REP_MIN) {
+      next.repMin = next.repMax
+    } else if (next.repMin !== undefined && next.repMax !== undefined && next.repMax < next.repMin) {
+      next.repMax = next.repMin
+    }
+    if (
+      typeof item.increment === 'number' &&
+      Number.isFinite(item.increment) &&
+      item.increment > 0
+    ) {
+      next.increment = clampIncrement(item.increment)
+    }
+    items.push(next)
   }
   return items
 }
@@ -93,69 +126,181 @@ interface SortablePlanRowProps {
   item: PlanItem
   onToggle: () => void
   onChangeSets: (delta: number) => void
+  onChangeTarget: (patch: { repMin?: number; repMax?: number; increment?: number }) => void
 }
 
-function SortablePlanRow({ item, onToggle, onChangeSets }: SortablePlanRowProps) {
+function SortablePlanRow({
+  item,
+  onToggle,
+  onChangeSets,
+  onChangeTarget,
+}: SortablePlanRowProps) {
   const exercise = getExercise(item.exerciseId)
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
     id: item.exerciseId,
   })
+  const [targetOpen, setTargetOpen] = useState(false)
+  const [minDraft, setMinDraft] = useState<string | null>(null)
+  const [maxDraft, setMaxDraft] = useState<string | null>(null)
+  const [incrementDraft, setIncrementDraft] = useState<string | null>(null)
 
   if (!exercise) return null
 
+  const target = resolveExerciseTarget(item)
+  const weighted = Boolean(exercise.weightMode)
   const style = {
     transform: CSS.Transform.toString(
       isDragging && transform ? { ...transform, scaleX: 1.02, scaleY: 1.02 } : transform,
     ),
     transition,
   }
+  const incrementValue = target?.increment ?? defaultIncrement(exercise.weightMode ?? 'total')
 
   return (
     <div
       ref={setNodeRef}
       style={style}
-      className={`relative flex items-center gap-1.5 rounded-[20px] border bg-surface p-2 pr-2.5 transition-[box-shadow,border-color,background-color] duration-200 ${
+      className={`relative rounded-[20px] border bg-surface transition-[box-shadow,border-color,background-color] duration-200 ${
         isDragging
           ? 'z-20 border-[#ff6a1f]/60 shadow-lift ring-4 ring-[#ff6a1f]/10'
           : 'border-line/70 shadow-card'
       }`}
     >
-      <button
-        type="button"
-        {...attributes}
-        {...listeners}
-        aria-label={`Reorder ${exercise.name}`}
-        title="Drag to reorder"
-        className="flex h-9 w-7 shrink-0 touch-none cursor-grab items-center justify-center rounded-xl text-ink-4 transition hover:bg-surface-2 hover:text-ink-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent active:cursor-grabbing"
-      >
-        <GripVertical className="h-4 w-4" />
-      </button>
-
-      <ExerciseToggle exercise={exercise} selected onToggle={onToggle} />
-
-      <div className="ml-auto flex shrink-0 items-center gap-0.5 rounded-full bg-surface-2 p-0.5">
+      <div className="flex items-center gap-1.5 p-2 pr-2.5">
         <button
           type="button"
-          onClick={() => onChangeSets(-1)}
-          disabled={item.sets <= MIN_SETS}
-          aria-label={`Remove a set from ${exercise.name}`}
-          className={stepBtn}
+          {...attributes}
+          {...listeners}
+          aria-label={`Reorder ${exercise.name}`}
+          title="Drag to reorder"
+          className="flex h-9 w-7 shrink-0 touch-none cursor-grab items-center justify-center rounded-xl text-ink-4 transition hover:bg-surface-2 hover:text-ink-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent active:cursor-grabbing"
         >
-          <Minus className="h-3.5 w-3.5" strokeWidth={2.6} />
+          <GripVertical className="h-4 w-4" />
         </button>
-        <span className="w-12 text-center text-xs font-bold tabular-nums text-ink">
-          {formatSets(item.sets)}
-        </span>
-        <button
-          type="button"
-          onClick={() => onChangeSets(1)}
-          disabled={item.sets >= MAX_SETS}
-          aria-label={`Add a set to ${exercise.name}`}
-          className={stepBtn}
-        >
-          <Plus className="h-3.5 w-3.5" strokeWidth={2.6} />
-        </button>
+
+        <ExerciseToggle exercise={exercise} selected onToggle={onToggle} />
+
+        <div className="ml-auto flex shrink-0 items-center gap-0.5 rounded-full bg-surface-2 p-0.5">
+          <button
+            type="button"
+            onClick={() => onChangeSets(-1)}
+            disabled={item.sets <= MIN_SETS}
+            aria-label={`Remove a set from ${exercise.name}`}
+            className={stepBtn}
+          >
+            <Minus className="h-3.5 w-3.5" strokeWidth={2.6} />
+          </button>
+          <span className="w-12 text-center text-xs font-bold tabular-nums text-ink">
+            {formatSets(item.sets)}
+          </span>
+          <button
+            type="button"
+            onClick={() => onChangeSets(1)}
+            disabled={item.sets >= MAX_SETS}
+            aria-label={`Add a set to ${exercise.name}`}
+            className={stepBtn}
+          >
+            <Plus className="h-3.5 w-3.5" strokeWidth={2.6} />
+          </button>
+        </div>
       </div>
+
+      {target && (
+        <div className="border-t border-line/60 px-2.5 pb-2 pt-1.5">
+          <button
+            type="button"
+            onClick={() => setTargetOpen((open) => !open)}
+            aria-expanded={targetOpen}
+            className="flex w-full items-center gap-1.5 rounded-lg py-0.5 text-left text-[11px] font-semibold text-ink-3 transition hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+          >
+            <Target className="h-3.5 w-3.5 shrink-0 text-ink-4" strokeWidth={2.2} />
+            <span>
+              Target {target.repMin}–{target.repMax} reps
+              {weighted ? ` · +${formatMetric(incrementValue)} kg` : ''}
+            </span>
+            <ChevronDown
+              className={`ml-auto h-3.5 w-3.5 shrink-0 transition-transform duration-200 ${
+                targetOpen ? 'rotate-180' : ''
+              }`}
+            />
+          </button>
+
+          {targetOpen && (
+            <div className="mt-2 flex flex-wrap items-end gap-x-2.5 gap-y-2 rounded-2xl bg-surface-2 p-2.5">
+              <label className="flex flex-col gap-1">
+                <span className="text-[9px] font-bold uppercase tracking-[0.12em] text-ink-3">
+                  Min reps
+                </span>
+                <input
+                  type="text"
+                  inputMode="numeric"
+                  autoComplete="off"
+                  value={minDraft ?? String(target.repMin)}
+                  aria-label={`Minimum reps for ${exercise.name}`}
+                  onChange={(event) => {
+                    const digits = event.target.value.replace(/\D/g, '').slice(0, 2)
+                    setMinDraft(digits)
+                    const next = Number(digits)
+                    if (digits !== '' && Number.isFinite(next)) onChangeTarget({ repMin: next })
+                  }}
+                  onBlur={() => setMinDraft(null)}
+                  className="h-8 w-[58px] rounded-xl border border-line bg-surface px-2 text-center text-[13px] font-bold tabular-nums text-ink outline-none focus:border-ink/25 focus:ring-2 focus:ring-ink/10"
+                />
+              </label>
+              <span className="pb-2 text-xs font-semibold text-ink-3">–</span>
+              <label className="flex flex-col gap-1">
+                <span className="text-[9px] font-bold uppercase tracking-[0.12em] text-ink-3">
+                  Max reps
+                </span>
+                <input
+                  type="text"
+                  inputMode="numeric"
+                  autoComplete="off"
+                  value={maxDraft ?? String(target.repMax)}
+                  aria-label={`Maximum reps for ${exercise.name}`}
+                  onChange={(event) => {
+                    const digits = event.target.value.replace(/\D/g, '').slice(0, 2)
+                    setMaxDraft(digits)
+                    const next = Number(digits)
+                    if (digits !== '' && Number.isFinite(next)) onChangeTarget({ repMax: next })
+                  }}
+                  onBlur={() => setMaxDraft(null)}
+                  className="h-8 w-[58px] rounded-xl border border-line bg-surface px-2 text-center text-[13px] font-bold tabular-nums text-ink outline-none focus:border-ink/25 focus:ring-2 focus:ring-ink/10"
+                />
+              </label>
+              {weighted && (
+                <label className="flex flex-col gap-1">
+                  <span className="text-[9px] font-bold uppercase tracking-[0.12em] text-ink-3">
+                    Add kg
+                  </span>
+                  <span className="flex items-center gap-1">
+                    <span className="text-xs font-semibold text-ink-3">+</span>
+                    <input
+                      type="text"
+                      inputMode="decimal"
+                      autoComplete="off"
+                      value={incrementDraft ?? String(incrementValue)}
+                      aria-label={`Weight increment for ${exercise.name} (kg)`}
+                      onChange={(event) => {
+                        const cleaned = sanitizeDecimalInput(event.target.value)
+                        setIncrementDraft(cleaned)
+                        const parsed = parsePositiveDecimal(cleaned)
+                        if (parsed !== null) onChangeTarget({ increment: parsed })
+                      }}
+                      onBlur={() => setIncrementDraft(null)}
+                      className="h-8 w-[58px] rounded-xl border border-line bg-surface px-2 text-center text-[13px] font-bold tabular-nums text-ink outline-none focus:border-ink/25 focus:ring-2 focus:ring-ink/10"
+                    />
+                    <span className="text-xs font-semibold text-ink-3">kg</span>
+                  </span>
+                </label>
+              )}
+              <p className="min-w-0 flex-1 basis-40 pb-1 text-[10.5px] leading-snug text-ink-3">
+                Rep target guides logging; bump the weight after hitting max reps on every set.
+              </p>
+            </div>
+          )}
+        </div>
+      )}
     </div>
   )
 }
@@ -190,6 +335,36 @@ export function PlanEditor({ type, items: savedItems, onSave }: PlanEditorProps)
       prev.map((item) =>
         item.exerciseId === exerciseId ? { ...item, sets: clampSets(item.sets + delta) } : item,
       ),
+    )
+  }
+
+  function changeTarget(
+    exerciseId: string,
+    patch: { repMin?: number; repMax?: number; increment?: number },
+  ) {
+    setItems((prev) =>
+      prev.map((item) => {
+        if (item.exerciseId !== exerciseId) return item
+        const next: PlanItem = { ...item }
+        let repMin =
+          patch.repMin !== undefined
+            ? clampRepTarget(patch.repMin)
+            : (item.repMin ?? DEFAULT_REP_MIN)
+        let repMax =
+          patch.repMax !== undefined
+            ? clampRepTarget(patch.repMax)
+            : (item.repMax ?? DEFAULT_REP_MAX)
+        if (patch.repMin !== undefined && patch.repMax === undefined && repMin > repMax) {
+          repMax = repMin
+        }
+        if (patch.repMax !== undefined && patch.repMin === undefined && repMax < repMin) {
+          repMin = repMax
+        }
+        next.repMin = repMin
+        next.repMax = Math.max(repMin, repMax)
+        if (patch.increment !== undefined) next.increment = clampIncrement(patch.increment)
+        return next
+      }),
     )
   }
 
@@ -241,6 +416,7 @@ export function PlanEditor({ type, items: savedItems, onSave }: PlanEditorProps)
                   item={item}
                   onToggle={() => toggle(item.exerciseId)}
                   onChangeSets={(delta) => changeSets(item.exerciseId, delta)}
+                  onChangeTarget={(patch) => changeTarget(item.exerciseId, patch)}
                 />
               ))}
             </div>
