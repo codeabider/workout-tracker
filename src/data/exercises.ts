@@ -3,7 +3,18 @@ import type { DayType, ExerciseDef } from '../types';
 export const EXERCISES: Record<DayType, ExerciseDef[]> = {
   strength: [
     { id: 'pull-ups', name: 'Pull-Ups', unit: 'reps' },
-    { id: 'dumbbell-floor-press', name: 'Dumbbell Floor Press', unit: 'reps', weightMode: 'per-hand', defaultWeight: 12 },
+    {
+      id: 'dumbbell-floor-press',
+      name: 'Dumbbell Floor Press',
+      unit: 'reps',
+      weightMode: 'per-hand',
+      defaultWeight: 12,
+    },
+    {
+      id: 'decline-push-ups',
+      name: 'Decline Push-Ups (Feet Elevated)',
+      unit: 'reps',
+    },
     {
       id: 'single-arm-dumbbell-row',
       name: 'Single-Arm Dumbbell Row',
@@ -26,10 +37,32 @@ export const EXERCISES: Record<DayType, ExerciseDef[]> = {
       defaultWeight: 4,
     },
     { id: 'ab-rollout', name: 'Ab Rollout', unit: 'reps' },
-
-    { id: 'ez-bar-squat', name: 'EZ-Bar Squat', unit: 'reps', weightMode: 'total', defaultWeight: 24 },
-    { id: 'ez-bar-row', name: 'EZ-Bar Row', unit: 'reps', weightMode: 'total', defaultWeight: 24 },
-    { id: 'ez-bar-glute-bridge', name: 'EZ-Bar Glute Bridge', unit: 'reps', weightMode: 'total', defaultWeight: 24 },
+    {
+      id: 'ez-bar-squat',
+      name: 'EZ-Bar Squat',
+      unit: 'reps',
+      weightMode: 'total',
+      defaultWeight: 24,
+    },
+    {
+      id: 'ez-bar-row',
+      name: 'EZ-Bar Row',
+      unit: 'reps',
+      weightMode: 'total',
+      defaultWeight: 24,
+    },
+    {
+      id: 'ez-bar-glute-bridge',
+      name: 'EZ-Bar Glute Bridge',
+      unit: 'reps',
+      weightMode: 'total',
+      defaultWeight: 24,
+    },
+    {
+      id: 'resistance-band-hamstring-curl',
+      name: 'Resistance Band Hamstring Curl',
+      unit: 'reps',
+    },
     {
       id: 'dumbbell-standing-calf-raise',
       name: 'Dumbbell Standing Calf Raise',
@@ -37,7 +70,13 @@ export const EXERCISES: Record<DayType, ExerciseDef[]> = {
       weightMode: 'per-hand',
       defaultWeight: 12,
     },
-    { id: 'ez-bar-curl', name: 'EZ-Bar Curl', unit: 'reps', weightMode: 'total', defaultWeight: 24 },
+    {
+      id: 'ez-bar-curl',
+      name: 'EZ-Bar Curl',
+      unit: 'reps',
+      weightMode: 'total',
+      defaultWeight: 24,
+    },
     {
       id: 'ez-bar-overhead-triceps-extension',
       name: 'EZ-Bar Overhead Triceps Extension',
@@ -52,8 +91,7 @@ export const EXERCISES: Record<DayType, ExerciseDef[]> = {
       weightMode: 'per-hand',
       defaultWeight: 12,
     },
-
-    { id: 'dumbbell-fly', name: 'Dumbbell Fly', unit: 'reps', weightMode: 'per-hand', defaultWeight: 12 },
+    { id: 'side-plank', name: 'Side Plank', unit: 'secs' },
     {
       id: 'ez-bar-kneeling-shoulder-press',
       name: 'EZ-Bar Kneeling Shoulder Press',
@@ -61,7 +99,25 @@ export const EXERCISES: Record<DayType, ExerciseDef[]> = {
       weightMode: 'total',
       defaultWeight: 24,
     },
-    { id: 'dumbbell-hammer-curl', name: 'Dumbbell Hammer Curl', unit: 'reps', weightMode: 'per-hand', defaultWeight: 12 },
+    {
+      id: 'dumbbell-fly',
+      name: 'Dumbbell Fly',
+      unit: 'reps',
+      weightMode: 'per-hand',
+      defaultWeight: 12,
+    },
+    {
+      id: 'resistance-band-face-pull',
+      name: 'Resistance Band Face Pull',
+      unit: 'reps',
+    },
+    {
+      id: 'dumbbell-hammer-curl',
+      name: 'Dumbbell Hammer Curl',
+      unit: 'reps',
+      weightMode: 'per-hand',
+      defaultWeight: 12,
+    },
     {
       id: 'dumbbell-farmer-carry',
       name: 'Dumbbell Farmer Carry',
