@@ -47,6 +47,8 @@ export interface WorkoutLog {
 export interface AppState {
   workoutDays: number[]
   plans: Record<number, DayPlan[]>
+  /** One-off plans keyed by ISO date; never copied to other dates by the weekly schedule. */
+  datePlans: Record<string, DayPlan[]>
   logs: Record<string, WorkoutLog>
   bodyWeights: Record<string, number>
   bodyMeasurements: Record<string, BodyMeasurements>

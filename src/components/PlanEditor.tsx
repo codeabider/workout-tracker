@@ -310,10 +310,11 @@ function SortablePlanRow({
 interface PlanEditorProps {
   type: DayType
   items: PlanItem[]
+  saveLabel?: string
   onSave: (items: PlanItem[]) => void
 }
 
-export function PlanEditor({ type, items: savedItems, onSave }: PlanEditorProps) {
+export function PlanEditor({ type, items: savedItems, saveLabel = 'Save plan', onSave }: PlanEditorProps) {
   const [items, setItems] = useState<PlanItem[]>(() => initialItems(type, savedItems))
   const exercises = EXERCISES[type]
   const selectedIds = new Set(items.map((item) => item.exerciseId))
@@ -453,7 +454,7 @@ export function PlanEditor({ type, items: savedItems, onSave }: PlanEditorProps)
             : `${items.length} exercise${items.length === 1 ? '' : 's'} · ${formatSets(totalSets)}`}
         </p>
         <button type="button" onClick={save} disabled={items.length === 0} className={primaryBtn}>
-          Save plan
+          {saveLabel}
         </button>
       </div>
     </div>

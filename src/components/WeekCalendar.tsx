@@ -10,7 +10,7 @@ import {
   isEmptyMeasurements,
   unitLabel as measurementUnitLabel,
 } from '../lib/measurements'
-import { buildDaySections } from '../lib/plans'
+import { buildDaySections, mergeDayPlans } from '../lib/plans'
 import { TYPE_META } from '../lib/typeMeta'
 import type {
   BodyMeasurements,
@@ -26,6 +26,7 @@ interface WeekCalendarProps {
   weekStart: Date
   workoutDays: number[]
   plans: Record<number, DayPlan[]>
+  datePlans: Record<string, DayPlan[]>
   logs: Record<string, WorkoutLog>
   bodyWeights: Record<string, number>
   bodyMeasurements: Record<string, BodyMeasurements>
@@ -39,6 +40,7 @@ export function WeekCalendar({
   weekStart,
   workoutDays,
   plans,
+  datePlans,
   logs,
   bodyWeights,
   bodyMeasurements,
@@ -57,7 +59,7 @@ export function WeekCalendar({
             key={iso}
             date={date}
             isScheduled={workoutDays.includes(date.getDay())}
-            plans={plans[date.getDay()] ?? []}
+            plans={mergeDayPlans(plans[date.getDay()] ?? [], datePlans[iso] ?? [])}
             log={logs[iso]}
             bodyWeight={bodyWeights[iso]}
             measurements={bodyMeasurements[iso]}
@@ -116,15 +118,9 @@ function DayColumn({
       ? 'Log workout'
       : hasWorkout
         ? 'Plan workout'
-        : 'Open day'
+        : 'Log one-off'
   const hint =
-    activeSection === 'body'
-      ? hasBody
-        ? 'Edit check-in'
-        : 'Add check-in'
-      : hasWorkout
-        ? workoutHint
-        : 'Open day'
+    activeSection === 'body' ? (hasBody ? 'Edit check-in' : 'Add check-in') : workoutHint
 
   const weekday = WEEKDAY_SHORT[date.getDay()]
 
@@ -265,7 +261,7 @@ function DayColumn({
             <div>
               <p className="text-[13px] font-semibold text-ink">Rest day</p>
               <p className="mt-1 text-[12px] leading-relaxed text-ink-3">
-                No workout planned. Open to add a body check-in.
+                No workout planned. Open to log a one-off workout or a body check-in.
               </p>
             </div>
           )}

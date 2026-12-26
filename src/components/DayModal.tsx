@@ -18,7 +18,7 @@ import {
   unitLabel,
   weightModeLabel,
 } from '../lib/format'
-import { buildDaySections, type EffectiveSection } from '../lib/plans'
+import { buildDaySections, mergeDayPlans, type EffectiveSection } from '../lib/plans'
 import {
   findPreviousSession,
   personalRecords,
@@ -27,7 +27,7 @@ import {
   type PreviousSession,
 } from '../lib/progression'
 import { DAY_TYPES, TYPE_META } from '../lib/typeMeta'
-import { dangerBtn, eyebrow, primaryBtn } from '../lib/ui'
+import { dangerBtn, eyebrow, primaryBtn, secondaryBtn } from '../lib/ui'
 import type {
   BodyMeasurements,
   BodyProfile,
@@ -48,7 +48,12 @@ interface DayModalProps {
   date: Date
   dateIso: string
   initialTab?: DayTab
+  /** Recurring weekly schedule plans for this weekday. */
   plans: DayPlan[]
+  /** Date-specific one-off plans; never copied to other dates. */
+  datePlans: DayPlan[]
+  /** Whether this weekday is part of the recurring weekly schedule. */
+  isScheduled: boolean
   logs: Record<string, WorkoutLog>
   log?: WorkoutLog
   bodyWeight?: number
@@ -63,6 +68,9 @@ interface DayModalProps {
   onSavePlan: (type: DayType, items: PlanItem[]) => void
   onAddPlanType: (type: DayType) => void
   onRemovePlanType: (type: DayType) => void
+  onSaveDatePlan: (type: DayType, items: PlanItem[]) => void
+  onAddDatePlanType: (type: DayType) => void
+  onRemoveDatePlanType: (type: DayType) => void
   onSaveLogSection: (section: LogSection) => void
   onDeleteLogSection: (type: DayType) => void
   onClose: () => void
@@ -83,6 +91,8 @@ export function DayModal({
   dateIso,
   initialTab = 'auto',
   plans,
+  datePlans,
+  isScheduled,
   logs,
   log,
   bodyWeight,
@@ -97,11 +107,14 @@ export function DayModal({
   onSavePlan,
   onAddPlanType,
   onRemovePlanType,
+  onSaveDatePlan,
+  onAddDatePlanType,
+  onRemoveDatePlanType,
   onSaveLogSection,
   onDeleteLogSection,
   onClose,
 }: DayModalProps) {
-  const sections = buildDaySections(plans, log)
+  const sections = buildDaySections(mergeDayPlans(plans, datePlans), log)
   const hasTrackableSections = sections.some((section) => section.items.length > 0)
   const [section, setSection] = useState<TrackerSection>(
     initialTab === 'body' ? 'body' : 'workout',
@@ -121,9 +134,21 @@ export function DayModal({
   const activeSection = activeType
     ? sections.find((section) => section.type === activeType)
     : undefined
+  const activeSource: 'date' | 'schedule' | 'log' | null = activeType
+    ? datePlans.some((plan) => plan.type === activeType)
+      ? 'date'
+      : plans.some((plan) => plan.type === activeType)
+        ? 'schedule'
+        : 'log'
+    : null
   const activeLabel = activeType ? TYPE_META[activeType].label : 'workout'
-  const missingTypes = DAY_TYPES.filter(
+  const missingOneOffTypes = DAY_TYPES.filter(
     (type) => !sections.some((section) => section.type === type),
+  )
+  const missingScheduleTypes = DAY_TYPES.filter(
+    (type) =>
+      !plans.some((plan) => plan.type === type) &&
+      !datePlans.some((plan) => plan.type === type),
   )
   const showTrack = tab === 'track' && hasTrackableSections
 
@@ -151,35 +176,57 @@ export function DayModal({
     }
   }
 
-  function handleAddType(type: DayType) {
+  function handleAddScheduleType(type: DayType) {
     onAddPlanType(type)
     setSelectedType(type)
     setTab('plan')
   }
 
+  function handleAddDateType(type: DayType) {
+    onAddDatePlanType(type)
+    setSelectedType(type)
+    setTab('plan')
+  }
+
   function handleSavePlan(items: PlanItem[]) {
-    if (!activeType) return
-    onSavePlan(activeType, items)
+    if (!activeType || !activeSource) return
+    if (activeSource === 'date') onSaveDatePlan(activeType, items)
+    else if (activeSource === 'schedule') onSavePlan(activeType, items)
+    else return
     setTab('track')
   }
 
   function handleRemoveType(type: DayType) {
+    const source = datePlans.some((plan) => plan.type === type)
+      ? 'date'
+      : plans.some((plan) => plan.type === type)
+        ? 'schedule'
+        : null
+    if (!source) return
     const label = TYPE_META[type].label
     const weekday = WEEKDAY_LONG[date.getDay()]
-    if (!window.confirm(`Remove ${label} from all ${weekday}s? Existing logs are kept.`)) return
+    const message =
+      source === 'date'
+        ? `Remove the one-off ${label} from this day? Existing logs are kept.`
+        : `Remove ${label} from all ${weekday}s? Existing logs are kept.`
+    if (!window.confirm(message)) return
 
-    const remaining = sections.filter(
-      (section) => section.type !== type || Boolean(section.logSection),
-    )
-    onRemovePlanType(type)
+    const remaining = sections.filter((section) => {
+      if (section.type !== type) return true
+      if (source === 'date' && plans.some((plan) => plan.type === type)) return true
+      return Boolean(section.logSection)
+    })
+    if (source === 'date') onRemoveDatePlanType(type)
+    else onRemovePlanType(type)
     if (remaining.length === 0) {
       onClose()
       return
     }
 
-    if (remaining.some((section) => section.type === type)) {
+    const stillActive = remaining.find((section) => section.type === type)
+    if (stillActive) {
       setSelectedType(type)
-      setTab('track')
+      setTab(stillActive.logSection ? 'track' : 'plan')
       return
     }
 
@@ -319,6 +366,12 @@ export function DayModal({
               })}
             </div>
           )}
+
+          {section === 'workout' && activeSource === 'date' && (
+            <p className="mt-2 text-[11.5px] font-medium text-ink-3">
+              One-off for this date · weekly schedule unchanged
+            </p>
+          )}
         </div>
 
         {section === 'workout' && hasTrackableSections && (
@@ -398,19 +451,50 @@ export function DayModal({
             )
           ) : (
             <>
-              {missingTypes.length > 0 && (
+              {missingOneOffTypes.length > 0 && (
+                <div className="mb-4 rounded-[20px] border border-dashed border-line-strong px-3.5 py-3">
+                  <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+                    <span className="text-[11px] font-bold uppercase tracking-[0.12em] text-ink-3">
+                      Add a one-off workout
+                    </span>
+                    <span className="text-[11px] font-medium text-ink-3">Only for this date</span>
+                  </div>
+                  <div className="mt-2 flex flex-wrap items-center gap-2">
+                    {missingOneOffTypes.map((type) => {
+                      const meta = TYPE_META[type]
+                      const Icon = meta.Icon
+                      return (
+                        <button
+                          key={type}
+                          type="button"
+                          onClick={() => handleAddDateType(type)}
+                          className="inline-flex items-center gap-1.5 rounded-full border border-line bg-surface px-3 py-1.5 text-xs font-semibold text-ink-2 transition hover:border-line-strong hover:bg-surface-2 hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                        >
+                          <Icon className="h-3.5 w-3.5" />
+                          {meta.label}
+                        </button>
+                      )
+                    })}
+                  </div>
+                  <p className="mt-2 text-[11.5px] leading-relaxed text-ink-3">
+                    Stays on this day and doesn&rsquo;t change your weekly schedule.
+                  </p>
+                </div>
+              )}
+
+              {isScheduled && missingScheduleTypes.length > 0 && (
                 <div className="mb-4 flex flex-wrap items-center gap-2">
                   <span className="mr-1 text-[11px] font-semibold uppercase tracking-[0.12em] text-ink-3">
-                    Add another workout type
+                    Add to weekly schedule · every {WEEKDAY_LONG[date.getDay()]}
                   </span>
-                  {missingTypes.map((type) => {
+                  {missingScheduleTypes.map((type) => {
                     const meta = TYPE_META[type]
                     const Icon = meta.Icon
                     return (
                       <button
                         key={type}
                         type="button"
-                        onClick={() => handleAddType(type)}
+                        onClick={() => handleAddScheduleType(type)}
                         className="inline-flex items-center gap-1.5 rounded-full border border-line bg-surface px-3 py-1.5 text-xs font-semibold text-ink-2 transition hover:border-line-strong hover:bg-surface-2 hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
                       >
                         <Icon className="h-3.5 w-3.5" />
@@ -426,26 +510,31 @@ export function DayModal({
                   <>
                     {activeSection.plannedItems.length === 0 && (
                       <p className="mb-4 rounded-[18px] bg-[#ff6a1f]/8 px-4 py-3 text-[12.5px] font-medium leading-relaxed text-ink-2">
-                        Pick the exercises and sets you plan to do for {activeLabel} on this day.
-                        You can start logging right after.
+                        {activeSource === 'date'
+                          ? `Pick the exercises and sets for your one-off ${activeLabel} on ${formatMonthDay(date)}. It won't be added to future ${WEEKDAY_LONG[date.getDay()]}s.`
+                          : `Pick the exercises and sets you plan to do for ${activeLabel} on every ${WEEKDAY_LONG[date.getDay()]}. You can start logging right after.`}
                       </p>
                     )}
                     <PlanEditor
-                      key={activeType}
+                      key={`${activeType}-${activeSource}`}
                       type={activeType}
                       items={activeSection.plannedItems}
+                      saveLabel={activeSource === 'date' ? 'Save one-off plan' : 'Save plan'}
                       onSave={handleSavePlan}
                     />
                     <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-line/60 pt-4">
                       <p className="text-xs text-ink-3">
-                        Removing a type keeps logs already saved for it.
+                        {activeSource === 'date'
+                          ? 'Removing this one-off keeps logs already saved for it.'
+                          : 'Removing a type keeps logs already saved for it.'}
                       </p>
                       <button
                         type="button"
                         onClick={() => handleRemoveType(activeType)}
                         className={dangerBtn}
                       >
-                        <Trash2 className="h-4 w-4" /> Remove {activeLabel}
+                        <Trash2 className="h-4 w-4" />{' '}
+                        {activeSource === 'date' ? 'Remove one-off' : `Remove ${activeLabel}`}
                       </button>
                     </div>
                   </>
@@ -455,21 +544,32 @@ export function DayModal({
                       {activeLabel} is not in your weekly schedule
                     </p>
                     <p className="mt-1 text-[13px] leading-relaxed text-ink-2">
-                      It was logged on this day. Add it to every {WEEKDAY_LONG[date.getDay()]} to
-                      build a plan for it.
+                      It was logged on this day. Keep it as a one-off, or add it to every{' '}
+                      {WEEKDAY_LONG[date.getDay()]} to build a recurring plan.
                     </p>
-                    <button
-                      type="button"
-                      onClick={() => handleAddType(activeType)}
-                      className={`${primaryBtn} mt-4`}
-                    >
-                      <Plus className="h-4 w-4" /> Add to schedule
-                    </button>
+                    <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => handleAddDateType(activeType)}
+                        className={primaryBtn}
+                      >
+                        <Plus className="h-4 w-4" /> Plan one-off for this day
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleAddScheduleType(activeType)}
+                        className={secondaryBtn}
+                      >
+                        Add to weekly schedule
+                      </button>
+                    </div>
                   </div>
                 )
               ) : (
                 <p className="rounded-[22px] border border-dashed border-line-strong px-4 py-7 text-center text-sm text-ink-2">
-                  No workout types planned for this day yet.
+                  {isScheduled
+                    ? 'No workout types planned for this day yet.'
+                    : 'No workout is planned for this day yet. Add a one-off workout above to get started.'}
                 </p>
               )}
             </>

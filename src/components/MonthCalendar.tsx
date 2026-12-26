@@ -8,7 +8,7 @@ import {
   isEmptyMeasurements,
   unitLabel,
 } from '../lib/measurements'
-import { buildDaySections } from '../lib/plans'
+import { buildDaySections, mergeDayPlans } from '../lib/plans'
 import { DAY_TYPES, TYPE_META } from '../lib/typeMeta'
 import type {
   BodyMeasurements,
@@ -23,6 +23,7 @@ interface MonthCalendarProps {
   anchorDate: Date
   workoutDays: number[]
   plans: Record<number, DayPlan[]>
+  datePlans: Record<string, DayPlan[]>
   logs: Record<string, WorkoutLog>
   bodyWeights: Record<string, number>
   bodyMeasurements: Record<string, BodyMeasurements>
@@ -48,6 +49,7 @@ export function MonthCalendar({
   anchorDate,
   workoutDays,
   plans,
+  datePlans,
   logs,
   bodyWeights,
   bodyMeasurements,
@@ -84,7 +86,7 @@ export function MonthCalendar({
           const date = new Date(year, month, dayNumber)
           const weekday = date.getDay()
           const iso = toISO(date)
-          const dayPlans = plans[weekday] ?? []
+          const dayPlans = mergeDayPlans(plans[weekday] ?? [], datePlans[iso] ?? [])
           const log = logs[iso]
           const sections = buildDaySections(dayPlans, log)
           const isWorkoutDay = workoutDays.includes(weekday)

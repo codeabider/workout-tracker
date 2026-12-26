@@ -44,6 +44,7 @@ import {
 import {
   addPlanType,
   dailyRecoveryWalkItems,
+  mergeDayPlans,
   removePlanType,
   setPlanForType,
   sortLogSections,
@@ -54,7 +55,7 @@ import { detectNewPrs, type NewPr } from './lib/progression'
 import { clearState, loadState, saveState } from './lib/storage'
 import { supabase } from './lib/supabase'
 import { applyTheme, getInitialTheme, type Theme } from './lib/theme'
-import { chipBtnSm, eyebrow, iconBtn } from './lib/ui'
+import { chipBtnSm, eyebrow, iconBtn, secondaryBtnSm } from './lib/ui'
 import type {
   AppState,
   BodyMeasurements,
@@ -85,6 +86,7 @@ type View = (typeof VIEWS)[number]['id']
 const EMPTY_STATE: AppState = {
   workoutDays: [],
   plans: {},
+  datePlans: {},
   logs: {},
   bodyWeights: {},
   bodyMeasurements: {},
@@ -123,6 +125,7 @@ function createInitialState(result: SetupResult, previous?: AppState | null): Ap
   return {
     workoutDays: result.workoutDays,
     plans,
+    datePlans: previous?.datePlans ?? {},
     logs: previous?.logs ?? {},
     bodyWeights: previous?.bodyWeights ?? {},
     bodyMeasurements: previous?.bodyMeasurements ?? {},
@@ -351,12 +354,15 @@ export default function App() {
   const openWeekday = modal ? modal.date.getDay() : null
   const openLog = openIso !== null ? state.logs[openIso] : undefined
   const openPlans = openWeekday !== null ? (state.plans[openWeekday] ?? []) : []
+  const openDatePlans = openIso !== null ? (state.datePlans?.[openIso] ?? []) : []
 
   const dayIso = toISO(anchorDate)
   const dayWeekday = anchorDate.getDay()
-  const dayPlans = state.plans[dayWeekday]
+  const dayDatePlans = state.datePlans?.[dayIso] ?? []
+  const dayPlans = mergeDayPlans(state.plans[dayWeekday] ?? [], dayDatePlans)
   const dayLog = state.logs[dayIso]
-  const dayHasWorkout = workoutDays.includes(dayWeekday) || Boolean(dayLog)
+  const dayHasWorkout =
+    workoutDays.includes(dayWeekday) || Boolean(dayLog) || dayDatePlans.length > 0
   const dayHasBody =
     state.bodyWeights[dayIso] !== undefined ||
     !isEmptyMeasurements(state.bodyMeasurements?.[dayIso])
@@ -520,6 +526,7 @@ export default function App() {
             weekStart={weekStart}
             workoutDays={workoutDays}
             plans={state.plans}
+            datePlans={state.datePlans ?? {}}
             logs={state.logs}
             bodyWeights={state.bodyWeights}
             bodyMeasurements={state.bodyMeasurements ?? {}}
@@ -533,6 +540,7 @@ export default function App() {
             anchorDate={anchorDate}
             workoutDays={workoutDays}
             plans={state.plans}
+            datePlans={state.datePlans ?? {}}
             logs={state.logs}
             bodyWeights={state.bodyWeights}
             bodyMeasurements={state.bodyMeasurements ?? {}}
@@ -576,18 +584,35 @@ export default function App() {
               )}
             </>
           ) : dayHasBody ? (
-            <BodyDayView
-              date={anchorDate}
-              bodyWeight={state.bodyWeights[dayIso]}
-              measurements={state.bodyMeasurements?.[dayIso]}
-              bodyWeights={state.bodyWeights}
-              bodyMeasurements={state.bodyMeasurements ?? {}}
-              profile={state.profile}
-              measurementUnit={measurementUnit}
-              onSaveBodyWeight={(weight) => saveBodyWeight(dayIso, weight)}
-              onSaveMeasurements={(measurements) => saveBodyMeasurements(dayIso, measurements)}
-              onChangeMeasurementUnit={changeMeasurementUnit}
-            />
+            <div className="mx-auto max-w-3xl space-y-3.5">
+              <BodyDayView
+                date={anchorDate}
+                bodyWeight={state.bodyWeights[dayIso]}
+                measurements={state.bodyMeasurements?.[dayIso]}
+                bodyWeights={state.bodyWeights}
+                bodyMeasurements={state.bodyMeasurements ?? {}}
+                profile={state.profile}
+                measurementUnit={measurementUnit}
+                onSaveBodyWeight={(weight) => saveBodyWeight(dayIso, weight)}
+                onSaveMeasurements={(measurements) => saveBodyMeasurements(dayIso, measurements)}
+                onChangeMeasurementUnit={changeMeasurementUnit}
+              />
+              <div className="flex flex-wrap items-center justify-between gap-3 rounded-[24px] border border-line/70 bg-surface px-4 py-3.5 shadow-card sm:px-5">
+                <div className="min-w-0">
+                  <p className="text-sm font-semibold text-ink">No workout planned for this day</p>
+                  <p className="mt-0.5 text-[12px] leading-relaxed text-ink-3">
+                    Log a one-off workout without changing your weekly schedule.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => openDay(anchorDate)}
+                  className={secondaryBtnSm}
+                >
+                  <Dumbbell className="h-4 w-4" /> Log one-off workout
+                </button>
+              </div>
+            </div>
           ) : (
             <DayView
               date={anchorDate}
@@ -606,6 +631,8 @@ export default function App() {
           dateIso={openIso}
           initialTab={modal.initialTab}
           plans={openPlans}
+          datePlans={openDatePlans}
+          isScheduled={workoutDays.includes(openWeekday)}
           logs={state.logs}
           log={openLog}
           bodyWeight={state.bodyWeights[openIso]}
@@ -651,6 +678,39 @@ export default function App() {
                   ? current.workoutDays.filter((day) => day !== openWeekday)
                   : current.workoutDays
               return { ...current, workoutDays, plans }
+            })
+          }}
+          onSaveDatePlan={(type, items) => {
+            setState((current) => {
+              if (!current) return current
+              const existing = current.datePlans?.[openIso] ?? []
+              const datePlans = {
+                ...(current.datePlans ?? {}),
+                [openIso]: setPlanForType(existing, type, items),
+              }
+              return { ...current, datePlans }
+            })
+          }}
+          onAddDatePlanType={(type) => {
+            setState((current) => {
+              if (!current) return current
+              const existing = current.datePlans?.[openIso] ?? []
+              if (existing.some((plan) => plan.type === type)) return current
+              const datePlans = {
+                ...(current.datePlans ?? {}),
+                [openIso]: addPlanType(existing, type),
+              }
+              return { ...current, datePlans }
+            })
+          }}
+          onRemoveDatePlanType={(type) => {
+            setState((current) => {
+              if (!current) return current
+              const remaining = removePlanType(current.datePlans?.[openIso] ?? [], type)
+              const datePlans = { ...(current.datePlans ?? {}) }
+              if (remaining.length === 0) delete datePlans[openIso]
+              else datePlans[openIso] = remaining
+              return { ...current, datePlans }
             })
           }}
           onSaveLogSection={(section) => {

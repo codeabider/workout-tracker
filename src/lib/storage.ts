@@ -112,6 +112,18 @@ function normalizePlans(raw: unknown): Record<number, DayPlan[]> {
   return plans
 }
 
+function normalizeDatePlans(raw: unknown): Record<string, DayPlan[]> {
+  if (!isRecord(raw)) return {}
+  const datePlans: Record<string, DayPlan[]> = {}
+  for (const [key, value] of Object.entries(raw)) {
+    if (!isValidISODate(key)) continue
+    const sections = normalizePlanSections(value)
+    if (sections.length === 0) continue
+    datePlans[key] = sections
+  }
+  return datePlans
+}
+
 function normalizeUnit(value: unknown, fallback: Unit): Unit {
   return UNITS.includes(value as Unit) ? (value as Unit) : fallback
 }
@@ -276,6 +288,7 @@ export function normalizeState(raw: unknown): AppState | null {
   return {
     workoutDays,
     plans: normalizePlans(raw.plans),
+    datePlans: normalizeDatePlans(raw.datePlans),
     logs: normalizeLogs(raw.logs),
     bodyWeights: normalizeBodyWeights(raw.bodyWeights),
     bodyMeasurements: normalizeBodyMeasurements(raw.bodyMeasurements),
