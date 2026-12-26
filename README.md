@@ -16,6 +16,7 @@ Live app: https://codeabider.github.io/workout-tracker/
 - Optional daily body weight (kg) in the Body tracker: on the Log day page, on every Week card, and for today in Trends
 - **Body measurements** in the Body tracker: chest, waist, neck, and left/right biceps (relaxed and flexed). Enter in cm or inches — stored canonically in cm and auto-converted on display; previous values appear as ghost placeholders and fields save on blur
 - **Profile** (sex and height, hip for women) is set once per user from the header **Profile** button or the top of the Body Trends measurements card, and syncs like the rest of your data
+- **Import** body weight or measurements from a CSV file or pasted text (header **Import** button): flexible dates, cm/inch conversion, preview with skip/overwrite for existing days, downloadable templates
 - **Body fat % estimate** (US Navy circumference method) in Body Trends, from waist, neck (plus hip for women) and the one-time profile. Shown with a trend chart, category, and change since first estimate
 - **Progress** (Workout): per-exercise progress (total reps/minutes plus top-set weight trend and recent sessions), weekly logged sessions by workout type, and personal records
 - **Trends** (Body): body-weight trend and body-measurement trends (any field, latest vs first, bicep flex gain, history)

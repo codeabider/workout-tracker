@@ -10,6 +10,7 @@ import {
   Rows3,
   Ruler,
   Settings2,
+  Upload,
   Trophy,
   UserRound,
   X,
@@ -21,6 +22,7 @@ import { DayModal } from './components/DayModal'
 import { DayView } from './components/DayView'
 import { Login } from './components/Login'
 import { BodyDayView } from './components/BodyDayView'
+import { ImportDataDialog } from './components/ImportDataDialog'
 import { BodyTrends } from './components/BodyTrends'
 import { BodyWeekView } from './components/BodyWeekView'
 import { MonthCalendar } from './components/MonthCalendar'
@@ -67,6 +69,13 @@ import type {
   WorkoutLog,
 } from './types'
 import { profileNeedsSetup } from './lib/measurements'
+import {
+  mergeMeasurementEntries,
+  mergeWeightEntries,
+  type ImportMode,
+  type MeasurementImportEntry,
+  type WeightImportEntry,
+} from './lib/import'
 
 interface ModalRequest {
   date: Date
@@ -181,6 +190,7 @@ export default function App() {
   const [modal, setModal] = useState<ModalRequest | null>(null)
   const [editingSchedule, setEditingSchedule] = useState(false)
   const [editingProfile, setEditingProfile] = useState(false)
+  const [importing, setImporting] = useState(false)
   const [prToast, setPrToast] = useState<NewPr[] | null>(null)
 
   const userId = session?.user.id ?? null
@@ -255,6 +265,25 @@ export default function App() {
       if (profile.hipCm !== undefined) next.hipCm = profile.hipCm
       return Object.keys(next).length > 0 ? { ...current, profile: next } : { ...current, profile: undefined }
     })
+  }
+
+  function importWeights(entries: WeightImportEntry[], mode: ImportMode) {
+    const { next, stats } = mergeWeightEntries(state?.bodyWeights ?? {}, entries, mode)
+    setState((current) => (current ? { ...current, bodyWeights: next } : current))
+    return stats
+  }
+
+  function importMeasurements(
+    entries: MeasurementImportEntry[],
+    mode: ImportMode,
+    unit: MeasurementUnit,
+  ) {
+    // Entries already carry canonical cm (the dialog converts from `unit`);
+    // `unit` is accepted for symmetry/debugging, not needed for the merge.
+    void unit
+    const { next, stats } = mergeMeasurementEntries(state?.bodyMeasurements ?? {}, entries, mode)
+    setState((current) => (current ? { ...current, bodyMeasurements: next } : current))
+    return stats
   }
 
   function saveBodyWeight(iso: string, weight: number | null) {
@@ -378,6 +407,14 @@ export default function App() {
           </div>
           <div className="flex w-full items-center justify-between gap-2 sm:w-auto sm:justify-end">
             <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setImporting(true)}
+                className={chipBtnSm}
+              >
+                <Upload className="h-4 w-4" />
+                Import
+              </button>
               <button
                 type="button"
                 onClick={() => setEditingProfile(true)}
@@ -702,6 +739,17 @@ export default function App() {
             <X className="h-4 w-4" />
           </button>
         </div>
+      )}
+
+      {importing && (
+        <ImportDataDialog
+          bodyWeights={state.bodyWeights}
+          bodyMeasurements={state.bodyMeasurements ?? {}}
+          measurementUnit={state.measurementUnit ?? 'cm'}
+          onImportWeights={importWeights}
+          onImportMeasurements={importMeasurements}
+          onClose={() => setImporting(false)}
+        />
       )}
 
       {editingProfile && (

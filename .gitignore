@@ -12,6 +12,9 @@ dist
 dist-ssr
 *.local
 
+# Personal import files (local CSVs only — the import feature itself is in src/)
+import/
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json
