@@ -1,14 +1,20 @@
 import { getExercise, getExerciseName } from '../data/exercises'
 import type {
   AppState,
+  BodyMeasurements,
+  BodyProfile,
   DayPlan,
   DayType,
   ExerciseResult,
   LogSection,
+  MeasurementKey,
+  MeasurementUnit,
   PlanItem,
+  Sex,
   Unit,
   WorkoutLog,
 } from '../types'
+import { MEASUREMENT_FIELDS } from './measurements'
 import { MON_FIRST, isValidISODate } from './date'
 import { isDayType } from './dayTypes'
 import { sortLogSections, sortPlans } from './plans'
@@ -213,6 +219,40 @@ function normalizeBodyWeights(raw: unknown): Record<string, number> {
   return bodyWeights
 }
 
+function normalizeBodyMeasurements(raw: unknown): Record<string, BodyMeasurements> {
+  if (!isRecord(raw)) return {}
+  const out: Record<string, BodyMeasurements> = {}
+  for (const [date, value] of Object.entries(raw)) {
+    if (!isValidISODate(date) || !isRecord(value)) continue
+    const entry: BodyMeasurements = {}
+    for (const field of MEASUREMENT_FIELDS) {
+      const rawValue = value[field.key as MeasurementKey]
+      if (typeof rawValue !== 'number' || !Number.isFinite(rawValue)) continue
+      const cm = Math.round(rawValue * 10) / 10
+      if (cm >= field.minCm && cm <= field.maxCm) entry[field.key] = cm
+    }
+    if (Object.keys(entry).length > 0) out[date] = entry
+  }
+  return out
+}
+
+function normalizeMeasurementUnit(raw: unknown): MeasurementUnit {
+  return raw === 'in' || raw === 'cm' ? raw : 'cm'
+}
+
+function normalizeProfile(raw: unknown): BodyProfile | undefined {
+  if (!isRecord(raw)) return undefined
+  const profile: BodyProfile = {}
+  if (raw.sex === 'male' || raw.sex === 'female') profile.sex = raw.sex as Sex
+  if (typeof raw.heightCm === 'number' && Number.isFinite(raw.heightCm) && raw.heightCm >= 100 && raw.heightCm <= 250) {
+    profile.heightCm = Math.round(raw.heightCm * 10) / 10
+  }
+  if (typeof raw.hipCm === 'number' && Number.isFinite(raw.hipCm) && raw.hipCm >= 50 && raw.hipCm <= 200) {
+    profile.hipCm = Math.round(raw.hipCm * 10) / 10
+  }
+  return Object.keys(profile).length > 0 ? profile : undefined
+}
+
 export function normalizeState(raw: unknown): AppState | null {
   if (!isRecord(raw) || !Array.isArray(raw.workoutDays)) return null
 
@@ -228,6 +268,9 @@ export function normalizeState(raw: unknown): AppState | null {
     plans: normalizePlans(raw.plans),
     logs: normalizeLogs(raw.logs),
     bodyWeights: normalizeBodyWeights(raw.bodyWeights),
+    bodyMeasurements: normalizeBodyMeasurements(raw.bodyMeasurements),
+    measurementUnit: normalizeMeasurementUnit(raw.measurementUnit),
+    profile: normalizeProfile(raw.profile),
   }
 }
 

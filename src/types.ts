@@ -49,8 +49,42 @@ export interface AppState {
   plans: Record<number, DayPlan[]>
   logs: Record<string, WorkoutLog>
   bodyWeights: Record<string, number>
+  bodyMeasurements: Record<string, BodyMeasurements>
+  measurementUnit: MeasurementUnit
+  profile?: BodyProfile
 }
 
 export type CalendarView = 'day' | 'week' | 'month' | 'progress'
 
 export type DayTab = 'track' | 'plan' | 'auto'
+
+export type MeasurementUnit = 'cm' | 'in'
+
+export type Sex = 'male' | 'female'
+
+export type MeasurementKey =
+  | 'chest'
+  | 'waist'
+  | 'neck'
+  | 'bicepLeft'
+  | 'bicepLeftFlexed'
+  | 'bicepRight'
+  | 'bicepRightFlexed'
+
+/** Body circumferences, always stored in centimetres (display unit is separate). */
+export interface BodyMeasurements {
+  chest?: number
+  waist?: number
+  neck?: number
+  bicepLeft?: number
+  bicepLeftFlexed?: number
+  bicepRight?: number
+  bicepRightFlexed?: number
+}
+
+/** Minimum profile data needed for a US Navy body-fat estimate. Heights/hips in cm. */
+export interface BodyProfile {
+  sex?: Sex
+  heightCm?: number
+  hipCm?: number
+}
