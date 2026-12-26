@@ -82,9 +82,13 @@ export interface BodyMeasurements {
   bicepRightFlexed?: number
 }
 
-/** Minimum profile data needed for a US Navy body-fat estimate. Heights/hips in cm. */
+/** Minimum profile data needed for body-fat estimates. Heights/hips in cm. */
 export interface BodyProfile {
   sex?: Sex
+  /** Age in years; used for the age-adjusted BMI body-fat estimate. */
+  age?: number
   heightCm?: number
   hipCm?: number
+  /** Set once the user skips the one-time profile prompt so it does not reappear. */
+  promptDismissed?: boolean
 }

@@ -4,11 +4,12 @@ import { formatMonthDay, parseISODate, toISO } from '../lib/date'
 import {
   MEASUREMENT_FIELDS,
   bodyFatCategory,
-  bodyFatEntries,
+  bodyFatHistory,
   flexGain,
   formatMeasurement,
   measurementEntries,
   previousMeasurementEntry,
+  profileNeedsSetup,
   toDisplay,
   unitLabel as measurementUnitLabel,
 } from '../lib/measurements'
@@ -58,7 +59,7 @@ export function BodyTrends({
   const [selectedField, setSelectedField] = useState<MeasurementKey>('waist')
 
   const mEntries = measurementEntries(bodyMeasurements)
-  const bfEntries = bodyFatEntries(bodyMeasurements, profile)
+  const bfEntries = bodyFatHistory(bodyMeasurements, bodyWeights, profile)
   const latestEntry = mEntries[mEntries.length - 1]
   const firstEntry = mEntries[0]
   const selectedPrevious = previousMeasurementEntry(bodyMeasurements, selectedDate)
@@ -87,7 +88,7 @@ export function BodyTrends({
     return {
       date: entry.date,
       value: entry.pct,
-      tooltip: `${date ? formatMonthDay(date) : entry.date}: ${formatMetric(entry.pct)}% body fat`,
+      tooltip: `${date ? formatMonthDay(date) : entry.date}: ${formatMetric(entry.pct)}% body fat (${entry.method === 'navy' ? 'Navy' : 'BMI estimate'})`,
     }
   })
   const entries = bodyWeightEntries(bodyWeights)
@@ -244,7 +245,10 @@ export function BodyTrends({
                       <span className="text-[15px] font-semibold text-ink-3">%</span>
                     </p>
                     <div className="text-right">
-                      <p className="text-xs font-semibold text-ink-2">{bodyFatCategory(profile?.sex ?? 'male', latestBf.pct)}</p>
+                      <p className="text-xs font-semibold text-ink-2">
+                        {bodyFatCategory(profile?.sex ?? 'male', latestBf.pct)} ·{' '}
+                        {latestBf.method === 'navy' ? 'Navy' : 'BMI estimate'}
+                      </p>
                       <p className="mt-0.5 text-[11px] text-ink-3">
                         {(() => { const d = parseISODate(latestBf.date); return d ? formatMonthDay(d) : latestBf.date })()}
                         {bfEntries.length > 1 && bfDelta !== null && (
@@ -263,16 +267,21 @@ export function BodyTrends({
                     </div>
                   )}
                   <p className="mt-2 text-[11px] leading-relaxed text-ink-3">
-                    US Navy circumference estimate from waist, neck{profile?.sex === 'female' ? ', hip' : ''} &amp; height — not a lab measurement.
+                    {latestBf.method === 'navy'
+                      ? `US Navy circumference estimate from waist, neck${profile?.sex === 'female' ? ', hip' : ''} & height — not a lab measurement.`
+                      : 'Age-adjusted BMI estimate from weight, height, sex and age. Add waist, neck & height measurements for a Navy estimate.'}
                   </p>
                 </>
-              ) : !profile?.sex || !profile.heightCm ? (
+              ) : profileNeedsSetup(profile) ? (
                 <p className="mt-3 text-[13px] leading-relaxed text-ink-2">
-                  Add your <strong>sex and height</strong> in your profile above, then log waist &amp; neck to get a body-fat estimate.
+                  Add your <strong>sex, age and height</strong> in your profile above to start
+                  estimating body fat from your weight and measurements.
                 </p>
               ) : (
                 <p className="mt-3 text-[13px] leading-relaxed text-ink-2">
-                  Log {profile.sex === 'female' ? 'waist, neck & hip' : 'waist & neck'} on the same day to calculate your estimate.
+                  Log a weight for the BMI-based estimate, or log{' '}
+                  {profile?.sex === 'female' ? 'waist, neck & hip' : 'waist & neck'} on the same
+                  day for the Navy estimate.
                 </p>
               )}
             </div>

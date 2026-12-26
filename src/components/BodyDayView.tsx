@@ -2,7 +2,7 @@ import { Percent, Ruler, Scale } from 'lucide-react'
 import { formatMonthDay, isToday, parseISODate, toISO } from '../lib/date'
 import { formatMetric } from '../lib/format'
 import {
-  bodyFatEntries,
+  bodyFatHistory,
   previousMeasurementEntry,
   type MeasurementEntry,
 } from '../lib/measurements'
@@ -39,7 +39,7 @@ export function BodyDayView({
   const iso = toISO(date)
   const today = isToday(date)
   const previous: MeasurementEntry | null = previousMeasurementEntry(bodyMeasurements, iso)
-  const bfEntries = bodyFatEntries(bodyMeasurements, profile)
+  const bfEntries = bodyFatHistory(bodyMeasurements, bodyWeights, profile)
   const latestBf = bfEntries[bfEntries.length - 1]
   const latestBfDate = latestBf ? parseISODate(latestBf.date) : null
 
@@ -52,7 +52,10 @@ export function BodyDayView({
           </span>
           <div className="min-w-0 flex-1">
             <p className="truncate text-sm font-semibold tracking-[-0.01em] text-ink">
-              Body fat estimate · {formatMetric(latestBf.pct)}%
+              Body fat estimate · {formatMetric(latestBf.pct)}%{' '}
+              <span className="text-[11px] font-medium text-ink-3">
+                ({latestBf.method === 'navy' ? 'Navy' : 'BMI'})
+              </span>
             </p>
             <p className="truncate text-[11px] text-ink-3">
               Latest estimate{latestBfDate ? ` · ${formatMonthDay(latestBfDate)}` : ''}

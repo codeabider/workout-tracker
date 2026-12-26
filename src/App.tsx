@@ -25,6 +25,7 @@ import { BodyTrends } from './components/BodyTrends'
 import { BodyWeekView } from './components/BodyWeekView'
 import { MonthCalendar } from './components/MonthCalendar'
 import { ProfileForm } from './components/ProfileForm'
+import { ProfilePrompt } from './components/ProfilePrompt'
 import { WorkoutProgress } from './components/WorkoutProgress'
 import { Setup, type SetupResult } from './components/Setup'
 import { SyncScreen } from './components/SyncScreen'
@@ -66,7 +67,7 @@ import type {
   PlanItem,
   WorkoutLog,
 } from './types'
-import { profileNeedsSetup } from './lib/measurements'
+import { profileNeedsPrompt, profileNeedsSetup } from './lib/measurements'
 
 interface ModalRequest {
   date: Date
@@ -181,6 +182,7 @@ export default function App() {
   const [modal, setModal] = useState<ModalRequest | null>(null)
   const [editingSchedule, setEditingSchedule] = useState(false)
   const [editingProfile, setEditingProfile] = useState(false)
+  const [profilePromptClosed, setProfilePromptClosed] = useState(false)
   const [prToast, setPrToast] = useState<NewPr[] | null>(null)
 
   const userId = session?.user.id ?? null
@@ -221,6 +223,7 @@ export default function App() {
     setModal(null)
     setEditingSchedule(false)
     setEditingProfile(false)
+    setProfilePromptClosed(true)
     setPrToast(null)
   }
 
@@ -229,6 +232,7 @@ export default function App() {
     setModal(null)
     setEditingSchedule(false)
     setEditingProfile(false)
+    setProfilePromptClosed(true)
     setPrToast(null)
   }
 
@@ -251,10 +255,17 @@ export default function App() {
       if (!current) return current
       const next: BodyProfile = {}
       if (profile.sex) next.sex = profile.sex
+      if (profile.age !== undefined) next.age = profile.age
       if (profile.heightCm !== undefined) next.heightCm = profile.heightCm
       if (profile.hipCm !== undefined) next.hipCm = profile.hipCm
+      if (profile.promptDismissed) next.promptDismissed = true
       return Object.keys(next).length > 0 ? { ...current, profile: next } : { ...current, profile: undefined }
     })
+  }
+
+  function skipProfilePrompt() {
+    saveProfile({ ...(state?.profile ?? {}), promptDismissed: true })
+    setProfilePromptClosed(true)
   }
 
   function saveBodyWeight(iso: string, weight: number | null) {
@@ -382,7 +393,9 @@ export default function App() {
                 type="button"
                 onClick={() => setEditingProfile(true)}
                 className={`${chipBtnSm} relative`}
-                aria-label={profileNeedsSetup(state.profile) ? 'Profile — add sex and height' : 'Profile'}
+                aria-label={
+                  profileNeedsSetup(state.profile) ? 'Profile — add sex, age and height' : 'Profile'
+                }
               >
                 <UserRound className="h-4 w-4" />
                 Profile
@@ -704,6 +717,16 @@ export default function App() {
         </div>
       )}
 
+      {state && !profilePromptClosed && !editingProfile && profileNeedsPrompt(state.profile) && (
+        <ProfilePrompt
+          profile={state.profile}
+          unit={state.measurementUnit ?? 'cm'}
+          onSave={saveProfile}
+          onDone={() => setProfilePromptClosed(true)}
+          onSkip={skipProfilePrompt}
+        />
+      )}
+
       {editingProfile && (
         <div className="fixed inset-0 z-50 overflow-y-auto">
           <div
@@ -730,8 +753,8 @@ export default function App() {
                     Your profile
                   </h2>
                   <p className="mt-1 text-[13px] leading-relaxed text-ink-2">
-                    Sex and height power the body-fat estimate in Progress. Enter them once — they
-                    sync across your devices like the rest of your data.
+                    Sex, age and height power the body-fat estimate in Progress. Enter them once —
+                    they sync across your devices like the rest of your data.
                   </p>
                 </div>
                 <button

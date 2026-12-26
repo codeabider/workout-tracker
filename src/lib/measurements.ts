@@ -108,15 +108,44 @@ export function flexGain(
   return Math.round((toDisplay(flexed, unit) - toDisplay(relaxed, unit)) * 10) / 10
 }
 
-/** Sex + height set (hip only matters for women, when estimating body fat). */
-export function profileNeedsSetup(profile: BodyProfile | undefined): boolean {
-  return !profile?.sex || profile.heightCm === undefined
+const MIN_AGE = 13
+const MAX_AGE = 100
+
+function validAge(age: unknown): age is number {
+  return typeof age === 'number' && Number.isFinite(age) && age >= MIN_AGE && age <= MAX_AGE
 }
 
-// --- Body fat (US Navy circumference method) ---------------------------------
+/** Sex, age and height are the one-time demographic inputs used for body-fat estimates. */
+export function profileNeedsSetup(profile: BodyProfile | undefined): boolean {
+  return !profile?.sex || !validAge(profile.age) || profile.heightCm === undefined
+}
+
+/** Show the profile prompt only while required fields are missing and the user has not skipped it. */
+export function profileNeedsPrompt(profile: BodyProfile | undefined): boolean {
+  return profileNeedsSetup(profile) && !profile?.promptDismissed
+}
+
+/** Clamp/validate an age input; returns null outside the plausible range. */
+export function parseAge(raw: string | number): number | null {
+  const age = typeof raw === 'number' ? raw : Number(raw)
+  if (!Number.isFinite(age) || !Number.isInteger(age)) return null
+  return validAge(age) ? age : null
+}
+
+// --- Body fat ---------------------------------------------------------------
+// US Navy circumference method (no age):
 // Men:   495 / (1.0324 - 0.19077*log10(waist - neck) + 0.15456*log10(height)) - 450
 // Women: 495 / (1.29579 - 0.35004*log10(waist + hip - neck) + 0.22100*log10(height)) - 450
 // All inputs in cm. Waist is used as the Navy "abdomen" (at the navel).
+// Age-adjusted BMI fallback (Deurenberg):
+// BF% = 1.20 * BMI + 0.23 * age - 10.8 * sex - 5.4  (sex: male = 1, female = 0)
+
+export type BodyFatMethod = 'navy' | 'bmi'
+
+export interface BodyFatResult {
+  pct: number
+  method: BodyFatMethod
+}
 
 export function bodyFatEstimate(
   measurements: BodyMeasurements,
@@ -144,6 +173,37 @@ export function bodyFatEstimate(
   return Math.round(pct * 10) / 10
 }
 
+/** Age-, sex- and height-based BMI estimate; useful before circumference measurements exist. */
+export function bmiBodyFatEstimate(
+  weightKg: number | undefined,
+  profile: BodyProfile | undefined,
+): number | null {
+  if (!profile?.sex || !validAge(profile.age) || !profile.heightCm) return null
+  if (weightKg === undefined || !Number.isFinite(weightKg) || weightKg <= 0) return null
+  const heightM = profile.heightCm / 100
+  if (heightM <= 0) return null
+  const bmi = weightKg / (heightM * heightM)
+  const sexFactor = profile.sex === 'male' ? 1 : 0
+  const pct = 1.2 * bmi + 0.23 * profile.age - 10.8 * sexFactor - 5.4
+  if (!Number.isFinite(pct) || pct < 2 || pct > 60) return null
+  return Math.round(pct * 10) / 10
+}
+
+/** Best available estimate for one day: Navy circumference first, then BMI-based fallback. */
+export function estimateBodyFat(
+  measurements: BodyMeasurements | undefined,
+  weightKg: number | undefined,
+  profile: BodyProfile | undefined,
+): BodyFatResult | null {
+  if (measurements) {
+    const navy = bodyFatEstimate(measurements, profile)
+    if (navy !== null) return { pct: navy, method: 'navy' }
+  }
+  const bmi = bmiBodyFatEstimate(weightKg, profile)
+  if (bmi !== null) return { pct: bmi, method: 'bmi' }
+  return null
+}
+
 export function bodyFatCategory(sex: Sex, pct: number): string {
   if (sex === 'male') {
     if (pct < 6) return 'Essential fat'
@@ -162,9 +222,11 @@ export function bodyFatCategory(sex: Sex, pct: number): string {
 export interface BodyFatEntry {
   date: string
   pct: number
-  measurements: BodyMeasurements
+  method: BodyFatMethod
+  measurements?: BodyMeasurements
 }
 
+/** Navy circumference estimates for every entry that has the needed measurements. */
 export function bodyFatEntries(
   measurements: Record<string, BodyMeasurements> | undefined,
   profile: BodyProfile | undefined,
@@ -173,7 +235,44 @@ export function bodyFatEntries(
   const entries: BodyFatEntry[] = []
   for (const entry of measurementEntries(measurements)) {
     const pct = bodyFatEstimate(entry.measurements, profile)
-    if (pct !== null) entries.push({ date: entry.date, pct, measurements: entry.measurements })
+    if (pct !== null) {
+      entries.push({ date: entry.date, pct, method: 'navy', measurements: entry.measurements })
+    }
+  }
+  return entries
+}
+
+/**
+ * Body-fat history across weigh-ins and measurement days. Uses the Navy
+ * circumference estimate when measurements allow it, falling back to the
+ * age-adjusted BMI estimate when a weight for that day exists.
+ */
+export function bodyFatHistory(
+  measurements: Record<string, BodyMeasurements> | undefined,
+  weights: Record<string, number> | undefined,
+  profile: BodyProfile | undefined,
+): BodyFatEntry[] {
+  if (!profile?.sex || !profile.heightCm) return []
+  if (!validAge(profile.age)) return bodyFatEntries(measurements, profile)
+  const measurementMap = new Map(measurementEntries(measurements).map((entry) => [entry.date, entry.measurements]))
+  const weightMap = new Map(
+    Object.entries(weights ?? {}).filter(
+      ([date, weight]) => isValidISODate(date) && typeof weight === 'number' && Number.isFinite(weight) && weight > 0,
+    ),
+  )
+  const dates = [...new Set([...measurementMap.keys(), ...weightMap.keys()])].sort()
+  const entries: BodyFatEntry[] = []
+  for (const date of dates) {
+    const dayMeasurements = measurementMap.get(date)
+    const result = estimateBodyFat(dayMeasurements, weightMap.get(date), profile)
+    if (result) {
+      entries.push({
+        date,
+        pct: result.pct,
+        method: result.method,
+        ...(dayMeasurements ? { measurements: dayMeasurements } : {}),
+      })
+    }
   }
   return entries
 }
