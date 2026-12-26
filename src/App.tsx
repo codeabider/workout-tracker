@@ -172,7 +172,6 @@ export default function App() {
   const [modal, setModal] = useState<ModalRequest | null>(null)
   const [editingSchedule, setEditingSchedule] = useState(false)
   const [editingProfile, setEditingProfile] = useState(false)
-  const [profilePromptClosed, setProfilePromptClosed] = useState(false)
   const [prToast, setPrToast] = useState<NewPr[] | null>(null)
 
   const userId = session?.user.id ?? null
@@ -213,7 +212,6 @@ export default function App() {
     setModal(null)
     setEditingSchedule(false)
     setEditingProfile(false)
-    setProfilePromptClosed(true)
     setPrToast(null)
   }
 
@@ -222,7 +220,6 @@ export default function App() {
     setModal(null)
     setEditingSchedule(false)
     setEditingProfile(false)
-    setProfilePromptClosed(true)
     setPrToast(null)
   }
 
@@ -255,7 +252,6 @@ export default function App() {
 
   function skipProfilePrompt() {
     saveProfile({ ...(state?.profile ?? {}), promptDismissed: true })
-    setProfilePromptClosed(true)
   }
 
   function saveBodyWeight(iso: string, weight: number | null) {
@@ -310,7 +306,9 @@ export default function App() {
         </div>
         <div className="relative mx-auto max-w-xl px-4 py-9 sm:py-16">
           <Brand />
-          <Setup onComplete={(result) => setState((current) => createInitialState(result, current))} />
+          <Setup
+            onComplete={(result) => setState((current) => createInitialState(result, current))}
+          />
         </div>
       </div>
     )
@@ -694,12 +692,11 @@ export default function App() {
         </div>
       )}
 
-      {state && !profilePromptClosed && !editingProfile && profileNeedsPrompt(state.profile) && (
+      {state && !editingProfile && state.workoutDays.length > 0 && profileNeedsPrompt(state.profile) && (
         <ProfilePrompt
           profile={state.profile}
           unit={state.measurementUnit ?? 'cm'}
-          onSave={saveProfile}
-          onDone={() => setProfilePromptClosed(true)}
+          onSave={(profile) => saveProfile({ ...profile, promptDismissed: true })}
           onSkip={skipProfilePrompt}
         />
       )}

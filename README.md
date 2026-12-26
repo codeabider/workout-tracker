@@ -9,16 +9,15 @@ Live app: https://codeabider.github.io/workout-tracker/
 - Weekly schedule (Monday-first) with one or more of Strength, Cardio, or Recovery for each day
 - Multiple workout types on the same day, each with its own plan and log
 - **Daily recovery walk** shortcut in setup adds Recovery with a 1-set Post-Dinner Incline Walk plan to all 7 days while preserving existing strength/cardio plans
-- Day, Week, Month, and Progress views in the Workout tracker with prev/next navigation and Today shortcut
+- **Day, Week, Month, and Progress views** with prev/next navigation, a Today shortcut, and a mobile bottom nav
+- **Consistent two-section UI:** the same **Workout | Body** tab switch appears at the top of every view and inside the Day dialog. Day has one day card per section; Week shows 7 workout or body cards; Month shows workout or body cells (body month shows weight, body fat, and measurements); Progress switches between workout progress and body trends
 - Per-type exercise checklist with set targets; rep exercises default to 3 sets and timed exercises (walking, cycling, stretching) default to 1 set
 - Set-by-set logging per workout type, including per-set lifted weight (kg) for dumbbell and EZ-bar exercises (dumbbell weight is per hand; EZ-bar weight is total)
-- **Two separate trackers:** **Workout** (Day, Week, Month, Progress — sets, reps & weights only) and **Body** (Log, Week, Trends — body weight, measurements, and body fat only), switched from the tracker pill under the header
-- Optional daily body weight (kg) in the Body tracker: on the Log day page, on every Week card, and for today in Trends
-- **Body measurements** in the Body tracker: chest, waist, neck, and left/right biceps (relaxed and flexed). Enter in cm or inches — stored canonically in cm and auto-converted on display; previous values appear as ghost placeholders and fields save on blur
-- **Profile** (sex and height, hip for women) is set once per user from the header **Profile** button or the top of the Body Trends measurements card, and syncs like the rest of your data
-- **Body fat % estimate** (US Navy circumference method) in Body Trends, from waist, neck (plus hip for women) and the one-time profile. Shown with a trend chart, category, and change since first estimate
-- **Progress** (Workout): per-exercise progress (total reps/minutes plus top-set weight trend and recent sessions), weekly logged sessions by workout type, and personal records
-- **Trends** (Body): body-weight trend and body-measurement trends (any field, latest vs first, bicep flex gain, history)
+- Optional daily body weight (kg) on Day/Week/Month, and body measurements: chest, waist, neck, and left/right biceps (relaxed and flexed). Enter in cm or inches — stored canonically in cm and auto-converted on display; previous values appear as ghost placeholders and fields save on blur
+- **Profile** (sex, age, height; hip for women) is set once per user via a one-time prompt after setup (skippable), the header **Profile** button, or the top of Body Progress. It syncs like the rest of your data
+- **Body fat % estimate** on Body Day, Week, Month, and Progress: US Navy circumference method from waist, neck (plus hip for women) and height; falls back to an age-adjusted BMI estimate from weight, height, sex, and age when circumference data is unavailable. Shown with a trend chart, category, and change since first estimate
+- **Workout Progress:** per-exercise progress (total reps/minutes plus top-set weight trend and recent sessions), weekly logged sessions by workout type, and personal records
+- **Body Progress:** body-weight trend and body-measurement trends (any field, latest vs first, bicep flex gain, history)
 - Dark theme by default, with a light/dark toggle
 - Local-first storage in `localStorage` (`workout-tracker:v1`); theme in `workout-tracker:theme`. Measurements/profile/unit preference live in the same synced state document, so older saved states load with cm defaults
 - Optional cloud sync: sign in with an email magic link, email + password, or Google account to keep your data in sync across devices

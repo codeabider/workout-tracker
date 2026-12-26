@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { Sparkles, X } from 'lucide-react'
 import { profileNeedsSetup } from '../lib/measurements'
 import { eyebrow, primaryBtn, secondaryBtn } from '../lib/ui'
@@ -8,19 +8,20 @@ import { ProfileForm } from './ProfileForm'
 interface ProfilePromptProps {
   profile?: BodyProfile
   unit: MeasurementUnit
+  /** Called only when the user explicitly saves a complete profile. */
   onSave: (profile: BodyProfile) => void
-  /** Called when the required fields are filled in. */
-  onDone: () => void
   /** Called when the user skips / closes the prompt (sets promptDismissed). */
   onSkip: () => void
 }
 
 /**
  * One-time demographic prompt shown after setup until sex, age and height are
- * provided (or the user skips it). Used for body-fat estimates.
+ * provided (or the user skips it). Used for body-fat estimates. Edits stay in a
+ * local draft until Save so the prompt does not vanish mid-entry.
  */
-export function ProfilePrompt({ profile, unit, onSave, onDone, onSkip }: ProfilePromptProps) {
-  const complete = !profileNeedsSetup(profile)
+export function ProfilePrompt({ profile, unit, onSave, onSkip }: ProfilePromptProps) {
+  const [draft, setDraft] = useState<BodyProfile>(() => ({ ...(profile ?? {}) }))
+  const complete = !profileNeedsSetup(draft)
 
   useEffect(() => {
     function handleKeyDown(event: KeyboardEvent) {
@@ -29,6 +30,11 @@ export function ProfilePrompt({ profile, unit, onSave, onDone, onSkip }: Profile
     window.addEventListener('keydown', handleKeyDown)
     return () => window.removeEventListener('keydown', handleKeyDown)
   }, [onSkip])
+
+  function handleSave() {
+    if (!complete) return
+    onSave(draft)
+  }
 
   return (
     <div className="fixed inset-0 z-[60] overflow-y-auto">
@@ -79,7 +85,7 @@ export function ProfilePrompt({ profile, unit, onSave, onDone, onSkip }: Profile
           </div>
 
           <div className="mt-5">
-            <ProfileForm profile={profile} unit={unit} onSave={onSave} showHeading={false} />
+            <ProfileForm profile={draft} unit={unit} onSave={setDraft} showHeading={false} />
           </div>
 
           {!complete && (
@@ -94,7 +100,7 @@ export function ProfilePrompt({ profile, unit, onSave, onDone, onSkip }: Profile
             </button>
             <button
               type="button"
-              onClick={onDone}
+              onClick={handleSave}
               disabled={!complete}
               className={primaryBtn}
             >
