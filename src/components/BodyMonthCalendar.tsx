@@ -131,12 +131,18 @@ export function BodyMonthCalendar({
                         </span>
                       </p>
                     )}
-                    {estimate ? (
+                    {estimate && (
                       <p className="truncate text-[9px] font-semibold tabular-nums leading-tight text-purple-600 dark:text-purple-400 sm:text-[10px]">
                         {formatMetric(estimate.pct)}%
                         <span className="hidden sm:inline"> BF</span>
                       </p>
-                    ) : keyed ? (
+                    )}
+                    {keyed && (estimate ? (
+                      <p className="hidden truncate text-[10px] font-semibold leading-tight text-teal-600 dark:text-teal-400 sm:block">
+                        {MEASUREMENT_FIELDS.find((field) => field.key === keyed.key)?.shortLabel}{' '}
+                        {formatMeasurement(keyed.value, measurementUnit)} {unit}
+                      </p>
+                    ) : (
                       <p className="truncate text-[9px] font-semibold leading-tight text-teal-600 dark:text-teal-400 sm:text-[10px]">
                         <span className="hidden sm:inline">
                           {MEASUREMENT_FIELDS.find((field) => field.key === keyed.key)?.shortLabel}{' '}
@@ -144,7 +150,7 @@ export function BodyMonthCalendar({
                         {formatMeasurement(keyed.value, measurementUnit)}
                         <span className="hidden sm:inline"> {unit}</span>
                       </p>
-                    ) : null}
+                    ))}
                   </div>
                 ) : (
                   <p className="hidden text-[10px] font-medium text-ink-4 sm:block">No check-in</p>

@@ -362,6 +362,7 @@ export function DayModal({
               bodyMeasurements={bodyMeasurements}
               profile={profile}
               measurementUnit={measurementUnit}
+              embedded
               onSaveBodyWeight={onSaveBodyWeight}
               onSaveMeasurements={onSaveMeasurements}
               onChangeMeasurementUnit={onChangeMeasurementUnit}
