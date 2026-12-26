@@ -82,7 +82,13 @@ export function ProfilePrompt({ profile, unit, onSave, onDone, onSkip }: Profile
             <ProfileForm profile={profile} unit={unit} onSave={onSave} showHeading={false} />
           </div>
 
-          <div className="mt-5 flex flex-wrap items-center justify-between gap-2">
+          {!complete && (
+            <p className="mt-4 text-[11.5px] leading-relaxed text-ink-3">
+              Sex, age and height are needed for body-fat estimates. You can skip and add them
+              later from Profile.
+            </p>
+          )}
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
             <button type="button" onClick={onSkip} className={secondaryBtn}>
               Skip for now
             </button>
@@ -92,14 +98,9 @@ export function ProfilePrompt({ profile, unit, onSave, onDone, onSkip }: Profile
               disabled={!complete}
               className={primaryBtn}
             >
-              {complete ? 'Save profile' : 'Finish sex, age & height'}
+              Save profile
             </button>
           </div>
-          {!complete && (
-            <p className="mt-2 text-right text-[11px] font-medium text-ink-3">
-              Sex, age and height are needed for estimates. You can skip and add them later.
-            </p>
-          )}
         </div>
       </div>
     </div>

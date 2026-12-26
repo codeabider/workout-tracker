@@ -29,15 +29,20 @@ import {
 import { DAY_TYPES, TYPE_META } from '../lib/typeMeta'
 import { dangerBtn, eyebrow, primaryBtn } from '../lib/ui'
 import type {
+  BodyMeasurements,
+  BodyProfile,
   DayPlan,
   DayTab,
   DayType,
   ExerciseResult,
   LogSection,
+  MeasurementUnit,
   PlanItem,
   WorkoutLog,
 } from '../types'
+import { BodyDayView } from './BodyDayView'
 import { PlanEditor } from './PlanEditor'
+import { SectionTabs, type TrackerSection } from './SectionTabs'
 
 interface DayModalProps {
   date: Date
@@ -46,6 +51,15 @@ interface DayModalProps {
   plans: DayPlan[]
   logs: Record<string, WorkoutLog>
   log?: WorkoutLog
+  bodyWeight?: number
+  measurements?: BodyMeasurements
+  bodyWeights: Record<string, number>
+  bodyMeasurements: Record<string, BodyMeasurements>
+  profile?: BodyProfile
+  measurementUnit: MeasurementUnit
+  onSaveBodyWeight: (weight: number | null) => void
+  onSaveMeasurements: (measurements: BodyMeasurements | null) => void
+  onChangeMeasurementUnit: (unit: MeasurementUnit) => void
   onSavePlan: (type: DayType, items: PlanItem[]) => void
   onAddPlanType: (type: DayType) => void
   onRemovePlanType: (type: DayType) => void
@@ -71,6 +85,15 @@ export function DayModal({
   plans,
   logs,
   log,
+  bodyWeight,
+  measurements,
+  bodyWeights,
+  bodyMeasurements,
+  profile,
+  measurementUnit,
+  onSaveBodyWeight,
+  onSaveMeasurements,
+  onChangeMeasurementUnit,
   onSavePlan,
   onAddPlanType,
   onRemovePlanType,
@@ -80,6 +103,9 @@ export function DayModal({
 }: DayModalProps) {
   const sections = buildDaySections(plans, log)
   const hasTrackableSections = sections.some((section) => section.items.length > 0)
+  const [section, setSection] = useState<TrackerSection>(
+    initialTab === 'body' ? 'body' : 'workout',
+  )
   const [tab, setTab] = useState<'track' | 'plan'>(() => {
     if (initialTab === 'plan') return 'plan'
     return hasTrackableSections ? 'track' : 'plan'
@@ -230,7 +256,7 @@ export function DayModal({
       <div
         role="dialog"
         aria-modal="true"
-        aria-label={`Workout for ${formatDateLong(date)}`}
+        aria-label={`Day for ${formatDateLong(date)}`}
         className="anim-sheet-in relative z-10 flex max-h-[92vh] w-full flex-col overflow-hidden rounded-t-[32px] border border-line/70 bg-surface shadow-pop sm:max-h-[86vh] sm:max-w-2xl sm:rounded-[32px]"
       >
         <div className="mx-auto mt-2.5 h-1.5 w-10 shrink-0 rounded-full bg-line-strong sm:hidden" />
@@ -238,7 +264,7 @@ export function DayModal({
         <div className="shrink-0 px-5 pb-4 pt-3.5 sm:px-7 sm:pb-5 sm:pt-6">
           <div className="flex items-start justify-between gap-4">
             <div className="min-w-0">
-              <p className={eyebrow}>Workout day</p>
+              <p className={eyebrow}>{section === 'workout' ? 'Workout day' : 'Body check-in'}</p>
               <h2 className="mt-1 text-[23px] font-bold leading-tight tracking-[-0.03em] text-ink sm:text-[28px]">
                 {formatDateLong(date)}
               </h2>
@@ -253,7 +279,11 @@ export function DayModal({
             </button>
           </div>
 
-          {sections.length > 0 && (
+          <div className="mt-4">
+            <SectionTabs size="sm" value={section} onChange={setSection} />
+          </div>
+
+          {section === 'workout' && sections.length > 0 && (
             <div
               className="mt-4 flex flex-wrap items-center gap-2"
               role="group"
@@ -291,7 +321,7 @@ export function DayModal({
           )}
         </div>
 
-        {hasTrackableSections && (
+        {section === 'workout' && hasTrackableSections && (
           <div className="shrink-0 px-5 pb-3 sm:px-7">
             <div className="inline-flex rounded-full bg-surface-2 p-1 ring-1 ring-line/60">
               <button
@@ -323,7 +353,20 @@ export function DayModal({
         )}
 
         <div className="flex-1 overflow-y-auto px-5 pb-6 pt-2 sm:px-7 sm:pb-7">
-          {showTrack ? (
+          {section === 'body' ? (
+            <BodyDayView
+              date={date}
+              bodyWeight={bodyWeight}
+              measurements={measurements}
+              bodyWeights={bodyWeights}
+              bodyMeasurements={bodyMeasurements}
+              profile={profile}
+              measurementUnit={measurementUnit}
+              onSaveBodyWeight={onSaveBodyWeight}
+              onSaveMeasurements={onSaveMeasurements}
+              onChangeMeasurementUnit={onChangeMeasurementUnit}
+            />
+          ) : showTrack ? (
             activeType && activeSection && activeSection.items.length > 0 ? (
               <TrackPanel
                 key={`${activeType}-${JSON.stringify(activeSection.items)}-${activeSection.logSection?.savedAt ?? 'none'}`}

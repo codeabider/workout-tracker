@@ -56,7 +56,7 @@ export interface AppState {
 
 export type CalendarView = 'day' | 'week' | 'month' | 'progress'
 
-export type DayTab = 'track' | 'plan' | 'auto'
+export type DayTab = 'track' | 'plan' | 'body' | 'auto'
 
 export type MeasurementUnit = 'cm' | 'in'
 

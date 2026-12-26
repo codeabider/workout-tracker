@@ -8,7 +8,6 @@ import {
   Grid3x3,
   LoaderCircle,
   Rows3,
-  Ruler,
   Settings2,
   Trophy,
   UserRound,
@@ -21,11 +20,13 @@ import { DayModal } from './components/DayModal'
 import { DayView } from './components/DayView'
 import { Login } from './components/Login'
 import { BodyDayView } from './components/BodyDayView'
+import { BodyMonthCalendar } from './components/BodyMonthCalendar'
 import { BodyTrends } from './components/BodyTrends'
 import { BodyWeekView } from './components/BodyWeekView'
 import { MonthCalendar } from './components/MonthCalendar'
 import { ProfileForm } from './components/ProfileForm'
 import { ProfilePrompt } from './components/ProfilePrompt'
+import { SectionTabs, type TrackerSection } from './components/SectionTabs'
 import { WorkoutProgress } from './components/WorkoutProgress'
 import { Setup, type SetupResult } from './components/Setup'
 import { SyncScreen } from './components/SyncScreen'
@@ -74,23 +75,14 @@ interface ModalRequest {
   initialTab?: DayTab
 }
 
-const WORKOUT_VIEWS = [
+const VIEWS = [
   { id: 'day', label: 'Day', Icon: CalendarDays },
   { id: 'week', label: 'Week', Icon: Rows3 },
   { id: 'month', label: 'Month', Icon: Grid3x3 },
   { id: 'progress', label: 'Progress', Icon: ChartNoAxesColumnIncreasing },
 ] as const
 
-const BODY_VIEWS = [
-  { id: 'day', label: 'Log', Icon: CalendarDays },
-  { id: 'week', label: 'Week', Icon: Rows3 },
-  { id: 'trends', label: 'Trends', Icon: ChartNoAxesColumnIncreasing },
-] as const
-
-const TRACKERS = [
-  { id: 'workout', label: 'Workout', Icon: Dumbbell },
-  { id: 'body', label: 'Body', Icon: Ruler },
-] as const
+type View = (typeof VIEWS)[number]['id']
 
 const EMPTY_STATE: AppState = {
   workoutDays: [],
@@ -171,10 +163,8 @@ export default function App() {
   const { configured, session, loading: authLoading } = useAuthSession()
   const [state, setState] = useState<AppState | null>(() => loadState())
   const [theme, setTheme] = useState<Theme>(() => getInitialTheme())
-  const [tracker, setTracker] = useState<'workout' | 'body'>('workout')
-  const [workoutView, setWorkoutView] = useState<'day' | 'week' | 'month' | 'progress'>('week')
-  const [bodyView, setBodyView] = useState<'day' | 'week' | 'trends'>('day')
-  const view = tracker === 'workout' ? workoutView : bodyView
+  const [view, setView] = useState<View>('week')
+  const [section, setSection] = useState<TrackerSection>('workout')
   const [anchorDate, setAnchorDate] = useState<Date>(() => {
     const now = new Date()
     return new Date(now.getFullYear(), now.getMonth(), now.getDate())
@@ -334,9 +324,9 @@ export default function App() {
         ? formatMonthYear(anchorDate)
         : view === 'progress'
           ? 'Progress'
-          : view === 'trends'
-            ? 'Body trends'
-            : formatDateLong(anchorDate)
+          : formatDateLong(anchorDate)
+  const sectionLabel = section === 'workout' ? 'Workout' : 'Body'
+  const viewLabel = view === 'day' ? 'Day' : view === 'week' ? 'Week' : view === 'month' ? 'Month' : 'Overview'
 
   function shiftPeriod(direction: -1 | 1) {
     if (view === 'day') {
@@ -348,7 +338,7 @@ export default function App() {
         (current) => new Date(current.getFullYear(), current.getMonth() + direction, 1),
       )
     }
-    // Progress / trends have no period to shift.
+    // Progress has no period to shift.
   }
 
   function goToToday() {
@@ -358,11 +348,6 @@ export default function App() {
 
   function openDay(date: Date, initialTab?: DayTab) {
     setModal({ date, initialTab })
-  }
-
-  function openBodyDay(date: Date) {
-    setAnchorDate(new Date(date.getFullYear(), date.getMonth(), date.getDate()))
-    setBodyView('day')
   }
 
   const openIso = modal ? toISO(modal.date) : null
@@ -431,41 +416,19 @@ export default function App() {
       </header>
 
       <main className="mx-auto max-w-6xl px-4 pb-10 pt-5 sm:px-6 sm:pt-8 max-sm:pb-32">
-        <div
-          role="group"
-          aria-label="Tracker"
-          className="mb-5 inline-flex items-center gap-1 rounded-full border border-line/70 bg-surface-2 p-1"
-        >
-          {TRACKERS.map(({ id, label, Icon }) => {
-            const active = tracker === id
-            return (
-              <button
-                key={id}
-                type="button"
-                aria-pressed={active}
-                onClick={() => setTracker(id)}
-                className={`inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-sm font-semibold transition duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
-                  active ? 'bg-ink text-canvas shadow-sm' : 'text-ink-2 hover:bg-surface/70 hover:text-ink'
-                }`}
-              >
-                <Icon aria-hidden="true" className="h-4 w-4" />
-                {label}
-              </button>
-            )
-          })}
-        </div>
+        <SectionTabs value={section} onChange={setSection} className="mb-5" />
 
         <div className="mb-5 flex flex-col gap-3.5 sm:mb-7 sm:flex-row sm:items-end sm:justify-between">
-          {view === 'progress' || view === 'trends' ? (
+          {view === 'progress' ? (
             <div className="min-w-0">
-              <p className={eyebrow}>{tracker === 'body' ? 'Body' : 'Overview'}</p>
+              <p className={eyebrow}>{sectionLabel} · Overview</p>
               <h1 className="mt-1.5 text-[30px] font-bold leading-none tracking-[-0.035em] text-ink sm:text-4xl">
-                {view === 'progress' ? 'Progress' : 'Body trends'}
+                Progress
               </h1>
               <p className="mt-2 hidden text-[13px] text-ink-2 sm:block">
-                {tracker === 'body'
+                {section === 'body'
                   ? 'Weight, measurements, and body fat'
-                  : 'Strength, and weekly activity'}
+                  : 'Strength, weekly activity and personal records'}
               </p>
             </div>
           ) : (
@@ -480,7 +443,7 @@ export default function App() {
               </button>
               <div className="min-w-0 flex-1 px-2 text-center sm:min-w-[280px] sm:flex-none">
                 <p className={eyebrow}>
-                  {tracker === 'body' ? `Body · ${view === 'day' ? 'Log' : 'Week'}` : view === 'day' ? 'Day' : view === 'week' ? 'Week' : 'Month'}
+                  {sectionLabel} · {viewLabel}
                 </p>
                 <h1 className="mt-0.5 truncate text-[22px] font-bold leading-tight tracking-[-0.03em] text-ink sm:text-[30px]">
                   {periodLabel}
@@ -498,28 +461,22 @@ export default function App() {
           )}
 
           <div className="flex items-center justify-between gap-2 sm:justify-end">
-            {view !== 'progress' && view !== 'trends' && (
+            {view !== 'progress' && (
               <button type="button" onClick={goToToday} className={chipBtnSm}>
                 Today
               </button>
             )}
             <nav
-              aria-label={tracker === 'body' ? 'Body views' : 'Workout views'}
-              className={`inline-flex items-center gap-0.5 rounded-full border border-line/70 bg-surface-2 p-1 max-sm:fixed max-sm:inset-x-4 max-sm:bottom-[max(0.85rem,env(safe-area-inset-bottom))] max-sm:z-40 max-sm:grid max-sm:gap-0.5 max-sm:rounded-[28px] max-sm:border-line max-sm:bg-surface/85 max-sm:p-1.5 max-sm:shadow-lift max-sm:backdrop-blur-2xl ${tracker === 'body' ? 'max-sm:grid-cols-3' : 'max-sm:grid-cols-4'}`}
+              aria-label="Views"
+              className="inline-flex items-center gap-0.5 rounded-full border border-line/70 bg-surface-2 p-1 max-sm:fixed max-sm:inset-x-4 max-sm:bottom-[max(0.85rem,env(safe-area-inset-bottom))] max-sm:z-40 max-sm:grid max-sm:grid-cols-4 max-sm:gap-0.5 max-sm:rounded-[28px] max-sm:border-line max-sm:bg-surface/85 max-sm:p-1.5 max-sm:shadow-lift max-sm:backdrop-blur-2xl"
             >
-              {(tracker === 'workout' ? WORKOUT_VIEWS : BODY_VIEWS).map(({ id, label, Icon }) => {
+              {VIEWS.map(({ id, label, Icon }) => {
                 const active = view === id
                 return (
                   <button
                     key={id}
                     type="button"
-                    onClick={() => {
-                      if (tracker === 'workout') {
-                        setWorkoutView(id as (typeof WORKOUT_VIEWS)[number]['id'])
-                      } else {
-                        setBodyView(id as (typeof BODY_VIEWS)[number]['id'])
-                      }
-                    }}
+                    onClick={() => setView(id)}
                     aria-pressed={active}
                     className={`inline-flex items-center justify-center gap-1.5 rounded-full px-3.5 py-1.5 text-sm font-semibold transition duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent max-sm:flex-col max-sm:gap-0.5 max-sm:rounded-[22px] max-sm:px-1 max-sm:py-2 max-sm:text-[10px] ${
                       active
@@ -536,7 +493,7 @@ export default function App() {
           </div>
         </div>
 
-        {tracker === 'workout' && view === 'week' && (
+        {section === 'workout' && view === 'week' && (
           <WeekCalendar
             weekStart={weekStart}
             workoutDays={workoutDays}
@@ -545,7 +502,7 @@ export default function App() {
             onOpenDay={openDay}
           />
         )}
-        {tracker === 'workout' && view === 'month' && (
+        {section === 'workout' && view === 'month' && (
           <MonthCalendar
             anchorDate={anchorDate}
             workoutDays={workoutDays}
@@ -554,7 +511,7 @@ export default function App() {
             onOpenDay={openDay}
           />
         )}
-        {tracker === 'workout' && view === 'day' && (
+        {section === 'workout' && view === 'day' && (
           <DayView
             date={anchorDate}
             isWorkoutDay={workoutDays.includes(anchorDate.getDay())}
@@ -563,8 +520,8 @@ export default function App() {
             onOpenDay={openDay}
           />
         )}
-        {tracker === 'workout' && view === 'progress' && <WorkoutProgress logs={state.logs} />}
-        {tracker === 'body' && view === 'day' && (
+        {section === 'workout' && view === 'progress' && <WorkoutProgress logs={state.logs} />}
+        {section === 'body' && view === 'day' && (
           <BodyDayView
             date={anchorDate}
             bodyWeight={state.bodyWeights[toISO(anchorDate)]}
@@ -578,16 +535,27 @@ export default function App() {
             onChangeMeasurementUnit={changeMeasurementUnit}
           />
         )}
-        {tracker === 'body' && view === 'week' && (
+        {section === 'body' && view === 'week' && (
           <BodyWeekView
             weekStart={weekStart}
             bodyWeights={state.bodyWeights}
             bodyMeasurements={state.bodyMeasurements ?? {}}
+            profile={state.profile}
             measurementUnit={state.measurementUnit ?? 'cm'}
-            onOpenDay={openBodyDay}
+            onOpenDay={(date) => openDay(date, 'body')}
           />
         )}
-        {tracker === 'body' && view === 'trends' && (
+        {section === 'body' && view === 'month' && (
+          <BodyMonthCalendar
+            anchorDate={anchorDate}
+            bodyWeights={state.bodyWeights}
+            bodyMeasurements={state.bodyMeasurements ?? {}}
+            profile={state.profile}
+            measurementUnit={state.measurementUnit ?? 'cm'}
+            onOpenDay={(date) => openDay(date, 'body')}
+          />
+        )}
+        {section === 'body' && view === 'progress' && (
           <BodyTrends
             bodyWeights={state.bodyWeights}
             bodyMeasurements={state.bodyMeasurements ?? {}}
@@ -610,6 +578,15 @@ export default function App() {
           plans={openPlans}
           logs={state.logs}
           log={openLog}
+          bodyWeight={state.bodyWeights[openIso]}
+          measurements={state.bodyMeasurements[openIso]}
+          bodyWeights={state.bodyWeights}
+          bodyMeasurements={state.bodyMeasurements ?? {}}
+          profile={state.profile}
+          measurementUnit={state.measurementUnit ?? 'cm'}
+          onSaveBodyWeight={(weight) => saveBodyWeight(openIso, weight)}
+          onSaveMeasurements={(measurements) => saveBodyMeasurements(openIso, measurements)}
+          onChangeMeasurementUnit={changeMeasurementUnit}
           onSavePlan={(type, items) => {
             setState((current) => {
               if (!current) return current

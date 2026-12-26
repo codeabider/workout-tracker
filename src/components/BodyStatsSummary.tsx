@@ -1,25 +1,29 @@
-import { Ruler, Scale } from 'lucide-react'
+import { Percent, Ruler, Scale } from 'lucide-react'
 import {
   MEASUREMENT_FIELDS,
+  estimateBodyFat,
   flexGain,
   formatMeasurement,
   isEmptyMeasurements,
   unitLabel,
 } from '../lib/measurements'
 import { formatMetric } from '../lib/format'
-import type { BodyMeasurements, MeasurementUnit } from '../types'
+import type { BodyMeasurements, BodyProfile, MeasurementUnit } from '../types'
 
-/** Read-only body check-in for a day: body weight + measurements, in the display unit. */
+/** Read-only body check-in for a day: weight, body fat, and measurements in the display unit. */
 export function BodyStatsSummary({
   bodyWeight,
   measurements,
+  profile,
   unit,
 }: {
   bodyWeight?: number
   measurements?: BodyMeasurements
+  profile?: BodyProfile
   unit: MeasurementUnit
 }) {
   const hasMeasurements = !isEmptyMeasurements(measurements)
+  const estimate = estimateBodyFat(measurements, bodyWeight, profile)
   if (bodyWeight === undefined && !hasMeasurements) {
     return (
       <p className="text-[13px] leading-relaxed text-ink-3">
@@ -41,6 +45,19 @@ export function BodyStatsSummary({
           {bodyWeight === undefined ? 'Not logged' : `${formatMetric(bodyWeight)} kg`}
         </span>
       </li>
+      {estimate && (
+        <li className="flex items-center justify-between gap-3">
+          <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.1em] text-ink-3">
+            <Percent className="h-3.5 w-3.5" /> Body fat est.
+          </span>
+          <span className="text-[13px] font-semibold tabular-nums text-ink">
+            {formatMetric(estimate.pct)}%{' '}
+            <span className="text-[10px] font-semibold uppercase tracking-wide text-ink-3">
+              {estimate.method === 'navy' ? 'Navy' : 'BMI'}
+            </span>
+          </span>
+        </li>
+      )}
       {hasMeasurements && (
         <li>
           <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.1em] text-ink-3">

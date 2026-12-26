@@ -1,13 +1,14 @@
 import { ArrowRight } from 'lucide-react'
 import { WEEKDAY_SHORT, addDays, isToday, toISO } from '../lib/date'
 import { isEmptyMeasurements } from '../lib/measurements'
-import type { BodyMeasurements, MeasurementUnit } from '../types'
+import type { BodyMeasurements, BodyProfile, MeasurementUnit } from '../types'
 import { BodyStatsSummary } from './BodyStatsSummary'
 
 interface BodyWeekViewProps {
   weekStart: Date
   bodyWeights: Record<string, number>
   bodyMeasurements: Record<string, BodyMeasurements>
+  profile?: BodyProfile
   measurementUnit: MeasurementUnit
   onOpenDay: (date: Date) => void
 }
@@ -17,6 +18,7 @@ export function BodyWeekView({
   weekStart,
   bodyWeights,
   bodyMeasurements,
+  profile,
   measurementUnit,
   onOpenDay,
 }: BodyWeekViewProps) {
@@ -73,6 +75,7 @@ export function BodyWeekView({
                 <BodyStatsSummary
                   bodyWeight={bodyWeights[iso]}
                   measurements={bodyMeasurements[iso]}
+                  profile={profile}
                   unit={measurementUnit}
                 />
               </div>

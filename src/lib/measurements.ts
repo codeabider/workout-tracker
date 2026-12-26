@@ -243,9 +243,9 @@ export function bodyFatEntries(
 }
 
 /**
- * Body-fat history across weigh-ins and measurement days. Uses the Navy
- * circumference estimate when measurements allow it, falling back to the
- * age-adjusted BMI estimate when a weight for that day exists.
+ * Consistent body-fat series across weigh-ins and measurement days: uses the
+ * Navy circumference estimate for measured days whenever any Navy entry
+ * exists, otherwise falls back to age-adjusted BMI for weigh-in days.
  */
 export function bodyFatHistory(
   measurements: Record<string, BodyMeasurements> | undefined,
@@ -274,5 +274,9 @@ export function bodyFatHistory(
       })
     }
   }
-  return entries
+  // Keep the series consistent: mixing Navy and BMI estimates in one trend
+  // creates misleading jumps, so use Navy whenever any circumference estimate exists.
+  return entries.some((entry) => entry.method === 'navy')
+    ? entries.filter((entry) => entry.method === 'navy')
+    : entries
 }
