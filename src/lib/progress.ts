@@ -1,14 +1,19 @@
 import { getExercise } from '../data/exercises'
 import type { DayType, Unit, WeightMode, WorkoutLog } from '../types'
 import {
+  MON_FIRST,
+  WEEKDAY_SHORT,
   addDays,
   formatMonthDay,
+  formatMonthShort,
+  formatMonthYear,
   isValidISODate,
   parseISODate,
   startOfWeek,
   toISO,
 } from './date'
 import { DAY_TYPES } from './dayTypes'
+import { historyRangeBounds, type HistoryRange } from './range'
 
 export interface BodyWeightEntry {
   date: string
@@ -31,13 +36,30 @@ export interface ExerciseProgress {
   sessions: ExerciseSession[]
 }
 
-export interface WeeklyActivity {
-  weekStart: string
+export interface ActivityBucket {
+  key: string
   label: string
+  fullLabel: string
   strength: number
   cardio: number
   recovery: number
   total: number
+}
+
+export interface WeekdayActivity {
+  weekday: number
+  label: string
+  count: number
+}
+
+export interface WorkoutRangeSummary {
+  sessions: number
+  activeDays: number
+  sets: number
+  currentStreak: number
+  avgPerWeek: number | null
+  byType: Record<DayType, number>
+  byWeekday: WeekdayActivity[]
 }
 
 export function bodyWeightEntries(
@@ -124,33 +146,89 @@ export function exerciseProgress(
   })
 }
 
-export function weeklyActivity(
+/**
+ * Logged sessions grouped by the selected history unit: daily for a day range,
+ * weekly for weeks, monthly for months, yearly for years.
+ */
+export function activityHistory(
   logs: Record<string, WorkoutLog> | undefined,
   referenceDate: Date = new Date(),
-  weeks = 8,
-): WeeklyActivity[] {
-  const count = Math.max(1, weeks)
-  const currentWeekStart = startOfWeek(referenceDate)
-  const entries: WeeklyActivity[] = []
+  range: HistoryRange = { unit: 'weeks', amount: 12 },
+): ActivityBucket[] {
+  const base = new Date(referenceDate.getFullYear(), referenceDate.getMonth(), referenceDate.getDate())
+  const amount = Math.max(1, Math.round(range.amount))
+  const entries: ActivityBucket[] = []
 
-  for (let offset = count - 1; offset >= 0; offset -= 1) {
-    const weekDate = addDays(currentWeekStart, -offset * 7)
-    entries.push({
-      weekStart: toISO(weekDate),
-      label: formatMonthDay(weekDate),
-      strength: 0,
-      cardio: 0,
-      recovery: 0,
-      total: 0,
-    })
+  if (range.unit === 'days') {
+    for (let offset = amount - 1; offset >= 0; offset -= 1) {
+      const date = addDays(base, -offset)
+      entries.push({
+        key: toISO(date),
+        label: `${date.getMonth() + 1}/${date.getDate()}`,
+        fullLabel: `${WEEKDAY_SHORT[date.getDay()]}, ${formatMonthDay(date)}`,
+        strength: 0,
+        cardio: 0,
+        recovery: 0,
+        total: 0,
+      })
+    }
+  } else if (range.unit === 'weeks') {
+    const currentWeekStart = startOfWeek(base)
+    for (let offset = amount - 1; offset >= 0; offset -= 1) {
+      const weekDate = addDays(currentWeekStart, -offset * 7)
+      entries.push({
+        key: toISO(weekDate),
+        label: `${weekDate.getMonth() + 1}/${weekDate.getDate()}`,
+        fullLabel: `Week of ${formatMonthDay(weekDate)}`,
+        strength: 0,
+        cardio: 0,
+        recovery: 0,
+        total: 0,
+      })
+    }
+  } else if (range.unit === 'months') {
+    for (let offset = amount - 1; offset >= 0; offset -= 1) {
+      const monthDate = new Date(base.getFullYear(), base.getMonth() - offset, 1)
+      entries.push({
+        key: toISO(monthDate).slice(0, 7),
+        label: formatMonthShort(monthDate),
+        fullLabel: formatMonthYear(monthDate),
+        strength: 0,
+        cardio: 0,
+        recovery: 0,
+        total: 0,
+      })
+    }
+  } else {
+    for (let offset = amount - 1; offset >= 0; offset -= 1) {
+      const year = base.getFullYear() - offset
+      entries.push({
+        key: String(year),
+        label: String(year),
+        fullLabel: String(year),
+        strength: 0,
+        cardio: 0,
+        recovery: 0,
+        total: 0,
+      })
+    }
   }
 
-  const byWeek = new Map(entries.map((entry) => [entry.weekStart, entry]))
+  const byKey = new Map(entries.map((entry) => [entry.key, entry]))
   if (logs) {
     for (const [date, log] of Object.entries(logs)) {
       const parsed = parseISODate(date)
       if (!parsed) continue
-      const entry = byWeek.get(toISO(startOfWeek(parsed)))
+      const iso = toISO(parsed)
+      const key =
+        range.unit === 'days'
+          ? iso
+          : range.unit === 'weeks'
+            ? toISO(startOfWeek(parsed))
+            : range.unit === 'months'
+              ? iso.slice(0, 7)
+              : String(parsed.getFullYear())
+      const entry = byKey.get(key)
       if (!entry) continue
       for (const section of log.sections) {
         entry[section.type] += 1
@@ -160,4 +238,71 @@ export function weeklyActivity(
   }
 
   return entries
+}
+
+/** Range-scoped training totals and breakdowns used by the progress overview charts. */
+export function workoutRangeSummary(
+  logs: Record<string, WorkoutLog> | undefined,
+  referenceDate: Date = new Date(),
+  range: HistoryRange = { unit: 'months', amount: 6 },
+): WorkoutRangeSummary {
+  const bounds = historyRangeBounds(range, referenceDate)
+  const byType: Record<DayType, number> = { strength: 0, cardio: 0, recovery: 0 }
+  const activeDates = new Set<string>()
+  const allDatesWithLogs = new Set<string>()
+  let sessions = 0
+  let sets = 0
+
+  if (logs) {
+    for (const [date, log] of Object.entries(logs)) {
+      const parsed = parseISODate(date)
+      if (!parsed || log.sections.length === 0) continue
+      const iso = toISO(parsed)
+      allDatesWithLogs.add(iso)
+      if (iso < bounds.startIso || iso > bounds.endIso) continue
+      activeDates.add(iso)
+      for (const section of log.sections) {
+        sessions += 1
+        byType[section.type] += 1
+        for (const result of section.results) {
+          for (const value of result.values) {
+            if (typeof value === 'number' && Number.isFinite(value) && value > 0) sets += 1
+          }
+        }
+      }
+    }
+  }
+
+  const weekdayCounts: Record<number, number> = {}
+  for (const iso of activeDates) {
+    const parsed = parseISODate(iso)
+    if (!parsed) continue
+    const weekday = parsed.getDay()
+    weekdayCounts[weekday] = (weekdayCounts[weekday] ?? 0) + 1
+  }
+  const byWeekday: WeekdayActivity[] = MON_FIRST.map((weekday) => ({
+    weekday,
+    label: WEEKDAY_SHORT[weekday],
+    count: weekdayCounts[weekday] ?? 0,
+  }))
+
+  const base = new Date(referenceDate.getFullYear(), referenceDate.getMonth(), referenceDate.getDate())
+  let cursor = base
+  if (!allDatesWithLogs.has(toISO(cursor))) cursor = addDays(cursor, -1)
+  let currentStreak = 0
+  while (allDatesWithLogs.has(toISO(cursor))) {
+    currentStreak += 1
+    cursor = addDays(cursor, -1)
+  }
+
+  return {
+    sessions,
+    activeDays: activeDates.size,
+    sets,
+    currentStreak,
+    avgPerWeek:
+      bounds.days >= 7 ? Math.round((sessions / (bounds.days / 7)) * 10) / 10 : null,
+    byType,
+    byWeekday,
+  }
 }

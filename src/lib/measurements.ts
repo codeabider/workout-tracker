@@ -280,3 +280,57 @@ export function bodyFatHistory(
     ? entries.filter((entry) => entry.method === 'navy')
     : entries
 }
+
+// --- BMI & waist-to-height ------------------------------------------------
+export interface BmiEntry {
+  date: string
+  bmi: number
+}
+
+/** BMI from each logged body weight using profile height; null when height is missing. */
+export function bmiHistory(
+  weights: Record<string, number> | undefined,
+  profile: BodyProfile | undefined,
+): BmiEntry[] {
+  const heightM = profile?.heightCm ? profile.heightCm / 100 : 0
+  if (!heightM || !weights) return []
+  const entries: BmiEntry[] = []
+  for (const [date, weight] of Object.entries(weights)) {
+    if (!isValidISODate(date) || typeof weight !== 'number' || !Number.isFinite(weight) || weight <= 0) continue
+    entries.push({ date, bmi: Math.round((weight / (heightM * heightM)) * 10) / 10 })
+  }
+  return entries.sort((a, b) => a.date.localeCompare(b.date))
+}
+
+export function bmiCategory(bmi: number): string {
+  if (bmi < 18.5) return 'Below range'
+  if (bmi < 25) return 'Healthy range'
+  if (bmi < 30) return 'Above range'
+  return 'High range'
+}
+
+export interface WaistHeightEntry {
+  date: string
+  ratio: number
+}
+
+/** Waist-to-height ratio from waist measurements using profile height. */
+export function waistToHeightHistory(
+  measurements: Record<string, BodyMeasurements> | undefined,
+  profile: BodyProfile | undefined,
+): WaistHeightEntry[] {
+  if (!profile?.heightCm) return []
+  const entries: WaistHeightEntry[] = []
+  for (const entry of measurementEntries(measurements)) {
+    const waist = entry.measurements.waist
+    if (waist === undefined) continue
+    entries.push({ date: entry.date, ratio: Math.round((waist / profile.heightCm) * 100) / 100 })
+  }
+  return entries
+}
+
+export function waistToHeightCategory(ratio: number): string {
+  if (ratio < 0.5) return 'Below 0.5'
+  if (ratio < 0.6) return '0.5–0.59'
+  return '0.6+'
+}

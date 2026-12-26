@@ -109,6 +109,14 @@ export function formatMonthDay(date: Date): string {
   return `${MONTH_SHORT[date.getMonth()]} ${date.getDate()}`
 }
 
+/** Date label that adds the year when the entry is not from the current year. */
+export function formatPointDate(date: Date): string {
+  const year = date.getFullYear()
+  return year === new Date().getFullYear()
+    ? formatMonthDay(date)
+    : `${formatMonthDay(date)}, ${year}`
+}
+
 export function formatWeekRange(start: Date, end: Date): string {
   if (start.getFullYear() !== end.getFullYear()) {
     return `${MONTH_SHORT[start.getMonth()]} ${start.getDate()}, ${start.getFullYear()} – ${MONTH_SHORT[end.getMonth()]} ${end.getDate()}, ${end.getFullYear()}`

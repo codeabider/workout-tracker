@@ -19,6 +19,7 @@ import { AmbientBackdrop } from './components/AmbientBackdrop'
 import { Brand } from './components/Brand'
 import { DayModal } from './components/DayModal'
 import { DayView } from './components/DayView'
+import { HistoryRangeControl } from './components/HistoryRangeControl'
 import { Login } from './components/Login'
 import { BodyDayView } from './components/BodyDayView'
 import { BodyTrends } from './components/BodyTrends'
@@ -54,6 +55,7 @@ import {
 } from './lib/plans'
 import { formatMetric, weightModeLabel } from './lib/format'
 import { detectNewPrs, type NewPr } from './lib/progression'
+import { DEFAULT_HISTORY_RANGE, type HistoryRange } from './lib/range'
 import { clearState, loadState, saveState } from './lib/storage'
 import { supabase } from './lib/supabase'
 import { applyTheme, getInitialTheme, type Theme } from './lib/theme'
@@ -169,6 +171,7 @@ export default function App() {
   const [theme, setTheme] = useState<Theme>(() => getInitialTheme())
   const [view, setView] = useState<View>('week')
   const [section, setSection] = useState<TrackerSection>('workout')
+  const [historyRange, setHistoryRange] = useState<HistoryRange>(DEFAULT_HISTORY_RANGE)
   const [daySection, setDaySection] = useState<TrackerSection>('workout')
   const [anchorDate, setAnchorDate] = useState<Date>(() => {
     const now = new Date()
@@ -457,7 +460,7 @@ export default function App() {
               <p className="mt-2 hidden text-[13px] text-ink-2 sm:block">
                 {section === 'body'
                   ? 'Weight, measurements, and body fat'
-                  : 'Strength, weekly activity and personal records'}
+                  : 'Strength trends, activity mix and personal records'}
               </p>
             </div>
           ) : (
@@ -522,15 +525,19 @@ export default function App() {
 
         {view === 'progress' && (
           <>
-            <SectionTabs value={section} onChange={setSection} className="mb-5" />
+            <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+              <SectionTabs value={section} onChange={setSection} />
+              <HistoryRangeControl value={historyRange} onChange={setHistoryRange} />
+            </div>
             {section === 'workout' ? (
-              <WorkoutProgress logs={state.logs} />
+              <WorkoutProgress logs={state.logs} range={historyRange} />
             ) : (
               <BodyTrends
                 bodyWeights={state.bodyWeights}
                 bodyMeasurements={state.bodyMeasurements ?? {}}
                 profile={state.profile}
                 measurementUnit={measurementUnit}
+                range={historyRange}
                 onSaveBodyWeight={saveBodyWeight}
                 onSaveMeasurements={saveBodyMeasurements}
                 onChangeMeasurementUnit={changeMeasurementUnit}
