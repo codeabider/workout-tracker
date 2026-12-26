@@ -74,7 +74,12 @@ import type {
   PlanItem,
   WorkoutLog,
 } from './types'
-import { isEmptyMeasurements, profileNeedsPrompt, profileNeedsSetup } from './lib/measurements'
+import {
+  isEmptyMeasurements,
+  profileNeedsPrompt,
+  profileNeedsSetup,
+  type BodyFatMethod,
+} from './lib/measurements'
 import {
   mergeMeasurementEntries,
   mergeWeightEntries,
@@ -145,6 +150,7 @@ function createInitialState(result: SetupResult, previous?: AppState | null): Ap
     bodyWeights: previous?.bodyWeights ?? {},
     bodyMeasurements: previous?.bodyMeasurements ?? {},
     measurementUnit: previous?.measurementUnit ?? 'cm',
+    bodyFatMethod: previous?.bodyFatMethod ?? 'navy',
     ...(previous?.profile ? { profile: previous.profile } : {}),
   }
 }
@@ -250,6 +256,10 @@ export default function App() {
       else bodyMeasurements[iso] = measurements
       return { ...current, bodyMeasurements }
     })
+  }
+
+  function changeBodyFatMethod(method: BodyFatMethod) {
+    setState((current) => (current ? { ...current, bodyFatMethod: method } : current))
   }
 
   function changeMeasurementUnit(unit: MeasurementUnit) {
@@ -592,7 +602,9 @@ export default function App() {
                 bodyMeasurements={state.bodyMeasurements ?? {}}
                 profile={state.profile}
                 measurementUnit={measurementUnit}
+                bodyFatMethod={state.bodyFatMethod ?? 'navy'}
                 range={historyRange}
+                onChangeBodyFatMethod={changeBodyFatMethod}
                 onSaveBodyWeight={saveBodyWeight}
                 onSaveMeasurements={saveBodyMeasurements}
                 onChangeMeasurementUnit={changeMeasurementUnit}
@@ -612,6 +624,7 @@ export default function App() {
             bodyMeasurements={state.bodyMeasurements ?? {}}
             profile={state.profile}
             measurementUnit={measurementUnit}
+            bodyFatMethod={state.bodyFatMethod ?? 'navy'}
             onOpenDay={openDay}
           />
         )}
@@ -626,6 +639,7 @@ export default function App() {
             bodyMeasurements={state.bodyMeasurements ?? {}}
             profile={state.profile}
             measurementUnit={measurementUnit}
+            bodyFatMethod={state.bodyFatMethod ?? 'navy'}
             onOpenDay={openDay}
           />
         )}
@@ -675,6 +689,7 @@ export default function App() {
                   bodyMeasurements={state.bodyMeasurements ?? {}}
                   profile={state.profile}
                   measurementUnit={measurementUnit}
+                  bodyFatMethod={state.bodyFatMethod ?? 'navy'}
                   onSaveBodyWeight={(weight) => saveBodyWeight(dayIso, weight)}
                   onSaveMeasurements={(measurements) => saveBodyMeasurements(dayIso, measurements)}
                   onChangeMeasurementUnit={changeMeasurementUnit}
@@ -691,6 +706,7 @@ export default function App() {
                 bodyMeasurements={state.bodyMeasurements ?? {}}
                 profile={state.profile}
                 measurementUnit={measurementUnit}
+                bodyFatMethod={state.bodyFatMethod ?? 'navy'}
                 onSaveBodyWeight={(weight) => saveBodyWeight(dayIso, weight)}
                 onSaveMeasurements={(measurements) => saveBodyMeasurements(dayIso, measurements)}
                 onChangeMeasurementUnit={changeMeasurementUnit}
@@ -739,6 +755,7 @@ export default function App() {
           bodyMeasurements={state.bodyMeasurements ?? {}}
           profile={state.profile}
           measurementUnit={state.measurementUnit ?? 'cm'}
+          bodyFatMethod={state.bodyFatMethod ?? 'navy'}
           onSaveBodyWeight={(weight) => saveBodyWeight(openIso, weight)}
           onSaveMeasurements={(measurements) => saveBodyMeasurements(openIso, measurements)}
           onChangeMeasurementUnit={changeMeasurementUnit}

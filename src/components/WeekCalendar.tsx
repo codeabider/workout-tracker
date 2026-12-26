@@ -6,6 +6,7 @@ import { formatMetric, formatResult, formatSets } from '../lib/format'
 import {
   MEASUREMENT_FIELDS,
   estimateBodyFat,
+  type BodyFatMethod,
   formatMeasurement,
   isEmptyMeasurements,
   unitLabel as measurementUnitLabel,
@@ -32,6 +33,7 @@ interface WeekCalendarProps {
   bodyMeasurements: Record<string, BodyMeasurements>
   profile?: BodyProfile
   measurementUnit: MeasurementUnit
+  bodyFatMethod?: BodyFatMethod
   onOpenDay: (date: Date, initialTab?: DayTab) => void
 }
 
@@ -46,6 +48,7 @@ export function WeekCalendar({
   bodyMeasurements,
   profile,
   measurementUnit,
+  bodyFatMethod = 'navy',
   onOpenDay,
 }: WeekCalendarProps) {
   const days = Array.from({ length: 7 }, (_, index) => addDays(weekStart, index))
@@ -65,6 +68,7 @@ export function WeekCalendar({
             measurements={bodyMeasurements[iso]}
             profile={profile}
             measurementUnit={measurementUnit}
+            bodyFatMethod={bodyFatMethod}
             onOpen={(initialTab) => onOpenDay(date, initialTab)}
           />
         )
@@ -82,6 +86,7 @@ interface DayColumnProps {
   measurements?: BodyMeasurements
   profile?: BodyProfile
   measurementUnit: MeasurementUnit
+  bodyFatMethod?: BodyFatMethod
   onOpen: (initialTab?: DayTab) => void
 }
 
@@ -94,6 +99,7 @@ function DayColumn({
   measurements,
   profile,
   measurementUnit,
+  bodyFatMethod = 'navy',
   onOpen,
 }: DayColumnProps) {
   const today = isToday(date)
@@ -192,6 +198,7 @@ function DayColumn({
               measurements={measurements}
               profile={profile}
               unit={measurementUnit}
+              bodyFatMethod={bodyFatMethod}
             />
           ) : hasWorkout ? (
             sections.length === 0 ? (
@@ -285,13 +292,15 @@ function BodyColumnSummary({
   measurements,
   profile,
   unit,
+  bodyFatMethod = 'navy',
 }: {
   weight?: number
   measurements?: BodyMeasurements
   profile?: BodyProfile
   unit: MeasurementUnit
+  bodyFatMethod?: BodyFatMethod
 }) {
-  const estimate = estimateBodyFat(measurements, weight, profile)
+  const estimate = estimateBodyFat(measurements, weight, profile, bodyFatMethod)
   const filled = MEASUREMENT_FIELDS.filter((field) => measurements?.[field.key] !== undefined)
 
   return (

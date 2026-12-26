@@ -4,6 +4,7 @@ import { formatMetric } from '../lib/format'
 import {
   bodyFatHistory,
   previousMeasurementEntry,
+  type BodyFatMethod,
   type MeasurementEntry,
 } from '../lib/measurements'
 import type { BodyMeasurements, BodyProfile, MeasurementUnit } from '../types'
@@ -18,6 +19,7 @@ interface BodyDayViewProps {
   bodyMeasurements: Record<string, BodyMeasurements>
   profile?: BodyProfile
   measurementUnit: MeasurementUnit
+  bodyFatMethod?: BodyFatMethod
   /** Flatter layout without the card header when rendered inside the Day dialog. */
   embedded?: boolean
   onSaveBodyWeight: (weight: number | null) => void
@@ -34,6 +36,7 @@ export function BodyDayView({
   bodyMeasurements,
   profile,
   measurementUnit,
+  bodyFatMethod = 'navy',
   embedded = false,
   onSaveBodyWeight,
   onSaveMeasurements,
@@ -42,7 +45,7 @@ export function BodyDayView({
   const iso = toISO(date)
   const today = isToday(date)
   const previous: MeasurementEntry | null = previousMeasurementEntry(bodyMeasurements, iso)
-  const bfEntries = bodyFatHistory(bodyMeasurements, bodyWeights, profile)
+  const bfEntries = bodyFatHistory(bodyMeasurements, bodyWeights, profile, bodyFatMethod)
   const latestBf = bfEntries[bfEntries.length - 1]
   const latestBfDate = latestBf ? parseISODate(latestBf.date) : null
 

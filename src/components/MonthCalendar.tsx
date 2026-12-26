@@ -4,6 +4,7 @@ import { formatMetric } from '../lib/format'
 import {
   MEASUREMENT_FIELDS,
   estimateBodyFat,
+  type BodyFatMethod,
   formatMeasurement,
   isEmptyMeasurements,
   unitLabel,
@@ -29,6 +30,7 @@ interface MonthCalendarProps {
   bodyMeasurements: Record<string, BodyMeasurements>
   profile?: BodyProfile
   measurementUnit: MeasurementUnit
+  bodyFatMethod?: BodyFatMethod
   onOpenDay: (date: Date, initialTab?: DayTab) => void
 }
 
@@ -55,6 +57,7 @@ export function MonthCalendar({
   bodyMeasurements,
   profile,
   measurementUnit,
+  bodyFatMethod = 'navy',
   onOpenDay,
 }: MonthCalendarProps) {
   const year = anchorDate.getFullYear()
@@ -100,7 +103,7 @@ export function MonthCalendar({
           const allLogged = sections.length > 0 && loggedCount === sections.length
           const partial = loggedCount > 0 && !allLogged
           const meta = sections.length === 1 ? TYPE_META[sections[0].type] : undefined
-          const estimate = estimateBodyFat(measurements, weight, profile)
+          const estimate = estimateBodyFat(measurements, weight, profile, bodyFatMethod)
           const keyed = keyMeasurement(measurements)
           const initialTab: DayTab | undefined = hasBody && !hasWorkout ? 'body' : undefined
 

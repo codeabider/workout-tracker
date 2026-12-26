@@ -248,6 +248,10 @@ function normalizeBodyMeasurements(raw: unknown): Record<string, BodyMeasurement
   return out
 }
 
+function normalizeBodyFatMethod(raw: unknown): 'navy' | 'bmi' | undefined {
+  return raw === 'navy' || raw === 'bmi' ? raw : undefined
+}
+
 function normalizeMeasurementUnit(raw: unknown): MeasurementUnit {
   return raw === 'in' || raw === 'cm' ? raw : 'cm'
 }
@@ -293,6 +297,7 @@ export function normalizeState(raw: unknown): AppState | null {
     bodyWeights: normalizeBodyWeights(raw.bodyWeights),
     bodyMeasurements: normalizeBodyMeasurements(raw.bodyMeasurements),
     measurementUnit: normalizeMeasurementUnit(raw.measurementUnit),
+    bodyFatMethod: normalizeBodyFatMethod(raw.bodyFatMethod),
     profile: normalizeProfile(raw.profile),
   }
 }

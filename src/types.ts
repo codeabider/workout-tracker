@@ -53,6 +53,8 @@ export interface AppState {
   bodyWeights: Record<string, number>
   bodyMeasurements: Record<string, BodyMeasurements>
   measurementUnit: MeasurementUnit
+  /** Which body-fat estimate is shown everywhere (read-only cards, day view, trends). */
+  bodyFatMethod?: 'navy' | 'bmi'
   profile?: BodyProfile
 }
 

@@ -62,6 +62,7 @@ interface DayModalProps {
   bodyMeasurements: Record<string, BodyMeasurements>
   profile?: BodyProfile
   measurementUnit: MeasurementUnit
+  bodyFatMethod?: 'navy' | 'bmi'
   onSaveBodyWeight: (weight: number | null) => void
   onSaveMeasurements: (measurements: BodyMeasurements | null) => void
   onChangeMeasurementUnit: (unit: MeasurementUnit) => void
@@ -101,6 +102,7 @@ export function DayModal({
   bodyMeasurements,
   profile,
   measurementUnit,
+  bodyFatMethod = 'navy',
   onSaveBodyWeight,
   onSaveMeasurements,
   onChangeMeasurementUnit,
@@ -415,6 +417,7 @@ export function DayModal({
               bodyMeasurements={bodyMeasurements}
               profile={profile}
               measurementUnit={measurementUnit}
+              bodyFatMethod={bodyFatMethod}
               embedded
               onSaveBodyWeight={onSaveBodyWeight}
               onSaveMeasurements={onSaveMeasurements}

@@ -189,19 +189,20 @@ export function bmiBodyFatEstimate(
   return Math.round(pct * 10) / 10
 }
 
-/** Best available estimate for one day: Navy circumference first, then BMI-based fallback. */
+/** Estimate for one day using exactly the chosen method (default Navy). */
 export function estimateBodyFat(
   measurements: BodyMeasurements | undefined,
   weightKg: number | undefined,
   profile: BodyProfile | undefined,
+  method: BodyFatMethod = 'navy',
 ): BodyFatResult | null {
-  if (measurements) {
+  if (method === 'navy') {
+    if (!measurements) return null
     const navy = bodyFatEstimate(measurements, profile)
-    if (navy !== null) return { pct: navy, method: 'navy' }
+    return navy === null ? null : { pct: navy, method: 'navy' }
   }
   const bmi = bmiBodyFatEstimate(weightKg, profile)
-  if (bmi !== null) return { pct: bmi, method: 'bmi' }
-  return null
+  return bmi === null ? null : { pct: bmi, method: 'bmi' }
 }
 
 export function bodyFatCategory(sex: Sex, pct: number): string {
@@ -243,42 +244,25 @@ export function bodyFatEntries(
 }
 
 /**
- * Consistent body-fat series across weigh-ins and measurement days: uses the
- * Navy circumference estimate for measured days whenever any Navy entry
- * exists, otherwise falls back to age-adjusted BMI for weigh-in days.
+ * Body-fat series using exactly the chosen method: Navy circumference
+ * estimates from measurement days, or age-adjusted BMI estimates from
+ * weigh-in days. Keeping one method everywhere avoids mixing scales.
  */
 export function bodyFatHistory(
   measurements: Record<string, BodyMeasurements> | undefined,
   weights: Record<string, number> | undefined,
   profile: BodyProfile | undefined,
+  method: BodyFatMethod = 'navy',
 ): BodyFatEntry[] {
   if (!profile?.sex || !profile.heightCm) return []
-  if (!validAge(profile.age)) return bodyFatEntries(measurements, profile)
-  const measurementMap = new Map(measurementEntries(measurements).map((entry) => [entry.date, entry.measurements]))
-  const weightMap = new Map(
-    Object.entries(weights ?? {}).filter(
-      ([date, weight]) => isValidISODate(date) && typeof weight === 'number' && Number.isFinite(weight) && weight > 0,
-    ),
-  )
-  const dates = [...new Set([...measurementMap.keys(), ...weightMap.keys()])].sort()
+  if (method === 'navy') return bodyFatEntries(measurements, profile)
   const entries: BodyFatEntry[] = []
-  for (const date of dates) {
-    const dayMeasurements = measurementMap.get(date)
-    const result = estimateBodyFat(dayMeasurements, weightMap.get(date), profile)
-    if (result) {
-      entries.push({
-        date,
-        pct: result.pct,
-        method: result.method,
-        ...(dayMeasurements ? { measurements: dayMeasurements } : {}),
-      })
-    }
+  for (const [date, weight] of Object.entries(weights ?? {}).sort(([a], [b]) => a.localeCompare(b))) {
+    if (!isValidISODate(date) || typeof weight !== 'number' || !Number.isFinite(weight) || weight <= 0) continue
+    const pct = bmiBodyFatEstimate(weight, profile)
+    if (pct !== null) entries.push({ date, pct, method: 'bmi' })
   }
-  // Keep the series consistent: mixing Navy and BMI estimates in one trend
-  // creates misleading jumps, so use Navy whenever any circumference estimate exists.
-  return entries.some((entry) => entry.method === 'navy')
-    ? entries.filter((entry) => entry.method === 'navy')
-    : entries
+  return entries
 }
 
 // --- BMI & waist-to-height ------------------------------------------------

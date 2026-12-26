@@ -16,6 +16,7 @@ import {
   bmiHistory,
   bodyFatCategory,
   bodyFatHistory,
+  type BodyFatMethod,
   flexGain,
   formatMeasurement,
   measurementEntries,
@@ -44,7 +45,9 @@ interface BodyTrendsProps {
   bodyMeasurements: Record<string, BodyMeasurements>
   profile?: BodyProfile
   measurementUnit: MeasurementUnit
+  bodyFatMethod?: BodyFatMethod
   range: HistoryRange
+  onChangeBodyFatMethod: (method: BodyFatMethod) => void
   onSaveBodyWeight: (iso: string, weight: number | null) => void
   onSaveMeasurements: (iso: string, measurements: BodyMeasurements | null) => void
   onChangeMeasurementUnit: (unit: MeasurementUnit) => void
@@ -72,7 +75,9 @@ export function BodyTrends({
   bodyMeasurements,
   profile,
   measurementUnit,
+  bodyFatMethod = 'navy',
   range,
+  onChangeBodyFatMethod,
   onSaveBodyWeight,
   onSaveMeasurements,
   onChangeMeasurementUnit,
@@ -95,7 +100,7 @@ export function BodyTrends({
   const mEntries = measurementEntries(bodyMeasurements)
   const allWeightEntries = bodyWeightEntries(bodyWeights)
   const rangeWeightEntries = filterByHistoryRange(allWeightEntries, range, today)
-  const allBfEntries = bodyFatHistory(bodyMeasurements, bodyWeights, profile)
+  const allBfEntries = bodyFatHistory(bodyMeasurements, bodyWeights, profile, bodyFatMethod)
   const rangeBfEntries = filterByHistoryRange(allBfEntries, range, today)
 
   const latestEntry = mEntries[mEntries.length - 1]
@@ -460,9 +465,24 @@ export function BodyTrends({
 
           <div className="min-w-0 space-y-5">
             <div className="rounded-[22px] bg-surface-2/50 p-4 ring-1 ring-line/60">
-              <div className="flex items-center gap-2">
-                <Percent className="h-4 w-4 text-ink-3" />
+              <div className="flex flex-wrap items-center gap-2">
+                <Percent className="h-4 w-4 shrink-0 text-ink-3" />
                 <h3 className="text-[11px] font-bold uppercase tracking-[0.14em] text-ink-3">Body fat estimate</h3>
+                <div className="ml-auto inline-flex rounded-full bg-surface p-1 ring-1 ring-line/60" role="group" aria-label="Body fat calculation">
+                  {(['navy', 'bmi'] as const).map((method) => (
+                    <button
+                      key={method}
+                      type="button"
+                      aria-pressed={bodyFatMethod === method}
+                      onClick={() => onChangeBodyFatMethod(method)}
+                      className={`rounded-full px-3 py-1 text-[11px] font-bold capitalize transition focus:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
+                        bodyFatMethod === method ? 'bg-ink text-canvas shadow-card' : 'text-ink-2 hover:text-ink'
+                      }`}
+                    >
+                      {method === 'navy' ? 'Navy' : 'BMI'}
+                    </button>
+                  ))}
+                </div>
               </div>
               {latestBf ? (
                 <>
@@ -508,11 +528,15 @@ export function BodyTrends({
                   Add your <strong>sex, age and height</strong> in your profile above to start
                   estimating body fat from your weight and measurements.
                 </p>
+              ) : bodyFatMethod === 'bmi' ? (
+                <p className="mt-3 text-[13px] leading-relaxed text-ink-2">
+                  Log a weight to get an age-adjusted BMI estimate — it needs your{' '}
+                  <strong>sex, age and height</strong> in your profile above.
+                </p>
               ) : (
                 <p className="mt-3 text-[13px] leading-relaxed text-ink-2">
-                  Log a weight for the BMI-based estimate, or log{' '}
-                  {profile?.sex === 'female' ? 'waist, neck & hip' : 'waist & neck'} on the same
-                  day for the Navy estimate.
+                  Log {profile?.sex === 'female' ? 'waist, neck & hip' : 'waist & neck'} on the
+                  same day for the Navy estimate.
                 </p>
               )}
             </div>
