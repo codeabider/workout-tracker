@@ -26,6 +26,7 @@ import { BodyDayView } from './components/BodyDayView'
 import { ImportDataDialog } from './components/ImportDataDialog'
 import { BodyTrends } from './components/BodyTrends'
 import { MonthCalendar } from './components/MonthCalendar'
+import { MobileHeaderMenu } from './components/MobileHeaderMenu'
 import { ProfileForm } from './components/ProfileForm'
 import { ProfilePrompt } from './components/ProfilePrompt'
 import { SectionTabs, type TrackerSection } from './components/SectionTabs'
@@ -421,67 +422,84 @@ export default function App() {
   return (
     <div className="min-h-screen bg-canvas">
       <header className="sticky top-0 z-30 border-b border-line/60 bg-canvas/80 backdrop-blur-xl">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-3 gap-y-2 px-4 py-2.5 sm:h-16 sm:flex-nowrap sm:px-6 sm:py-0">
+        <div className="mx-auto flex h-16 max-w-6xl items-center gap-3 px-4 sm:px-6">
           <div className="flex min-w-0 flex-1 items-center gap-2.5">
             <span className="brand-gradient flex h-9 w-9 shrink-0 items-center justify-center rounded-[13px] text-white shadow-[0_8px_18px_-8px_rgba(255,90,31,0.8)]">
               <Dumbbell className="h-[18px] w-[18px]" strokeWidth={2.4} />
             </span>
             <div className="min-w-0 leading-tight">
-              <p className="text-[17px] font-bold leading-tight tracking-[-0.025em] text-ink sm:text-[16px] sm:tracking-[-0.02em]">
+              <p className="truncate text-[17px] font-bold leading-tight tracking-[-0.025em] text-ink sm:text-[16px] sm:tracking-[-0.02em]">
                 Workout Tracker
               </p>
-              <p className="mt-0.5 text-[11px] font-medium text-ink-3 sm:mt-0">
+              <p className="mt-0.5 truncate text-[11px] font-medium text-ink-3 sm:mt-0">
                 {workoutDays.length} day{workoutDays.length === 1 ? '' : 's'} a week
               </p>
             </div>
           </div>
-          <div className="flex w-full items-center justify-between gap-2 sm:w-auto sm:justify-end">
-            <div className="flex items-center gap-2">
-              <button
-                type="button"
-                onClick={() => setImporting(true)}
-                className={chipBtnSm}
-              >
-                <Upload className="h-4 w-4" />
-                Import
-              </button>
-              <button
-                type="button"
-                onClick={() => setEditingProfile(true)}
-                className={`${chipBtnSm} relative`}
-                aria-label={
-                  profileNeedsSetup(state.profile) ? 'Profile — add sex, age and height' : 'Profile'
-                }
-              >
-                <UserRound className="h-4 w-4" />
-                Profile
-                {profileNeedsSetup(state.profile) && (
-                  <span
-                    className="absolute -right-0.5 -top-0.5 h-2.5 w-2.5 rounded-full bg-amber-500 ring-2 ring-canvas"
-                    aria-hidden="true"
-                  />
-                )}
-              </button>
-              <button
-                type="button"
-                onClick={() => setEditingSchedule(true)}
-                className={chipBtnSm}
-              >
-                <Settings2 className="h-4 w-4" />
-                Edit schedule
-              </button>
-            </div>
-            <div className="flex items-center gap-2">
-              <ThemeToggle theme={theme} onToggle={toggleTheme} />
-              {configured && session && (
-                <AccountMenu
-                  email={session.user.email ?? 'Account'}
-                  status={syncStatus}
-                  onSignOut={() => void handleSignOut()}
-                  onDeleteAllData={handleDeleteAllData}
+
+          <div className="hidden items-center gap-2 md:flex">
+            <button
+              type="button"
+              onClick={() => setImporting(true)}
+              className={chipBtnSm}
+            >
+              <Upload className="h-4 w-4" />
+              Import
+            </button>
+            <button
+              type="button"
+              onClick={() => setEditingProfile(true)}
+              className={`${chipBtnSm} relative`}
+              aria-label={
+                profileNeedsSetup(state.profile) ? 'Profile — add sex, age and height' : 'Profile'
+              }
+            >
+              <UserRound className="h-4 w-4" />
+              Profile
+              {profileNeedsSetup(state.profile) && (
+                <span
+                  className="absolute -right-0.5 -top-0.5 h-2.5 w-2.5 rounded-full bg-amber-500 ring-2 ring-canvas"
+                  aria-hidden="true"
                 />
               )}
-            </div>
+            </button>
+            <button
+              type="button"
+              onClick={() => setEditingSchedule(true)}
+              className={chipBtnSm}
+            >
+              <Settings2 className="h-4 w-4" />
+              Edit schedule
+            </button>
+            <span className="mx-0.5 h-5 w-px bg-line/70" aria-hidden="true" />
+            <ThemeToggle theme={theme} onToggle={toggleTheme} />
+            {configured && session && (
+              <AccountMenu
+                email={session.user.email ?? 'Account'}
+                status={syncStatus}
+                onSignOut={() => void handleSignOut()}
+                onDeleteAllData={handleDeleteAllData}
+              />
+            )}
+          </div>
+
+          <div className="flex items-center gap-2 md:hidden">
+            {configured && session && (
+              <AccountMenu
+                email={session.user.email ?? 'Account'}
+                status={syncStatus}
+                onSignOut={() => void handleSignOut()}
+                onDeleteAllData={handleDeleteAllData}
+              />
+            )}
+            <MobileHeaderMenu
+              theme={theme}
+              needsProfileSetup={profileNeedsSetup(state.profile)}
+              onToggleTheme={toggleTheme}
+              onImport={() => setImporting(true)}
+              onEditProfile={() => setEditingProfile(true)}
+              onEditSchedule={() => setEditingSchedule(true)}
+            />
           </div>
         </div>
       </header>
