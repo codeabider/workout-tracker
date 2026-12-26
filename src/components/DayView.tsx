@@ -1,10 +1,10 @@
-import { CalendarDays, Check, ListChecks, Pencil, Sparkles } from 'lucide-react'
+import { CalendarDays, Check, Dumbbell, ListChecks, Pencil, Scale, Sparkles } from 'lucide-react'
 import { getExercise, getExerciseName } from '../data/exercises'
 import { WEEKDAY_LONG, isToday } from '../lib/date'
 import { formatResult, formatSets, unitLabel, weightModeLabel } from '../lib/format'
 import { buildDaySections, type EffectiveSection } from '../lib/plans'
 import { TYPE_META } from '../lib/typeMeta'
-import { eyebrow, primaryBtn, primaryBtnSm, secondaryBtnSm } from '../lib/ui'
+import { eyebrow, primaryBtn, primaryBtnSm, secondaryBtn, secondaryBtnSm } from '../lib/ui'
 import type { DayPlan, DayTab, WorkoutLog } from '../types'
 import { TypeBadge } from './TypeBadge'
 
@@ -34,8 +34,19 @@ export function DayView({
           </span>
           <h3 className="mt-4 text-xl font-bold tracking-[-0.02em] text-ink">Rest day</h3>
           <p className="mx-auto mt-1.5 max-w-sm text-sm leading-relaxed text-ink-2">
-            No workout is scheduled for {WEEKDAY_LONG[date.getDay()]}. Update your schedule from
-            “Edit schedule” whenever your routine changes.
+            No workout is scheduled for {WEEKDAY_LONG[date.getDay()]}. Log a one-off workout
+            without changing your weekly schedule, or add a body check-in.
+          </p>
+          <div className="mt-5 flex flex-wrap items-center justify-center gap-2">
+            <button type="button" onClick={() => onOpenDay(date)} className={primaryBtn}>
+              <Dumbbell className="h-4 w-4" /> Log one-off workout
+            </button>
+            <button type="button" onClick={() => onOpenDay(date, 'body')} className={secondaryBtn}>
+              <Scale className="h-4 w-4" /> Add body check-in
+            </button>
+          </div>
+          <p className="mx-auto mt-4 max-w-sm text-[11.5px] leading-relaxed text-ink-3">
+            Schedules repeat weekly — one-off workouts stay on this date.
           </p>
         </div>
       </div>

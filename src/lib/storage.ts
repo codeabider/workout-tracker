@@ -112,6 +112,18 @@ function normalizePlans(raw: unknown): Record<number, DayPlan[]> {
   return plans
 }
 
+function normalizeDatePlans(raw: unknown): Record<string, DayPlan[]> {
+  if (!isRecord(raw)) return {}
+  const datePlans: Record<string, DayPlan[]> = {}
+  for (const [key, value] of Object.entries(raw)) {
+    if (!isValidISODate(key)) continue
+    const sections = normalizePlanSections(value)
+    if (sections.length === 0) continue
+    datePlans[key] = sections
+  }
+  return datePlans
+}
+
 function normalizeUnit(value: unknown, fallback: Unit): Unit {
   return UNITS.includes(value as Unit) ? (value as Unit) : fallback
 }
@@ -244,12 +256,22 @@ function normalizeProfile(raw: unknown): BodyProfile | undefined {
   if (!isRecord(raw)) return undefined
   const profile: BodyProfile = {}
   if (raw.sex === 'male' || raw.sex === 'female') profile.sex = raw.sex as Sex
+  if (
+    typeof raw.age === 'number' &&
+    Number.isFinite(raw.age) &&
+    Number.isInteger(raw.age) &&
+    raw.age >= 13 &&
+    raw.age <= 100
+  ) {
+    profile.age = raw.age
+  }
   if (typeof raw.heightCm === 'number' && Number.isFinite(raw.heightCm) && raw.heightCm >= 100 && raw.heightCm <= 250) {
     profile.heightCm = Math.round(raw.heightCm * 10) / 10
   }
   if (typeof raw.hipCm === 'number' && Number.isFinite(raw.hipCm) && raw.hipCm >= 50 && raw.hipCm <= 200) {
     profile.hipCm = Math.round(raw.hipCm * 10) / 10
   }
+  if (raw.promptDismissed === true) profile.promptDismissed = true
   return Object.keys(profile).length > 0 ? profile : undefined
 }
 
@@ -266,6 +288,7 @@ export function normalizeState(raw: unknown): AppState | null {
   return {
     workoutDays,
     plans: normalizePlans(raw.plans),
+    datePlans: normalizeDatePlans(raw.datePlans),
     logs: normalizeLogs(raw.logs),
     bodyWeights: normalizeBodyWeights(raw.bodyWeights),
     bodyMeasurements: normalizeBodyMeasurements(raw.bodyMeasurements),

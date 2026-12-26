@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { Check, Download, FileUp, Scale, X } from 'lucide-react'
 import { formatMonthDay, parseISODate } from '../lib/date'
 import { formatMetric } from '../lib/format'
@@ -46,6 +46,14 @@ export function ImportDataDialog({
   const [done, setDone] = useState<MergeStats | null>(null)
   const fileRef = useRef<HTMLInputElement>(null)
 
+  useEffect(() => {
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.key === 'Escape') onClose()
+    }
+    window.addEventListener('keydown', handleKeyDown)
+    return () => window.removeEventListener('keydown', handleKeyDown)
+  }, [onClose])
+
   const parsed = useMemo(
     () =>
       tab === 'weight'
@@ -75,8 +83,10 @@ export function ImportDataDialog({
     const anchor = document.createElement('a')
     anchor.href = url
     anchor.download = kind === 'weight' ? 'weight-template.csv' : 'measurements-template.csv'
+    document.body.appendChild(anchor)
     anchor.click()
-    URL.revokeObjectURL(url)
+    anchor.remove()
+    window.setTimeout(() => URL.revokeObjectURL(url), 0)
   }
 
   function doImport() {

@@ -25,37 +25,51 @@ function expandYear(year: number): number {
   return year < 100 ? 2000 + year : year
 }
 
-/** Flexible date parsing: 26/08/23, 26/08/2023, 2023-08-26, 26 Aug 2023, Aug 26, 2023.
- *  Finds the first date-like substring, so "18/12/26 (sick)" and "02/02/26 approx" also work. */
-export function parseDateToken(raw: string): string | null {
+interface DateMatch {
+  date: string
+  index: number
+  length: number
+}
+
+/** First date-like substring with its position, longest year form first (so 2023 isn't read as 20). */
+function findDate(raw: string): DateMatch | null {
   const token = raw.trim()
   let match = /(\d{4})-(\d{1,2})-(\d{1,2})/.exec(token)
-  if (match) return isoFromParts(Number(match[1]), Number(match[2]), Number(match[3]))
-  match = /(\d{1,2})[/.-](\d{1,2})[/.-](\d{2}|\d{4})/.exec(token)
-  if (match) return isoFromParts(expandYear(Number(match[3])), Number(match[2]), Number(match[1]))
-  match = /(\d{1,2})\s+([A-Za-z]+)\s+(\d{2}|\d{4})/.exec(token)
+  if (match) {
+    const date = isoFromParts(Number(match[1]), Number(match[2]), Number(match[3]))
+    if (date) return { date, index: match.index, length: match[0].length }
+  }
+  match = /(\d{1,2})[/.-](\d{1,2})[/.-](\d{4}|\d{2})/.exec(token)
+  if (match) {
+    const date = isoFromParts(expandYear(Number(match[3])), Number(match[2]), Number(match[1]))
+    if (date) return { date, index: match.index, length: match[0].length }
+  }
+  match = /(\d{1,2})\s+([A-Za-z]+)\s+(\d{4}|\d{2})/.exec(token)
   if (match) {
     const month = MONTH_NAMES[match[2].toLowerCase()]
-    if (month !== undefined) return isoFromParts(expandYear(Number(match[3])), month + 1, Number(match[1]))
+    const date = month === undefined ? null : isoFromParts(expandYear(Number(match[3])), month + 1, Number(match[1]))
+    if (date) return { date, index: match.index, length: match[0].length }
   }
-  match = /([A-Za-z]+)\s+(\d{1,2}),?\s+(\d{2}|\d{4})/.exec(token)
+  match = /([A-Za-z]+)\s+(\d{1,2}),?\s+(\d{4}|\d{2})/.exec(token)
   if (match) {
     const month = MONTH_NAMES[match[1].toLowerCase()]
-    if (month !== undefined) return isoFromParts(expandYear(Number(match[3])), month + 1, Number(match[2]))
+    const date = month === undefined ? null : isoFromParts(expandYear(Number(match[3])), month + 1, Number(match[2]))
+    if (date) return { date, index: match.index, length: match[0].length }
   }
   return null
 }
 
-/** First number in a token, tolerating trailing junk ("60.1 ‼️", "62.5🔻", "64kg"). */
+/** Flexible date parsing: 26/08/23, 26/08/2023, 2023-08-26, 26 Aug 2023, Aug 26, 2023.
+ *  Finds the first date-like substring, so "18/12/26 (sick)" and "02/02/26 approx" also work. */
+export function parseDateToken(raw: string): string | null {
+  return findDate(raw)?.date ?? null
+}
+
+/** First number in a token, tolerating trailing junk ("60.1 ‼️", "62.5🔻", "64kg", "62,5 kg"). */
 export function extractNumber(raw: string): number | null {
-  const match = /-?\d+(?:[.,]\d+)?/.exec(raw.replace(/,/g, (comma, offset, str) => {
-    // A comma between digits is a decimal separator only when there's no dot in the token.
-    return /^\d+$/.test(str.slice(0, offset)) && /^\d+$/.test(str.slice(offset + 1)) && !str.includes('.')
-      ? '.'
-      : comma
-  }))
+  const match = /-?\d+(?:[.,]\d+)?/.exec(raw)
   if (!match) return null
-  const value = Number(match[0])
+  const value = Number(match[0].replace(',', '.'))
   return Number.isFinite(value) ? value : null
 }
 
@@ -108,42 +122,29 @@ export function parseWeightImport(text: string): WeightParseResult {
   const errors: ImportError[] = []
   let ignoredLines = 0
 
-  text.split(/\r?\n/).forEach((rawLine, index) => {
+  text.replace(/^\uFEFF/, '').split(/\r?\n/).forEach((rawLine, index) => {
     const line = rawLine.trim()
     if (!line) return
     const cells = splitRow(line)
-    const date = cells.length > 0 ? parseDateToken(cells[0]) : null
-    if (!date && cells.length === 1) {
-      // Single-cell lines: "26/08/23 62.5" or bare notes / headers.
-      const parts = line.split(/\s+/)
-      const singleDate = parseDateToken(parts[0])
-      if (singleDate) {
-        const weight = extractNumber(parts.slice(1).join(' '))
-        if (weight === null || weight <= 0) {
-          errors.push({ line: index + 1, text: line, reason: 'No valid weight found.' })
-        } else {
-          entriesByDate.set(singleDate, Math.round(weight * 100) / 100)
-        }
-        return
-      }
-      ignoredLines += 1 // Section headers, notes like "(2 weeks resuming creatine)".
-      return
-    }
-    if (!date) {
+    const leading = findDate(line)
+    if (!leading) {
       // A numeric second cell means the author meant a data row with a bad date.
       if (cells.length > 1 && extractNumber(cells[1]) !== null) {
         errors.push({ line: index + 1, text: line, reason: 'Could not read the date.' })
       } else {
-        ignoredLines += 1
+        ignoredLines += 1 // Section headers, notes like "(2 weeks resuming creatine)".
       }
       return
     }
-    const weight = cells.length > 1 ? extractNumber(cells[1]) : null
+    // Everything after the date token is the weight (+ optional unit/notes). This handles
+    // CSV rows, space-separated rows, and dates containing spaces or commas.
+    const rest = line.slice(leading.index + leading.length)
+    const weight = extractNumber(rest)
     if (weight === null || weight <= 0) {
       errors.push({ line: index + 1, text: line, reason: 'No valid weight found.' })
       return
     }
-    entriesByDate.set(date, Math.round(weight * 100) / 100)
+    entriesByDate.set(leading.date, Math.round(weight * 100) / 100)
   })
 
   return {
@@ -201,12 +202,19 @@ export interface MeasurementParseResult {
 
 type NotesMode = 'biceps' | 'waist' | 'chest' | 'bodyfat'
 
+function isInchUnit(suffix: string | undefined): boolean {
+  return Boolean(suffix && /^(?:in(?:ch(?:es)?)?|["″])$/i.test(suffix))
+}
+
+const MEASUREMENT_UNIT_SUFFIX = '(cm|in(?:ch(?:es)?)?|["″])?'
+
 /** First number in `text` plus a unit hint from the characters right after it. */
 function extractNumberWithUnit(text: string): { value: number; unit: MeasurementUnit } | null {
   const match = /-?\d+(?:[.,]\d+)?/.exec(text)
   if (!match) return null
-  const after = text.slice(match.index + match[0].length, match.index + match[0].length + 8)
-  return { value: Number(match[0].replace(',', '.')), unit: /\binc?h/i.test(after) ? 'in' : 'cm' }
+  const after = text.slice(match.index + match[0].length, match.index + match[0].length + 12)
+  const suffix = /^\s*(cm|in(?:ch(?:es)?)?|["″])/i.exec(after)?.[1]
+  return { value: Number(match[0].replace(',', '.')), unit: isInchUnit(suffix) ? 'in' : 'cm' }
 }
 
 function validCm(key: MeasurementKey, cm: number): boolean {
@@ -221,8 +229,14 @@ function validCm(key: MeasurementKey, cm: number): boolean {
  * - Body fat: labelled "Waist: …" / "Neck: …" lines (possibly on following lines) — the
  *   percentages themselves are ignored, because the app derives body fat from waist + neck.
  */
+function extractNumbers(text: string): number[] {
+  const cells = splitRow(text)
+  const parts = cells.length > 1 ? cells : text.split(/\s+/)
+  return parts.map(extractNumber).filter((value): value is number => value !== null)
+}
+
 function parseMeasurementsNotes(text: string, unit: MeasurementUnit): MeasurementParseResult {
-  const lines = text.split(/\r?\n/)
+  const lines = text.replace(/^\uFEFF/, '').split(/\r?\n/)
   const preludeLines: string[] = []
   for (const line of lines) {
     if (parseDateToken(line)) break
@@ -261,28 +275,30 @@ function parseMeasurementsNotes(text: string, unit: MeasurementUnit): Measuremen
 
   function scanLabelled(text: string, date: string) {
     for (const [key, label] of [['waist', 'waist'], ['neck', 'neck']] as const) {
-      const match = new RegExp(`${label}\\s*[:=]?\\s*(-?\\d+(?:[.,]\\d+)?)\\s*(cm|inc?h)?`, 'i').exec(text)
+      const match = new RegExp(
+        `${label}\\s*[:=]?\\s*(-?\\d+(?:[.,]\\d+)?)\\s*${MEASUREMENT_UNIT_SUFFIX}`,
+        'i',
+      ).exec(text)
       if (match) {
-        const hint: MeasurementUnit = match[2] && /inc?h/i.test(match[2]) ? 'in' : unit
+        const hint: MeasurementUnit = match[2] ? (isInchUnit(match[2]) ? 'in' : 'cm') : unit
         setField(date, key, Number(match[1].replace(',', '.')), hint)
       }
     }
   }
 
-  lines.forEach((rawLine, index) => {
+  lines.forEach((rawLine) => {
     const line = rawLine.trim()
     if (!line) return
-    const date = parseDateToken(line)
-    if (!date) {
+    const leading = findDate(line)
+    if (!leading) {
       if (!currentDate) {
         ignoredLines += 1
         return
       }
       if (mode === 'biceps') {
-        for (const cell of splitRow(line)) {
-          const value = extractNumber(cell)
+        for (const value of extractNumbers(line)) {
           const key = pending.shift()
-          if (value !== null && key) setField(currentDate, key, value, unit)
+          if (key) setField(currentDate, key, value, unit)
         }
       } else if (mode === 'bodyfat') {
         scanLabelled(line, currentDate)
@@ -291,23 +307,26 @@ function parseMeasurementsNotes(text: string, unit: MeasurementUnit): Measuremen
       return
     }
 
+    const date = leading.date
+    const rest = line.slice(leading.index + leading.length)
     currentDate = date
     pending = []
     if (mode === 'biceps') {
-      const numbers = splitRow(line).slice(1).map(extractNumber).filter((v): v is number => v !== null)
+      const numbers = extractNumbers(rest)
       if (numbers.length === 0) {
         ignoredLines += 1
         return
       }
       setField(date, 'bicepLeft', numbers[0], unit)
       if (numbers.length >= 2) {
+        // Both relaxed values on the dated line; following lines hold the flexed pair.
         setField(date, 'bicepRight', numbers[1], unit)
-        pending = ['bicepRightFlexed']
+        pending = ['bicepLeftFlexed', 'bicepRightFlexed']
       } else {
         pending = ['bicepLeftFlexed', 'bicepRight', 'bicepRightFlexed']
       }
     } else if (mode === 'waist' || mode === 'chest') {
-      const found = extractNumberWithUnit(line.replace(/^\d{1,2}[/.-]\d{1,2}[/.-]\d{2,4}\s*/, ''))
+      const found = extractNumberWithUnit(rest)
       if (!found) {
         ignoredLines += 1 // Note-only row ("Started cutting", "Stopped cutting…").
         return
@@ -316,7 +335,6 @@ function parseMeasurementsNotes(text: string, unit: MeasurementUnit): Measuremen
     } else {
       scanLabelled(line, date)
     }
-    void index
   })
 
   const entries = [...byDate.entries()]
@@ -330,7 +348,7 @@ function parseMeasurementsNotes(text: string, unit: MeasurementUnit): Measuremen
 }
 
 export function parseMeasurementsImport(text: string, unit: MeasurementUnit): MeasurementParseResult {
-  const lines = text.split(/\r?\n/)
+  const lines = text.replace(/^\uFEFF/, '').split(/\r?\n/)
   let headerIndex = -1
   let columns: (MeasurementKey | 'date' | null)[] = []
   for (let index = 0; index < lines.length; index += 1) {

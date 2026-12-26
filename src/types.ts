@@ -47,6 +47,8 @@ export interface WorkoutLog {
 export interface AppState {
   workoutDays: number[]
   plans: Record<number, DayPlan[]>
+  /** One-off plans keyed by ISO date; never copied to other dates by the weekly schedule. */
+  datePlans: Record<string, DayPlan[]>
   logs: Record<string, WorkoutLog>
   bodyWeights: Record<string, number>
   bodyMeasurements: Record<string, BodyMeasurements>
@@ -54,9 +56,9 @@ export interface AppState {
   profile?: BodyProfile
 }
 
-export type CalendarView = 'day' | 'week' | 'month' | 'progress'
+export type CalendarView = 'day' | 'week' | 'month' | 'year' | 'progress'
 
-export type DayTab = 'track' | 'plan' | 'auto'
+export type DayTab = 'track' | 'plan' | 'body' | 'auto'
 
 export type MeasurementUnit = 'cm' | 'in'
 
@@ -82,9 +84,13 @@ export interface BodyMeasurements {
   bicepRightFlexed?: number
 }
 
-/** Minimum profile data needed for a US Navy body-fat estimate. Heights/hips in cm. */
+/** Minimum profile data needed for body-fat estimates. Heights/hips in cm. */
 export interface BodyProfile {
   sex?: Sex
+  /** Age in years; used for the age-adjusted BMI body-fat estimate. */
+  age?: number
   heightCm?: number
   hipCm?: number
+  /** Set once the user skips the one-time profile prompt so it does not reappear. */
+  promptDismissed?: boolean
 }

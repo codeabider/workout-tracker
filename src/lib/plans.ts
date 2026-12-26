@@ -48,6 +48,22 @@ export function removePlanType(plans: DayPlan[], type: DayType): DayPlan[] {
   return plans.filter((plan) => plan.type !== type)
 }
 
+/**
+ * Overlay a date's one-off plans on top of the weekday schedule. A one-off plan for
+ * a type overrides the recurring schedule plan for that date only.
+ */
+export function mergeDayPlans(
+  schedulePlans: DayPlan[] = [],
+  datePlans: DayPlan[] = [],
+): DayPlan[] {
+  if (datePlans.length === 0) return schedulePlans
+  const dateTypes = new Set(datePlans.map((plan) => plan.type))
+  return sortPlans([
+    ...schedulePlans.filter((plan) => !dateTypes.has(plan.type)),
+    ...datePlans,
+  ])
+}
+
 export function buildDaySections(plans: DayPlan[] = [], log?: WorkoutLog): EffectiveSection[] {
   const present = new Set<DayType>()
   for (const plan of plans) present.add(plan.type)
