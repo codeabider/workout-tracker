@@ -2,9 +2,9 @@
 
 > **Maintenance rule:** Update this file after every change to the app — mark bugs fixed as they land, add new features to the feature list, move backlog items into the changelog, and re-record the lint/build verification result. Do not delete history; append to the changelog.
 
-- **Last updated:** 2026-12-25
-- **Baseline commit:** `1c31f70` feat: feature enhancements
-- **Verification:** `npm run lint` ✅ · `npm run build` ✅ (Node v22.14.0)
+- **Last updated:** 2026-12-26
+- **Baseline commit:** `ab51a23` feat: exercise list updated; progress.md
+- **Verification:** `npm run lint` ✅ · `npm run build` ✅ (Node v22.14.0); Navy formula spot-checked in Node (male waist 82/neck 38/h 175 → 14.5%; female waist 70/hip 95/neck 32/h 165 → 24.9%)
 
 ## Features
 
@@ -13,16 +13,25 @@
 - Multiple workout types per day, each with its own plan and log; plans are weekday-recurring
 - "Daily recovery walk" shortcut seeds a 1-set incline walk on all 7 days
 - Plan editor: checkbox add/remove, drag-to-reorder (dnd-kit, keyboard supported), 1–10 sets, and for rep exercises a rep range (default 8–12) + weight increment (`src/components/PlanEditor.tsx`, `src/lib/progression.ts`)
-- Fixed catalog of 17 strength, 2 cardio, 6 recovery exercises (`src/data/exercises.ts`) — no custom exercises
+- Fixed catalog of 21 strength, 2 cardio, 6 recovery exercises (`src/data/exercises.ts`) — no custom exercises
 
 ### Logging
-- Day / Week / Month / Progress views with prev-next, Today, and a mobile bottom nav
+- Workout tracker with Day / Week / Month / Progress views, prev-next, Today, and a mobile bottom nav
 - Set-by-set entry with ghost (last-session) values, "Repeat last", per-set weights in kg (per-hand for dumbbells, total for EZ-bar), skip-a-set by leaving blank
 - Double progression: "Try X kg" suggestion when every set hit repMax last time
-- Inline PR badges while typing + toast on save; optional daily body weight in Day view, DayModal, and Progress
+- Inline PR badges while typing + toast on save
+- Workout surfaces (Day view, DayModal) are workout-only — body weight and measurements live in the separate Body tracker
 
-### Progress (`src/components/ProgressView.tsx`, `src/lib/progress.ts`)
-- Body-weight trend chart, per-exercise chart (top-set weight or total reps/mins, auto-chosen), 8-week stacked activity chart, Personal Records card (best weight / best reps, PR count and dates)
+### Body tracker (`src/components/BodyDayView.tsx`, `BodyWeekView.tsx`, `BodyTrends.tsx`, `BodyMeasurementsForm.tsx`, `BodyStatsSummary.tsx`, `ProfileForm.tsx`, `src/lib/measurements.ts`)
+- Separate **Body** tracker switched from the header tracker pill: Log (one day), Week (7 day cards with weight + measurements summary), Trends (weight, measurements, body fat)
+- Optional daily body weight (kg) in Body Log, on every Body Week card, and for today in Body Trends; body-only days no longer appear in workout calendars
+- Measurements: chest, waist, neck, left/right biceps (relaxed + flexed) per date; stored canonically in cm, cm/inches toggle auto-converts drafts and values; per-field save-on-blur with ghost placeholders from the previous entry, per-field plausible-range validation + error hint, summary chips on week cards
+- US Navy body-fat estimate in Body Trends: needs profile sex + height (plus hip for women) stored in `AppState.profile`; derived per entry with trend chart, category, and delta since first estimate
+- Profile (sex/height, hip for women) set-once form shown at the top of the Body Trends measurements card and in the header **Profile** dialog (amber dot until sex + height are set)
+
+### Progress / Trends
+- **Workout Progress** (`WorkoutProgress.tsx`): per-exercise chart (top-set weight or total reps/mins, auto-chosen), 8-week stacked activity chart, Personal Records card (best weight / best reps, PR count and dates)
+- **Body Trends** (`BodyTrends.tsx`): body-weight trend, measurements editor with date picker for backfilling + unit toggle, body-fat estimate, per-field trend chart, latest-vs-first table with flex gain, history with per-entry delete
 
 ### Sync / account
 - Local-first `localStorage` with defensive normalization (`src/lib/storage.ts`)
@@ -39,7 +48,7 @@
 6. **Progression only covers weighted rep exercises** — bodyweight lifts (pull-ups) get no suggestion despite having rep targets, and `ready` requires *every* previous set to be weighted and ≥ repMax; `lastWeight` is the session max, not the last/top set, so a peak-then-drop session still suggests +increment from the peak.
 7. **Empty exercises leak into the Progress selector** — `exerciseProgress` inserts the map entry *before* the `if (!session) continue` check (`progress.ts:90-104`), so an all-blank saved section shows up as an exercise with 0 sessions.
 8. **Sync is whole-document last-writer-wins** with client-supplied `updated_at` (`src/lib/sync.ts`, `useCloudSync.ts`) — concurrent edits on two devices clobber each other, and a failed initial fetch blocks the whole app on `SyncScreen` even when valid local data exists. Initial sync also applies remote whenever local has no `updatedAt` timestamp, regardless of content recency.
-9. **Minor:** `ProgressView` freezes "today" via `useState(() => new Date())` (stale after midnight); `PlanEditor` can't save an empty plan (must Remove the type instead); editing the schedule never re-seeds the recovery walk for newly added Recovery days (`dailyRecoveryWalk` state always starts `false`); rep-target drafts show 99 until blur clamps them to 30.
+9. **Minor:** `WorkoutProgress` and `BodyTrends` freeze "today" via `useState(() => new Date())` (stale after midnight); `PlanEditor` can't save an empty plan (must Remove the type instead); editing the schedule never re-seeds the recovery walk for newly added Recovery days (`dailyRecoveryWalk` state always starts `false`); rep-target drafts show 99 until blur clamps them to 30.
 10. **No tests at all** — no test script, framework, or E2E suite in `package.json`. The E2E contracts mentioned in earlier work aren't verifiable in this repo.
 
 ## Improvement Backlog
@@ -54,3 +63,8 @@
 ## Changelog
 
 - **2026-12-25** — Initial audit recorded. Features, 10 open bugs, and improvement backlog captured. `npm run lint` and `npm run build` passing at `1c31f70`.
+- **2026-12-26** — Body measurements feature: chest/waist/neck + left/right biceps (relaxed/flexed), cm↔inch auto-conversion with canonical cm storage, Day view/DayModal collapsible card, Progress editor + US Navy body-fat estimate (profile: sex/height/hip) + per-field trends, latest-vs-first, history. `npm run lint` and `npm run build` passing.
+- **2026-12-26 (split)** — Two separate trackers, no more mixed metrics: **Workout** (Day / Week / Month / Progress — sets, reps & weights only; DayView and DayModal are workout-only again) and **Body** (Log / Week / Trends — body weight & measurements only, via new `BodyDayView` / `BodyWeekView` / `BodyTrends`; Progress split into `WorkoutProgress` + `BodyTrends`). All numeric inputs are now real `type="number"` fields with decimal steps (0.1 for weights/measurements/height, 1 for reps); the text+sanitize approach and `sanitizeDecimalInput` are gone.
+- **2026-12-26 (fix 2)** — Day cards now surface body data: Week cards have Workout / Body pages on the same card (body page shows that day's weight + all measurements + flex gains; body-only days now appear in the week too and open on the Body page), Month cells show that day's weight plus waist/chest and become clickable for body-only days. Profile (sex/height, hip for women) is a set-once-per-user form extracted to `src/components/ProfileForm.tsx`, shown at the top of the Progress measurements card and in a header **Profile** dialog (amber dot until sex + height are set) — no longer buried under the measurements editor.
+- **2026-12-26 (fix)** — Unit toggle conversion was inverted (converted with the target unit, then `formatMeasurement` converted again): cm→in showed the cm number as inches and in→cm divided by 2.54, so repeated toggling shrank values; same bug in the profile height/hip conversion. Fixed to source→cm→target via `fromDisplay`. Out-of-range blur no longer silently clears the field — the draft is kept and a range hint is shown; commit now reads the latest entry via a ref so rapid tab-through can't overwrite earlier fields, and untouched fields blurred after a toggle don't rewrite saved values with rounded conversions. Persistence verified: `saveState` writes the whole state (incl. `bodyMeasurements`, `measurementUnit`, `profile`) to localStorage on every change, and `useCloudSync` pushes that same document to Supabase `tracker_state` (jsonb, 700 ms debounce); `normalizeState` preserves measurements on remote load. `npm run lint` and `npm run build` passing; toggle round-trip verified with jiti (84.2 cm ↔ 33.1 in stable over 5 toggles).
+- **2026-12-26 (ship)** — Reviewed the split workout/body tracker work, ran `npm run lint`, `npx tsc -b --noEmit`, and `npm run build` (all pass), and smoke-tested measurement parsing/conversion, body-fat estimates, flex gain, previous-entry lookup, and `normalizeState` (measurements, profile, unit, range filtering). Split into four commits: data layer, body tracker components, workout/body split + numeric input migration, and docs. Pushed to `main` for GitHub Pages.
