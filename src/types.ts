@@ -56,7 +56,7 @@ export interface AppState {
   profile?: BodyProfile
 }
 
-export type CalendarView = 'day' | 'week' | 'month' | 'progress'
+export type CalendarView = 'day' | 'week' | 'month' | 'year' | 'progress'
 
 export type DayTab = 'track' | 'plan' | 'body' | 'auto'
 

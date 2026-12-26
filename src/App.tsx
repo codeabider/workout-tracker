@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import {
   CalendarDays,
+  CalendarRange,
   ChartNoAxesColumnIncreasing,
   ChevronLeft,
   ChevronRight,
@@ -30,6 +31,7 @@ import { Setup, type SetupResult } from './components/Setup'
 import { SyncScreen } from './components/SyncScreen'
 import { ThemeToggle } from './components/ThemeToggle'
 import { WeekCalendar } from './components/WeekCalendar'
+import { YearCalendar } from './components/YearCalendar'
 import { useAuthSession } from './hooks/useAuthSession'
 import { useCloudSync } from './hooks/useCloudSync'
 import {
@@ -78,6 +80,7 @@ const VIEWS = [
   { id: 'day', label: 'Day', Icon: CalendarDays },
   { id: 'week', label: 'Week', Icon: Rows3 },
   { id: 'month', label: 'Month', Icon: Grid3x3 },
+  { id: 'year', label: 'Year', Icon: CalendarRange },
   { id: 'progress', label: 'Progress', Icon: ChartNoAxesColumnIncreasing },
 ] as const
 
@@ -322,11 +325,22 @@ export default function App() {
       ? formatWeekRange(weekStart, addDays(weekStart, 6))
       : view === 'month'
         ? formatMonthYear(anchorDate)
-        : view === 'progress'
-          ? 'Progress'
-          : formatDateLong(anchorDate)
+        : view === 'year'
+          ? `${anchorDate.getFullYear()}`
+          : view === 'progress'
+            ? 'Progress'
+            : formatDateLong(anchorDate)
   const sectionLabel = section === 'workout' ? 'Workout' : 'Body'
-  const viewLabel = view === 'day' ? 'Day' : view === 'week' ? 'Week' : view === 'month' ? 'Month' : 'Overview'
+  const viewLabel =
+    view === 'day'
+      ? 'Day'
+      : view === 'week'
+        ? 'Week'
+        : view === 'month'
+          ? 'Month'
+          : view === 'year'
+            ? 'Year'
+            : 'Overview'
 
   function shiftPeriod(direction: -1 | 1) {
     if (view === 'day') {
@@ -336,6 +350,10 @@ export default function App() {
     } else if (view === 'month') {
       setAnchorDate(
         (current) => new Date(current.getFullYear(), current.getMonth() + direction, 1),
+      )
+    } else if (view === 'year') {
+      setAnchorDate(
+        (current) => new Date(current.getFullYear() + direction, current.getMonth(), 1),
       )
     }
     // Progress has no period to shift.
@@ -477,7 +495,7 @@ export default function App() {
             )}
             <nav
               aria-label="Views"
-              className="inline-flex items-center gap-0.5 rounded-full border border-line/70 bg-surface-2 p-1 max-sm:fixed max-sm:inset-x-4 max-sm:bottom-[max(0.85rem,env(safe-area-inset-bottom))] max-sm:z-40 max-sm:grid max-sm:grid-cols-4 max-sm:gap-0.5 max-sm:rounded-[28px] max-sm:border-line max-sm:bg-surface/85 max-sm:p-1.5 max-sm:shadow-lift max-sm:backdrop-blur-2xl"
+              className="inline-flex items-center gap-0.5 rounded-full border border-line/70 bg-surface-2 p-1 max-sm:fixed max-sm:inset-x-4 max-sm:bottom-[max(0.85rem,env(safe-area-inset-bottom))] max-sm:z-40 max-sm:grid max-sm:grid-cols-5 max-sm:gap-0.5 max-sm:rounded-[28px] max-sm:border-line max-sm:bg-surface/85 max-sm:p-1.5 max-sm:shadow-lift max-sm:backdrop-blur-2xl"
             >
               {VIEWS.map(({ id, label, Icon }) => {
                 const active = view === id
@@ -547,6 +565,24 @@ export default function App() {
             profile={state.profile}
             measurementUnit={measurementUnit}
             onOpenDay={openDay}
+          />
+        )}
+        {view === 'year' && (
+          <YearCalendar
+            anchorDate={anchorDate}
+            workoutDays={workoutDays}
+            plans={state.plans}
+            datePlans={state.datePlans ?? {}}
+            logs={state.logs}
+            bodyWeights={state.bodyWeights}
+            bodyMeasurements={state.bodyMeasurements ?? {}}
+            profile={state.profile}
+            measurementUnit={measurementUnit}
+            onOpenDay={openDay}
+            onOpenMonth={(date) => {
+              setAnchorDate(date)
+              setView('month')
+            }}
           />
         )}
         {view === 'day' &&

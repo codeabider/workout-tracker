@@ -101,6 +101,10 @@ export function formatMonthYear(date: Date): string {
   return `${MONTH_LONG[date.getMonth()]} ${date.getFullYear()}`
 }
 
+export function formatMonthShort(date: Date): string {
+  return MONTH_SHORT[date.getMonth()]
+}
+
 export function formatMonthDay(date: Date): string {
   return `${MONTH_SHORT[date.getMonth()]} ${date.getDate()}`
 }
