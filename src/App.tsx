@@ -8,8 +8,10 @@ import {
   Grid3x3,
   LoaderCircle,
   Rows3,
+  Ruler,
   Settings2,
   Trophy,
+  UserRound,
   X,
 } from 'lucide-react'
 import { AccountMenu } from './components/AccountMenu'
@@ -18,8 +20,12 @@ import { Brand } from './components/Brand'
 import { DayModal } from './components/DayModal'
 import { DayView } from './components/DayView'
 import { Login } from './components/Login'
+import { BodyDayView } from './components/BodyDayView'
+import { BodyTrends } from './components/BodyTrends'
+import { BodyWeekView } from './components/BodyWeekView'
 import { MonthCalendar } from './components/MonthCalendar'
-import { ProgressView } from './components/ProgressView'
+import { ProfileForm } from './components/ProfileForm'
+import { WorkoutProgress } from './components/WorkoutProgress'
 import { Setup, type SetupResult } from './components/Setup'
 import { SyncScreen } from './components/SyncScreen'
 import { ThemeToggle } from './components/ThemeToggle'
@@ -51,29 +57,48 @@ import { applyTheme, getInitialTheme, type Theme } from './lib/theme'
 import { chipBtnSm, eyebrow, iconBtn } from './lib/ui'
 import type {
   AppState,
-  CalendarView,
+  BodyMeasurements,
+  BodyProfile,
   DayPlan,
   DayTab,
   DayType,
+  MeasurementUnit,
   PlanItem,
   WorkoutLog,
 } from './types'
+import { profileNeedsSetup } from './lib/measurements'
 
 interface ModalRequest {
   date: Date
   initialTab?: DayTab
 }
 
-const CALENDAR_VIEWS: CalendarView[] = ['day', 'week', 'month', 'progress']
+const WORKOUT_VIEWS = [
+  { id: 'day', label: 'Day', Icon: CalendarDays },
+  { id: 'week', label: 'Week', Icon: Rows3 },
+  { id: 'month', label: 'Month', Icon: Grid3x3 },
+  { id: 'progress', label: 'Progress', Icon: ChartNoAxesColumnIncreasing },
+] as const
 
-const VIEW_ICONS = {
-  day: CalendarDays,
-  week: Rows3,
-  month: Grid3x3,
-  progress: ChartNoAxesColumnIncreasing,
-} as const
+const BODY_VIEWS = [
+  { id: 'day', label: 'Log', Icon: CalendarDays },
+  { id: 'week', label: 'Week', Icon: Rows3 },
+  { id: 'trends', label: 'Trends', Icon: ChartNoAxesColumnIncreasing },
+] as const
 
-const EMPTY_STATE: AppState = { workoutDays: [], plans: {}, logs: {}, bodyWeights: {} }
+const TRACKERS = [
+  { id: 'workout', label: 'Workout', Icon: Dumbbell },
+  { id: 'body', label: 'Body', Icon: Ruler },
+] as const
+
+const EMPTY_STATE: AppState = {
+  workoutDays: [],
+  plans: {},
+  logs: {},
+  bodyWeights: {},
+  bodyMeasurements: {},
+  measurementUnit: 'cm',
+}
 
 function typesForSchedule(state: AppState): Record<number, DayType[]> {
   const types: Record<number, DayType[]> = {}
@@ -109,6 +134,9 @@ function createInitialState(result: SetupResult, previous?: AppState | null): Ap
     plans,
     logs: previous?.logs ?? {},
     bodyWeights: previous?.bodyWeights ?? {},
+    bodyMeasurements: previous?.bodyMeasurements ?? {},
+    measurementUnit: previous?.measurementUnit ?? 'cm',
+    ...(previous?.profile ? { profile: previous.profile } : {}),
   }
 }
 
@@ -142,13 +170,17 @@ export default function App() {
   const { configured, session, loading: authLoading } = useAuthSession()
   const [state, setState] = useState<AppState | null>(() => loadState())
   const [theme, setTheme] = useState<Theme>(() => getInitialTheme())
-  const [view, setView] = useState<CalendarView>('week')
+  const [tracker, setTracker] = useState<'workout' | 'body'>('workout')
+  const [workoutView, setWorkoutView] = useState<'day' | 'week' | 'month' | 'progress'>('week')
+  const [bodyView, setBodyView] = useState<'day' | 'week' | 'trends'>('day')
+  const view = tracker === 'workout' ? workoutView : bodyView
   const [anchorDate, setAnchorDate] = useState<Date>(() => {
     const now = new Date()
     return new Date(now.getFullYear(), now.getMonth(), now.getDate())
   })
   const [modal, setModal] = useState<ModalRequest | null>(null)
   const [editingSchedule, setEditingSchedule] = useState(false)
+  const [editingProfile, setEditingProfile] = useState(false)
   const [prToast, setPrToast] = useState<NewPr[] | null>(null)
 
   const userId = session?.user.id ?? null
@@ -188,6 +220,7 @@ export default function App() {
     setState(null)
     setModal(null)
     setEditingSchedule(false)
+    setEditingProfile(false)
     setPrToast(null)
   }
 
@@ -195,7 +228,33 @@ export default function App() {
     setState(EMPTY_STATE)
     setModal(null)
     setEditingSchedule(false)
+    setEditingProfile(false)
     setPrToast(null)
+  }
+
+  function saveBodyMeasurements(iso: string, measurements: BodyMeasurements | null) {
+    setState((current) => {
+      if (!current) return current
+      const bodyMeasurements = { ...(current.bodyMeasurements ?? {}) }
+      if (!measurements || Object.keys(measurements).length === 0) delete bodyMeasurements[iso]
+      else bodyMeasurements[iso] = measurements
+      return { ...current, bodyMeasurements }
+    })
+  }
+
+  function changeMeasurementUnit(unit: MeasurementUnit) {
+    setState((current) => (current ? { ...current, measurementUnit: unit } : current))
+  }
+
+  function saveProfile(profile: BodyProfile) {
+    setState((current) => {
+      if (!current) return current
+      const next: BodyProfile = {}
+      if (profile.sex) next.sex = profile.sex
+      if (profile.heightCm !== undefined) next.heightCm = profile.heightCm
+      if (profile.hipCm !== undefined) next.hipCm = profile.hipCm
+      return Object.keys(next).length > 0 ? { ...current, profile: next } : { ...current, profile: undefined }
+    })
   }
 
   function saveBodyWeight(iso: string, weight: number | null) {
@@ -264,18 +323,21 @@ export default function App() {
         ? formatMonthYear(anchorDate)
         : view === 'progress'
           ? 'Progress'
-          : formatDateLong(anchorDate)
+          : view === 'trends'
+            ? 'Body trends'
+            : formatDateLong(anchorDate)
 
   function shiftPeriod(direction: -1 | 1) {
     if (view === 'day') {
       setAnchorDate((current) => addDays(current, direction))
     } else if (view === 'week') {
       setAnchorDate((current) => addDays(current, direction * 7))
-    } else {
+    } else if (view === 'month') {
       setAnchorDate(
         (current) => new Date(current.getFullYear(), current.getMonth() + direction, 1),
       )
     }
+    // Progress / trends have no period to shift.
   }
 
   function goToToday() {
@@ -285,6 +347,11 @@ export default function App() {
 
   function openDay(date: Date, initialTab?: DayTab) {
     setModal({ date, initialTab })
+  }
+
+  function openBodyDay(date: Date) {
+    setAnchorDate(new Date(date.getFullYear(), date.getMonth(), date.getDate()))
+    setBodyView('day')
   }
 
   const openIso = modal ? toISO(modal.date) : null
@@ -310,14 +377,31 @@ export default function App() {
             </div>
           </div>
           <div className="flex w-full items-center justify-between gap-2 sm:w-auto sm:justify-end">
-            <button
-              type="button"
-              onClick={() => setEditingSchedule(true)}
-              className={chipBtnSm}
-            >
-              <Settings2 className="h-4 w-4" />
-              Edit schedule
-            </button>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setEditingProfile(true)}
+                className={`${chipBtnSm} relative`}
+                aria-label={profileNeedsSetup(state.profile) ? 'Profile — add sex and height' : 'Profile'}
+              >
+                <UserRound className="h-4 w-4" />
+                Profile
+                {profileNeedsSetup(state.profile) && (
+                  <span
+                    className="absolute -right-0.5 -top-0.5 h-2.5 w-2.5 rounded-full bg-amber-500 ring-2 ring-canvas"
+                    aria-hidden="true"
+                  />
+                )}
+              </button>
+              <button
+                type="button"
+                onClick={() => setEditingSchedule(true)}
+                className={chipBtnSm}
+              >
+                <Settings2 className="h-4 w-4" />
+                Edit schedule
+              </button>
+            </div>
             <div className="flex items-center gap-2">
               <ThemeToggle theme={theme} onToggle={toggleTheme} />
               {configured && session && (
@@ -334,15 +418,41 @@ export default function App() {
       </header>
 
       <main className="mx-auto max-w-6xl px-4 pb-10 pt-5 sm:px-6 sm:pt-8 max-sm:pb-32">
+        <div
+          role="group"
+          aria-label="Tracker"
+          className="mb-5 inline-flex items-center gap-1 rounded-full border border-line/70 bg-surface-2 p-1"
+        >
+          {TRACKERS.map(({ id, label, Icon }) => {
+            const active = tracker === id
+            return (
+              <button
+                key={id}
+                type="button"
+                aria-pressed={active}
+                onClick={() => setTracker(id)}
+                className={`inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-sm font-semibold transition duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
+                  active ? 'bg-ink text-canvas shadow-sm' : 'text-ink-2 hover:bg-surface/70 hover:text-ink'
+                }`}
+              >
+                <Icon aria-hidden="true" className="h-4 w-4" />
+                {label}
+              </button>
+            )
+          })}
+        </div>
+
         <div className="mb-5 flex flex-col gap-3.5 sm:mb-7 sm:flex-row sm:items-end sm:justify-between">
-          {view === 'progress' ? (
+          {view === 'progress' || view === 'trends' ? (
             <div className="min-w-0">
-              <p className={eyebrow}>Overview</p>
+              <p className={eyebrow}>{tracker === 'body' ? 'Body' : 'Overview'}</p>
               <h1 className="mt-1.5 text-[30px] font-bold leading-none tracking-[-0.035em] text-ink sm:text-4xl">
-                Progress
+                {view === 'progress' ? 'Progress' : 'Body trends'}
               </h1>
               <p className="mt-2 hidden text-[13px] text-ink-2 sm:block">
-                Body weight, strength, and weekly activity
+                {tracker === 'body'
+                  ? 'Weight, measurements, and body fat'
+                  : 'Strength, and weekly activity'}
               </p>
             </div>
           ) : (
@@ -357,7 +467,7 @@ export default function App() {
               </button>
               <div className="min-w-0 flex-1 px-2 text-center sm:min-w-[280px] sm:flex-none">
                 <p className={eyebrow}>
-                  {view === 'day' ? 'Day' : view === 'week' ? 'Week' : 'Month'}
+                  {tracker === 'body' ? `Body · ${view === 'day' ? 'Log' : 'Week'}` : view === 'day' ? 'Day' : view === 'week' ? 'Week' : 'Month'}
                 </p>
                 <h1 className="mt-0.5 truncate text-[22px] font-bold leading-tight tracking-[-0.03em] text-ink sm:text-[30px]">
                   {periodLabel}
@@ -375,32 +485,37 @@ export default function App() {
           )}
 
           <div className="flex items-center justify-between gap-2 sm:justify-end">
-            {view !== 'progress' && (
+            {view !== 'progress' && view !== 'trends' && (
               <button type="button" onClick={goToToday} className={chipBtnSm}>
                 Today
               </button>
             )}
             <nav
-              aria-label="Views"
-              className="inline-flex items-center gap-0.5 rounded-full border border-line/70 bg-surface-2 p-1 max-sm:fixed max-sm:inset-x-4 max-sm:bottom-[max(0.85rem,env(safe-area-inset-bottom))] max-sm:z-40 max-sm:grid max-sm:grid-cols-4 max-sm:gap-0.5 max-sm:rounded-[28px] max-sm:border-line max-sm:bg-surface/85 max-sm:p-1.5 max-sm:shadow-lift max-sm:backdrop-blur-2xl"
+              aria-label={tracker === 'body' ? 'Body views' : 'Workout views'}
+              className={`inline-flex items-center gap-0.5 rounded-full border border-line/70 bg-surface-2 p-1 max-sm:fixed max-sm:inset-x-4 max-sm:bottom-[max(0.85rem,env(safe-area-inset-bottom))] max-sm:z-40 max-sm:grid max-sm:gap-0.5 max-sm:rounded-[28px] max-sm:border-line max-sm:bg-surface/85 max-sm:p-1.5 max-sm:shadow-lift max-sm:backdrop-blur-2xl ${tracker === 'body' ? 'max-sm:grid-cols-3' : 'max-sm:grid-cols-4'}`}
             >
-              {CALENDAR_VIEWS.map((option) => {
-                const Icon = VIEW_ICONS[option]
-                const active = view === option
+              {(tracker === 'workout' ? WORKOUT_VIEWS : BODY_VIEWS).map(({ id, label, Icon }) => {
+                const active = view === id
                 return (
                   <button
-                    key={option}
+                    key={id}
                     type="button"
-                    onClick={() => setView(option)}
+                    onClick={() => {
+                      if (tracker === 'workout') {
+                        setWorkoutView(id as (typeof WORKOUT_VIEWS)[number]['id'])
+                      } else {
+                        setBodyView(id as (typeof BODY_VIEWS)[number]['id'])
+                      }
+                    }}
                     aria-pressed={active}
-                    className={`inline-flex items-center justify-center gap-1.5 rounded-full px-3.5 py-1.5 text-sm font-semibold capitalize transition duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent max-sm:flex-col max-sm:gap-0.5 max-sm:rounded-[22px] max-sm:px-1 max-sm:py-2 max-sm:text-[10px] ${
+                    className={`inline-flex items-center justify-center gap-1.5 rounded-full px-3.5 py-1.5 text-sm font-semibold transition duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent max-sm:flex-col max-sm:gap-0.5 max-sm:rounded-[22px] max-sm:px-1 max-sm:py-2 max-sm:text-[10px] ${
                       active
                         ? 'bg-ink text-canvas shadow-sm'
                         : 'text-ink-2 hover:bg-surface/70 hover:text-ink'
                     }`}
                   >
                     <Icon aria-hidden="true" className="h-[17px] w-[17px] max-sm:h-[20px] max-sm:w-[20px]" />
-                    <span>{option}</span>
+                    <span>{label}</span>
                   </button>
                 )
               })}
@@ -408,7 +523,7 @@ export default function App() {
           </div>
         </div>
 
-        {view === 'week' && (
+        {tracker === 'workout' && view === 'week' && (
           <WeekCalendar
             weekStart={weekStart}
             workoutDays={workoutDays}
@@ -417,7 +532,7 @@ export default function App() {
             onOpenDay={openDay}
           />
         )}
-        {view === 'month' && (
+        {tracker === 'workout' && view === 'month' && (
           <MonthCalendar
             anchorDate={anchorDate}
             workoutDays={workoutDays}
@@ -426,22 +541,49 @@ export default function App() {
             onOpenDay={openDay}
           />
         )}
-        {view === 'day' && (
+        {tracker === 'workout' && view === 'day' && (
           <DayView
             date={anchorDate}
             isWorkoutDay={workoutDays.includes(anchorDate.getDay())}
             plans={state.plans[anchorDate.getDay()]}
             log={state.logs[toISO(anchorDate)]}
-            bodyWeight={state.bodyWeights[toISO(anchorDate)]}
-            onSaveBodyWeight={(weight) => saveBodyWeight(toISO(anchorDate), weight)}
             onOpenDay={openDay}
           />
         )}
-        {view === 'progress' && (
-          <ProgressView
+        {tracker === 'workout' && view === 'progress' && <WorkoutProgress logs={state.logs} />}
+        {tracker === 'body' && view === 'day' && (
+          <BodyDayView
+            date={anchorDate}
+            bodyWeight={state.bodyWeights[toISO(anchorDate)]}
+            measurements={state.bodyMeasurements[toISO(anchorDate)]}
             bodyWeights={state.bodyWeights}
-            logs={state.logs}
+            bodyMeasurements={state.bodyMeasurements ?? {}}
+            profile={state.profile}
+            measurementUnit={state.measurementUnit ?? 'cm'}
+            onSaveBodyWeight={(weight) => saveBodyWeight(toISO(anchorDate), weight)}
+            onSaveMeasurements={(measurements) => saveBodyMeasurements(toISO(anchorDate), measurements)}
+            onChangeMeasurementUnit={changeMeasurementUnit}
+          />
+        )}
+        {tracker === 'body' && view === 'week' && (
+          <BodyWeekView
+            weekStart={weekStart}
+            bodyWeights={state.bodyWeights}
+            bodyMeasurements={state.bodyMeasurements ?? {}}
+            measurementUnit={state.measurementUnit ?? 'cm'}
+            onOpenDay={openBodyDay}
+          />
+        )}
+        {tracker === 'body' && view === 'trends' && (
+          <BodyTrends
+            bodyWeights={state.bodyWeights}
+            bodyMeasurements={state.bodyMeasurements ?? {}}
+            profile={state.profile}
+            measurementUnit={state.measurementUnit ?? 'cm'}
             onSaveBodyWeight={saveBodyWeight}
+            onSaveMeasurements={saveBodyMeasurements}
+            onChangeMeasurementUnit={changeMeasurementUnit}
+            onSaveProfile={saveProfile}
           />
         )}
       </main>
@@ -455,10 +597,6 @@ export default function App() {
           plans={openPlans}
           logs={state.logs}
           log={openLog}
-          bodyWeight={openIso !== null ? state.bodyWeights[openIso] : undefined}
-          onSaveBodyWeight={(weight) => {
-            if (openIso !== null) saveBodyWeight(openIso, weight)
-          }}
           onSavePlan={(type, items) => {
             setState((current) => {
               if (!current) return current
@@ -563,6 +701,64 @@ export default function App() {
           >
             <X className="h-4 w-4" />
           </button>
+        </div>
+      )}
+
+      {editingProfile && (
+        <div className="fixed inset-0 z-50 overflow-y-auto">
+          <div
+            className="anim-fade-in fixed inset-0 bg-black/45 backdrop-blur-md dark:bg-black/70"
+            onClick={() => setEditingProfile(false)}
+            aria-hidden="true"
+          />
+          <div
+            className="relative z-10 flex min-h-full items-start justify-center p-4 sm:items-center sm:p-6"
+            onClick={(event) => {
+              if (event.target === event.currentTarget) setEditingProfile(false)
+            }}
+          >
+            <div
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="profile-dialog-title"
+              className="anim-sheet-in w-full max-w-md rounded-[28px] border border-line/70 bg-surface p-5 shadow-pop sm:p-6"
+            >
+              <div className="flex items-start justify-between gap-4">
+                <div>
+                  <p className={eyebrow}>Set once</p>
+                  <h2 id="profile-dialog-title" className="mt-1 text-[22px] font-bold leading-tight tracking-[-0.03em] text-ink">
+                    Your profile
+                  </h2>
+                  <p className="mt-1 text-[13px] leading-relaxed text-ink-2">
+                    Sex and height power the body-fat estimate in Progress. Enter them once — they
+                    sync across your devices like the rest of your data.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setEditingProfile(false)}
+                  aria-label="Close profile"
+                  className="-mr-1 -mt-1 flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-surface-2 text-ink-2 transition hover:bg-surface-3 hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                >
+                  <X className="h-[18px] w-[18px]" />
+                </button>
+              </div>
+              <div className="mt-5">
+                <ProfileForm
+                  profile={state.profile}
+                  unit={state.measurementUnit ?? 'cm'}
+                  onSave={saveProfile}
+                />
+              </div>
+              <button
+                type="button"
+                onClick={() => setEditingProfile(false)}
+                className="mt-5 w-full rounded-full bg-ink px-5 py-2.5 text-sm font-semibold text-canvas shadow-[0_10px_24px_-12px_rgba(0,0,0,0.5)] transition duration-200 hover:opacity-85 active:scale-[0.97] focus:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-surface"
+              >
+                Done
+              </button>
+            </div>
+          </div>
         </div>
       )}
 

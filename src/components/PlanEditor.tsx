@@ -18,7 +18,7 @@ import {
 import { CSS } from '@dnd-kit/utilities'
 import { Check, ChevronDown, GripVertical, Minus, Plus, Target } from 'lucide-react'
 import { EXERCISES, getExercise } from '../data/exercises'
-import { formatMetric, formatSets, parsePositiveDecimal, sanitizeDecimalInput, unitTitle } from '../lib/format'
+import { formatMetric, formatSets, parsePositiveDecimal, unitTitle } from '../lib/format'
 import {
   DEFAULT_REP_MAX,
   DEFAULT_REP_MIN,
@@ -232,16 +232,17 @@ function SortablePlanRow({
                   Min reps
                 </span>
                 <input
-                  type="text"
-                  inputMode="numeric"
+                  type="number"
+                  step="1"
+                  min="1"
+                  max="30"
                   autoComplete="off"
                   value={minDraft ?? String(target.repMin)}
                   aria-label={`Minimum reps for ${exercise.name}`}
                   onChange={(event) => {
-                    const digits = event.target.value.replace(/\D/g, '').slice(0, 2)
-                    setMinDraft(digits)
-                    const next = Number(digits)
-                    if (digits !== '' && Number.isFinite(next)) onChangeTarget({ repMin: next })
+                    setMinDraft(event.target.value)
+                    const next = Number(event.target.value)
+                    if (event.target.value !== '' && Number.isFinite(next)) onChangeTarget({ repMin: next })
                   }}
                   onBlur={() => setMinDraft(null)}
                   className="h-8 w-[58px] rounded-xl border border-line bg-surface px-2 text-center text-[13px] font-bold tabular-nums text-ink outline-none focus:border-ink/25 focus:ring-2 focus:ring-ink/10"
@@ -253,16 +254,17 @@ function SortablePlanRow({
                   Max reps
                 </span>
                 <input
-                  type="text"
-                  inputMode="numeric"
+                  type="number"
+                  step="1"
+                  min="1"
+                  max="30"
                   autoComplete="off"
                   value={maxDraft ?? String(target.repMax)}
                   aria-label={`Maximum reps for ${exercise.name}`}
                   onChange={(event) => {
-                    const digits = event.target.value.replace(/\D/g, '').slice(0, 2)
-                    setMaxDraft(digits)
-                    const next = Number(digits)
-                    if (digits !== '' && Number.isFinite(next)) onChangeTarget({ repMax: next })
+                    setMaxDraft(event.target.value)
+                    const next = Number(event.target.value)
+                    if (event.target.value !== '' && Number.isFinite(next)) onChangeTarget({ repMax: next })
                   }}
                   onBlur={() => setMaxDraft(null)}
                   className="h-8 w-[58px] rounded-xl border border-line bg-surface px-2 text-center text-[13px] font-bold tabular-nums text-ink outline-none focus:border-ink/25 focus:ring-2 focus:ring-ink/10"
@@ -276,15 +278,15 @@ function SortablePlanRow({
                   <span className="flex items-center gap-1">
                     <span className="text-xs font-semibold text-ink-3">+</span>
                     <input
-                      type="text"
-                      inputMode="decimal"
+                      type="number"
+                      step="0.1"
+                      min="0.1"
                       autoComplete="off"
                       value={incrementDraft ?? String(incrementValue)}
                       aria-label={`Weight increment for ${exercise.name} (kg)`}
                       onChange={(event) => {
-                        const cleaned = sanitizeDecimalInput(event.target.value)
-                        setIncrementDraft(cleaned)
-                        const parsed = parsePositiveDecimal(cleaned)
+                        setIncrementDraft(event.target.value)
+                        const parsed = parsePositiveDecimal(event.target.value)
                         if (parsed !== null) onChangeTarget({ increment: parsed })
                       }}
                       onBlur={() => setIncrementDraft(null)}

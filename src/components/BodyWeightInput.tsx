@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { formatMetric, parsePositiveDecimal, sanitizeDecimalInput } from '../lib/format'
+import { formatMetric, parsePositiveDecimal } from '../lib/format'
 
 interface BodyWeightInputProps {
   value?: number
@@ -34,8 +34,11 @@ export function BodyWeightInput({ value, onSave, ariaLabel }: BodyWeightInputPro
   return (
     <div className="relative">
       <input
+        type="number"
+        step="0.1"
+        min="0"
         value={draft}
-        onChange={(event) => setDraft(sanitizeDecimalInput(event.target.value))}
+        onChange={(event) => setDraft(event.target.value)}
         onFocus={(event) => event.currentTarget.select()}
         onBlur={commit}
         onKeyDown={(event) => {
@@ -44,7 +47,6 @@ export function BodyWeightInput({ value, onSave, ariaLabel }: BodyWeightInputPro
             event.currentTarget.blur()
           }
         }}
-        inputMode="decimal"
         autoComplete="off"
         placeholder="–"
         aria-label={ariaLabel}

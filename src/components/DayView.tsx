@@ -1,4 +1,4 @@
-import { CalendarDays, Check, ListChecks, Pencil, Scale, Sparkles } from 'lucide-react'
+import { CalendarDays, Check, ListChecks, Pencil, Sparkles } from 'lucide-react'
 import { getExercise, getExerciseName } from '../data/exercises'
 import { WEEKDAY_LONG, isToday } from '../lib/date'
 import { formatResult, formatSets, unitLabel, weightModeLabel } from '../lib/format'
@@ -6,7 +6,6 @@ import { buildDaySections, type EffectiveSection } from '../lib/plans'
 import { TYPE_META } from '../lib/typeMeta'
 import { eyebrow, primaryBtn, primaryBtnSm, secondaryBtnSm } from '../lib/ui'
 import type { DayPlan, DayTab, WorkoutLog } from '../types'
-import { BodyWeightInput } from './BodyWeightInput'
 import { TypeBadge } from './TypeBadge'
 
 interface DayViewProps {
@@ -14,8 +13,6 @@ interface DayViewProps {
   isWorkoutDay: boolean
   plans?: DayPlan[]
   log?: WorkoutLog
-  bodyWeight?: number
-  onSaveBodyWeight: (weight: number | null) => void
   onOpenDay: (date: Date, initialTab?: DayTab) => void
 }
 
@@ -24,35 +21,13 @@ export function DayView({
   isWorkoutDay,
   plans,
   log,
-  bodyWeight,
-  onSaveBodyWeight,
   onOpenDay,
 }: DayViewProps) {
   const sections = buildDaySections(plans, log)
   const today = isToday(date)
-  const bodyWeightCard = (
-    <div className="flex items-center justify-between gap-3 rounded-[24px] border border-line/70 bg-surface px-4 py-3 shadow-card sm:px-5 sm:py-3.5">
-      <div className="flex min-w-0 items-center gap-3">
-        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-[#ff6a1f]/10 text-[#d63a1f] dark:bg-[#ff8164]/10 dark:text-[#ff9a80]">
-          <Scale className="h-[18px] w-[18px]" strokeWidth={2.2} />
-        </span>
-        <div className="min-w-0">
-          <p className="truncate text-sm font-semibold tracking-[-0.01em] text-ink">Body weight</p>
-          <p className="truncate text-[11px] text-ink-3">Optional daily check-in · kg</p>
-        </div>
-      </div>
-      <BodyWeightInput
-        value={bodyWeight}
-        onSave={onSaveBodyWeight}
-        ariaLabel="Body weight for this day (kg)"
-      />
-    </div>
-  )
-
   if (!isWorkoutDay && sections.length === 0) {
     return (
       <div className="mx-auto max-w-3xl space-y-3.5">
-        {bodyWeightCard}
         <div className="rounded-[28px] border border-line/70 bg-surface px-6 py-14 text-center shadow-card">
           <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-[20px] bg-surface-2 text-ink-3">
             <CalendarDays className="h-6 w-6" />
@@ -81,7 +56,6 @@ export function DayView({
 
   return (
     <div className="mx-auto max-w-3xl space-y-3.5">
-      {bodyWeightCard}
       <div className="overflow-hidden rounded-[28px] border border-line/70 bg-surface shadow-card">
         <div
           className={`flex flex-wrap items-center justify-between gap-3 border-b border-line/70 px-4 py-4 sm:px-6 ${

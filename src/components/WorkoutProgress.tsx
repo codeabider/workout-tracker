@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from 'react'
-import { Activity, Scale, TrendingUp, Trophy } from 'lucide-react'
-import { formatMonthDay, parseISODate, toISO } from '../lib/date'
+import { Activity, TrendingUp, Trophy } from 'lucide-react'
+import { formatMonthDay, parseISODate } from '../lib/date'
 import {
   formatMetric,
   formatSets,
@@ -8,7 +8,6 @@ import {
   weightModeLabel,
 } from '../lib/format'
 import {
-  bodyWeightEntries,
   exerciseProgress,
   weeklyActivity,
   type ExerciseProgress,
@@ -16,13 +15,10 @@ import {
 import { personalRecords } from '../lib/progression'
 import { TYPE_META } from '../lib/typeMeta'
 import type { WorkoutLog } from '../types'
-import { BodyWeightInput } from './BodyWeightInput'
 import { LineTrendChart, WeeklyActivityChart, type TrendPoint } from './ProgressCharts'
 
-interface ProgressViewProps {
-  bodyWeights: Record<string, number>
+interface WorkoutProgressProps {
   logs: Record<string, WorkoutLog>
-  onSaveBodyWeight: (iso: string, weight: number | null) => void
 }
 
 const CARD_CLASS =
@@ -60,34 +56,16 @@ function Stat({ label, value, hint }: { label: string; value: string; hint?: str
   )
 }
 
-export function ProgressView({ bodyWeights, logs, onSaveBodyWeight }: ProgressViewProps) {
+export function WorkoutProgress({ logs }: WorkoutProgressProps) {
   const [today] = useState(() => new Date())
-  const todayIso = toISO(today)
-  const entries = bodyWeightEntries(bodyWeights)
   const exercises = exerciseProgress(logs)
   const weeks = weeklyActivity(logs, today, 8)
   const records = personalRecords(logs)
   const [selectedId, setSelectedId] = useState(() => defaultExerciseId(exercises))
 
   const selected = exercises.find((exercise) => exercise.exerciseId === selectedId) ?? exercises[0]
-  const latestWeight = entries[entries.length - 1]
-  const firstWeight = entries[0]
-  const latestDelta =
-    latestWeight && firstWeight
-      ? Math.round((latestWeight.weight - firstWeight.weight) * 100) / 100
-      : 0
-  const firstWeightDate = firstWeight ? parseISODate(firstWeight.date) : null
   const hasAnyActivity = weeks.some((week) => week.total > 0)
   const currentWeek = weeks[weeks.length - 1]
-
-  const bodyPoints: TrendPoint[] = entries.map((entry) => {
-    const date = parseISODate(entry.date)
-    return {
-      date: entry.date,
-      value: entry.weight,
-      tooltip: `${date ? formatMonthDay(date) : entry.date}: ${formatMetric(entry.weight)} kg`,
-    }
-  })
 
   const selectedSessions = selected?.sessions ?? []
   const weightedSessions = selected?.weightMode
@@ -131,81 +109,6 @@ export function ProgressView({ bodyWeights, logs, onSaveBodyWeight }: ProgressVi
 
   return (
     <div className="grid gap-4 sm:gap-5 lg:grid-cols-2">
-      <section className={CARD_CLASS} aria-labelledby="progress-body-weight-title">
-        <div className="flex flex-wrap items-center gap-3">
-          <div className="flex items-center gap-3">
-            <span className="brand-gradient flex h-10 w-10 shrink-0 items-center justify-center rounded-[14px] text-white shadow-[0_10px_20px_-10px_rgba(255,90,31,0.75)]">
-              <Scale className="h-5 w-5" strokeWidth={2.2} />
-            </span>
-            <div>
-              <h2
-                id="progress-body-weight-title"
-                className="text-[17px] font-bold tracking-[-0.02em] text-ink"
-              >
-                Body weight
-              </h2>
-              <p className="text-xs text-ink-3">Daily check-in in kilograms</p>
-            </div>
-          </div>
-          <div className="ml-auto flex items-center gap-2">
-            <span className="text-[10px] font-bold uppercase tracking-[0.14em] text-ink-3">
-              Today
-            </span>
-            <BodyWeightInput
-              value={bodyWeights[todayIso]}
-              onSave={(weight) => onSaveBodyWeight(todayIso, weight)}
-              ariaLabel="Today's body weight (kg)"
-            />
-          </div>
-        </div>
-
-        {latestWeight ? (
-          <>
-            <div className="mt-6 flex flex-wrap items-end justify-between gap-3">
-              <div>
-                <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-ink-3">
-                  Latest
-                </p>
-                <p
-                  className="mt-1.5 flex items-baseline gap-1.5 text-[40px] font-bold leading-none tracking-[-0.04em] tabular-nums text-ink sm:text-[44px]"
-                  data-testid="latest-body-weight"
-                >
-                  {formatMetric(latestWeight.weight)}
-                  <span className="text-[15px] font-semibold tracking-normal text-ink-3">kg</span>
-                </p>
-                <p className="mt-2 text-xs font-medium text-ink-3">
-                  {(() => {
-                    const date = parseISODate(latestWeight.date)
-                    return date ? formatMonthDay(date) : latestWeight.date
-                  })()}
-                </p>
-              </div>
-              {entries.length > 1 && (
-                <p
-                  className="rounded-full bg-surface-2 px-3 py-1.5 text-xs font-semibold tabular-nums text-ink-2"
-                  data-testid="body-weight-change"
-                >
-                  {latestDelta === 0
-                    ? `No change since ${firstWeightDate ? formatMonthDay(firstWeightDate) : firstWeight.date}`
-                    : `${latestDelta > 0 ? '+' : ''}${formatMetric(latestDelta)} kg since ${firstWeightDate ? formatMonthDay(firstWeightDate) : firstWeight.date}`}
-                </p>
-              )}
-            </div>
-            <div className="mt-5">
-              <LineTrendChart
-                points={bodyPoints}
-                colorClass="text-[#ff375f] dark:text-[#ff6b8a]"
-                ariaLabel={`Body weight trend in kilograms: ${bodyPoints.map((point) => point.tooltip).join(', ')}`}
-              />
-            </div>
-          </>
-        ) : (
-          <EmptyState>
-            Log today's weight above or add it when saving a workout to start your trend.
-          </EmptyState>
-        )}
-      </section>
-
       <section className={CARD_CLASS} aria-labelledby="progress-exercise-title">
         <div className="flex items-start gap-3">
           <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[14px] bg-amber-500/10 text-amber-600 dark:bg-amber-400/10 dark:text-amber-400">

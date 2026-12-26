@@ -5,7 +5,6 @@ import {
   Pencil,
   Plus,
   RotateCcw,
-  Scale,
   Sparkles,
   Trash2,
   X,
@@ -16,7 +15,6 @@ import {
   formatMetric,
   formatSets,
   parsePositiveDecimal,
-  sanitizeDecimalInput,
   unitLabel,
   weightModeLabel,
 } from '../lib/format'
@@ -39,7 +37,6 @@ import type {
   PlanItem,
   WorkoutLog,
 } from '../types'
-import { BodyWeightInput } from './BodyWeightInput'
 import { PlanEditor } from './PlanEditor'
 
 interface DayModalProps {
@@ -49,13 +46,11 @@ interface DayModalProps {
   plans: DayPlan[]
   logs: Record<string, WorkoutLog>
   log?: WorkoutLog
-  bodyWeight?: number
   onSavePlan: (type: DayType, items: PlanItem[]) => void
   onAddPlanType: (type: DayType) => void
   onRemovePlanType: (type: DayType) => void
   onSaveLogSection: (section: LogSection) => void
   onDeleteLogSection: (type: DayType) => void
-  onSaveBodyWeight: (weight: number | null) => void
   onClose: () => void
 }
 
@@ -76,13 +71,11 @@ export function DayModal({
   plans,
   logs,
   log,
-  bodyWeight,
   onSavePlan,
   onAddPlanType,
   onRemovePlanType,
   onSaveLogSection,
   onDeleteLogSection,
-  onSaveBodyWeight,
   onClose,
 }: DayModalProps) {
   const sections = buildDaySections(plans, log)
@@ -330,23 +323,6 @@ export function DayModal({
         )}
 
         <div className="flex-1 overflow-y-auto px-5 pb-6 pt-2 sm:px-7 sm:pb-7">
-          <div className="mb-4 flex items-center justify-between gap-3 rounded-[20px] border border-line/70 bg-surface px-4 py-3">
-            <div className="flex min-w-0 items-center gap-2.5">
-              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#ff6a1f]/10 text-[#d63a1f] dark:bg-[#ff8164]/10 dark:text-[#ff9a80]">
-                <Scale className="h-4 w-4" strokeWidth={2.2} />
-              </span>
-              <div className="min-w-0">
-                <p className="text-[13px] font-semibold text-ink">Body weight</p>
-                <p className="text-[11px] text-ink-3">Optional daily check-in (kg)</p>
-              </div>
-            </div>
-            <BodyWeightInput
-              value={bodyWeight}
-              onSave={onSaveBodyWeight}
-              ariaLabel="Body weight (kg)"
-            />
-          </div>
-
           {showTrack ? (
             activeType && activeSection && activeSection.items.length > 0 ? (
               <TrackPanel
@@ -598,19 +574,17 @@ function TrackPanel({
   }
 
   function updateValue(exerciseId: string, setIndex: number, raw: string) {
-    const digits = raw.replace(/\D/g, '').slice(0, 4)
     setValues((prev) => {
       const nextCells = [...(prev[exerciseId] ?? [])]
-      nextCells[setIndex] = digits
+      nextCells[setIndex] = raw
       return { ...prev, [exerciseId]: nextCells }
     })
   }
 
   function updateWeight(exerciseId: string, setIndex: number, raw: string) {
-    const cleaned = sanitizeDecimalInput(raw)
     setWeights((prev) => {
       const nextCells = [...(prev[exerciseId] ?? [])]
-      nextCells[setIndex] = cleaned
+      nextCells[setIndex] = raw
       return { ...prev, [exerciseId]: nextCells }
     })
   }
@@ -771,11 +745,13 @@ function TrackPanel({
                         )}
                       </div>
                       <input
+                        type="number"
+                        step="1"
+                        min="0"
                         value={reps}
                         onChange={(event) =>
                           updateValue(item.exerciseId, column, event.target.value)
                         }
-                        inputMode="numeric"
                         autoComplete="off"
                         placeholder={ghostReps ?? '–'}
                         aria-label={`${name} set ${column + 1}`}
@@ -784,11 +760,13 @@ function TrackPanel({
                       {weightMode && (
                         <div className="relative mt-1">
                           <input
+                            type="number"
+                            step="0.1"
+                            min="0"
                             value={weight}
                             onChange={(event) =>
                               updateWeight(item.exerciseId, column, event.target.value)
                             }
-                            inputMode="decimal"
                             autoComplete="off"
                             placeholder={ghostWeight ?? '–'}
                             aria-label={`${name} set ${column + 1} weight (kg)`}
