@@ -1,0 +1,126 @@
+# Plan — Workout Tracker UI/UX + metrics refresh
+
+## Goal
+
+Bring the same level of polish and coaching value that workout-buddy received
+to workout-tracker: richer Day / Week / Month / Year calendars, a stronger
+Progress view with meaningful training metrics, and clear in-app form
+descriptions for every exercise — without changing storage keys, breaking
+existing data, or requiring new services.
+
+Requested 2026-12-29: "workout-tracker could use some of the same UI/UX
+enhancements. in calendar day/week/month/year view, progress, metrics, form
+description, etc." Work stays on the local branch
+`agent/ui-ux-metrics-refresh`; nothing is pushed to `main`.
+
+## Stack (existing, unchanged)
+
+React 19 + TypeScript 7 + Vite 8 + Tailwind CSS v4, lucide-react, @dnd-kit.
+Local-first `localStorage` (`workout-tracker:v1`) with optional Supabase sync.
+`project-tech.md` is the deep architecture reference; `KNOWLEDGE.md` is the
+working summary for this refresh.
+
+## Non-goals / constraints
+
+- Keep `workout-tracker:v1` schema and keys compatible; any new preference
+  would be additive and optional. No backend or paid service changes.
+- Do not rewrite auth/sync. Pure domain logic stays in `src/lib/*`; components
+  render.
+- Don't break existing features: one-off plans/logs, unified Workout|Body
+  cards, body-fat method preference, imports, mobile header menu.
+- No dependency unless it buys measurable verification value (Vitest is the
+  only planned addition).
+
+## Milestones
+
+### R0 Docs scaffold + handoff — done
+Create `PLAN.md`, `KNOWLEDGE.md`, `MODEL_HANDOFF.md`; keep existing
+`progress.md` as the progress document (the project's established filename).
+Branch off `main` at `6d30c02`; commit only locally.
+Acceptance: four docs exist and agree with `git log`/`git status`.
+
+### R1 Test foundation + metrics core — planned
+Add Vitest (`npm test`) and `src/lib/metrics.ts`: working-set rules (value > 0),
+volume load (weight × reps; per-hand weights count both hands), Epley estimated
+1RM, per-result / per-log / per-range summaries, plan completion, and
+strength sets by primary muscle area. Extend `exerciseProgress` sessions with
+`best1RM` and fix empty exercises leaking into the selector.
+Acceptance: unit tests cover the maths, per-hand doubling, zero/invalid inputs,
+period bounds, plan completion; lint + tsc + build green.
+
+### R2 Exercise form guides (data + tests) — planned
+`src/data/exerciseGuides.ts`: PT-written guide for all 29 exercises (why,
+equipment, primary area, setup, execution steps, clean-form standard, common
+mistakes, breathing). `guides.test.ts` enforces complete coverage, non-empty
+sections and no camera wording.
+Acceptance: 29/29 guides; tests fail if a new exercise is added without one.
+
+### R3 Form guides in the UI — planned
+Shared `ExerciseGuideDialog` (Escape close, focus handling, accessible name)
+plus a reusable `ExerciseGuideButton`. Surfaced from:
+PlanEditor (selected + available rows), DayModal TrackPanel, DayView completed
+and planned rows, WorkoutProgress exercise card.
+Acceptance: open/close via mouse + keyboard, guide content renders for all
+exercises, smoke/a11y checks pass.
+
+### R4 Calendar summaries — Day / Week / Month / Year — planned
+Shared `MetricGrid`/metric cards and `periodSummary` helpers.
+- Week: workouts logged, active days, volume lifted, body check-ins.
+- Month: same four with plan-completion hint; body delta hint.
+- Year: same four plus 12-month activity chart (sessions by type per month).
+- Day: session digest (sets, volume, reps/time, completed exercises) and
+  per-exercise set details; planned-only digest when not yet logged.
+Acceptance: seeded states render correctly in dark/light and 390/1440 px with
+no horizontal overflow; hidden when the period has nothing? (Summaries render
+zeros with useful hints when empty.)
+
+### R5 Progress: volume, estimated 1RM, muscle balance — planned
+- Volume load card with range total + bucketed bars.
+- Exercise progress toggle Top set / Est. 1RM for weighted exercises.
+- Strength sets by primary muscle area for the range.
+Acceptance: tests cover helpers; live page switches charts; empty states for
+no weighted volume / no strength sets.
+
+### R6 Correctness + accessibility polish — planned
+Fix verified items from `progress.md` Open Bugs that affect trust in the new
+metrics: first-session PR toast, stale PR baseline on edit, zero/weight-only
+saves, empty-exercise leak (R1), ghost-weight fallback for extra sets.
+Dialog focus trap / initial focus / focus restore for DayModal, guide dialog
+and header dialogs; Escape closes profile/schedule dialogs.
+Acceptance: targeted unit tests + headless smoke; no regressions in a11y audit.
+
+### R7 Verification + final docs — planned
+Full headless Chrome pass at 1440 / 768 / 390 px in dark and light: guide
+dialog, calendar summaries, year chart, progress toggles, new metrics, mobile
+overflow, console errors, a11y audit. Sync `progress.md`, `KNOWLEDGE.md`,
+`MODEL_HANDOFF.md`, `README.md` (features). Commit locally; no push.
+Acceptance: lint/tsc/build/test green, working tree clean, handoff accurate.
+
+## Risks
+
+- Volume semantics (per-hand dumbbells ×2) must be explained in the UI so the
+  number is not mistaken for a different convention.
+- Estimated 1RM is a formula estimate, not a tested max — label it clearly and
+  keep it off by default.
+- Calendar views are dense on 390 px; new summary strips/charts must not
+  introduce horizontal scrolling or push the day grid too far down.
+- `progress.md` is large; append changelog entries and update the top
+  "Last updated"/verification line without deleting history.
+- Adding Vitest changes `package.json`/lockfile; keep it a devDependency only.
+
+## Commands
+
+```bash
+npm run dev
+npm run lint
+npx tsc -b --noEmit
+npm test
+npm run build
+```
+
+## Backlog (not in this pass unless time allows)
+
+- Rest timer / RPE / notes, lb↔kg toggle, custom exercises, copy-plan-between-days.
+- Replace remaining `window.confirm` prompts with inline confirmation.
+- PWA manifest/service worker.
+- Sync conflict handling beyond last-write-wins.
