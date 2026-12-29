@@ -11,8 +11,7 @@
 
 ## Current task
 
-Milestone R0 complete. Next: **R1 — test foundation + metrics core** in
-`PLAN.md`.
+Milestones R0–R1 complete. Next: **R2 — exercise form guides (data + tests)**.
 
 ## Next task (R1)
 

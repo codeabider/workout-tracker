@@ -39,7 +39,7 @@ Create `PLAN.md`, `KNOWLEDGE.md`, `MODEL_HANDOFF.md`; keep existing
 Branch off `main` at `6d30c02`; commit only locally.
 Acceptance: four docs exist and agree with `git log`/`git status`.
 
-### R1 Test foundation + metrics core — planned
+### R1 Test foundation + metrics core — done
 Add Vitest (`npm test`) and `src/lib/metrics.ts`: working-set rules (value > 0),
 volume load (weight × reps; per-hand weights count both hands), Epley estimated
 1RM, per-result / per-log / per-range summaries, plan completion, and

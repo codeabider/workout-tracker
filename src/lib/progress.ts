@@ -13,6 +13,7 @@ import {
   toISO,
 } from './date'
 import { DAY_TYPES } from './dayTypes'
+import { resultMetrics } from './metrics'
 import { historyRangeBounds, type HistoryRange } from './range'
 
 export interface BodyWeightEntry {
@@ -25,6 +26,7 @@ export interface ExerciseSession {
   sets: number
   total: number
   topWeight: number | null
+  best1RM: number | null
 }
 
 export interface ExerciseProgress {
@@ -78,23 +80,19 @@ export function bodyWeightEntries(
     .sort((a, b) => a.date.localeCompare(b.date))
 }
 
-function sessionFromResult(date: string, result: WorkoutLog['sections'][number]['results'][number]): ExerciseSession | null {
-  let sets = 0
-  let total = 0
-  let topWeight: number | null = null
-
-  result.values.forEach((value, index) => {
-    if (typeof value !== 'number' || !Number.isFinite(value) || value < 0) return
-    sets += 1
-    total += value
-    const weight = result.weights?.[index]
-    if (typeof weight === 'number' && Number.isFinite(weight) && weight > 0) {
-      topWeight = topWeight === null ? weight : Math.max(topWeight, weight)
-    }
-  })
-
-  if (sets === 0) return null
-  return { date, sets, total, topWeight }
+function sessionFromResult(
+  date: string,
+  result: WorkoutLog['sections'][number]['results'][number],
+): ExerciseSession | null {
+  const metrics = resultMetrics(result)
+  if (metrics.sets === 0) return null
+  return {
+    date,
+    sets: metrics.sets,
+    total: metrics.total,
+    topWeight: metrics.topWeight,
+    best1RM: metrics.best1RM,
+  }
 }
 
 export function exerciseProgress(
@@ -108,6 +106,9 @@ export function exerciseProgress(
     const log = logs[date]
     for (const section of log.sections) {
       for (const result of section.results) {
+        const session = sessionFromResult(date, result)
+        if (!session) continue
+
         const definition = getExercise(result.exerciseId)
         const existing = byExercise.get(result.exerciseId)
         const entry: ExerciseProgress =
@@ -122,9 +123,6 @@ export function exerciseProgress(
           }
         if (!existing) byExercise.set(result.exerciseId, entry)
 
-        const session = sessionFromResult(date, result)
-        if (!session) continue
-
         const last = entry.sessions[entry.sessions.length - 1]
         if (last && last.date === date) {
           last.sets += session.sets
@@ -132,6 +130,10 @@ export function exerciseProgress(
           if (session.topWeight !== null) {
             last.topWeight =
               last.topWeight === null ? session.topWeight : Math.max(last.topWeight, session.topWeight)
+          }
+          if (session.best1RM !== null) {
+            last.best1RM =
+              last.best1RM === null ? session.best1RM : Math.max(last.best1RM, session.best1RM)
           }
         } else {
           entry.sessions.push(session)
