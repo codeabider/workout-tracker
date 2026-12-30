@@ -899,6 +899,7 @@ function TrackPanel({
                         onChange={(event) =>
                           updateValue(item.exerciseId, column, event.target.value)
                         }
+                        onBlur={save}
                         autoComplete="off"
                         placeholder={ghostReps ?? '–'}
                         aria-label={`${name} set ${column + 1}`}
