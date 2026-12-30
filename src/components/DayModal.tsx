@@ -1,3 +1,4 @@
+import './DayModal.css'
 import { useEffect, useMemo, useState } from 'react'
 import {
   Check,
@@ -43,6 +44,7 @@ import type {
 import { BodyDayView } from './BodyDayView'
 import { PlanEditor } from './PlanEditor'
 import { SectionTabs, type TrackerSection } from './SectionTabs'
+import { EXERCISE_GUIDES } from '../data/exerciseGuides'
 
 interface DayModalProps {
   date: Date
@@ -832,6 +834,49 @@ function TrackPanel({
                   Last logged {previousDateLabel}
                 </p>
               )}
+
+              <div className='panel-block'>
+                <details className='fold guide-fold'>
+                  <summary className='eyebrow'>Form guide · how to do it right</summary>
+                  <div className='guide'>
+                    <p className='guide-why'>
+                      {EXERCISE_GUIDES[item.exerciseId].why}
+                    </p>
+                    <div className='guide-step'>
+                      <span className='eyebrow'>Setup</span>
+                      <p>{EXERCISE_GUIDES[item.exerciseId].setup}</p>
+                    </div>
+                    <div className='guide-step'>
+                      <span className='eyebrow'>How to perform</span>
+                      <ol className='guide-steps'>
+                        {EXERCISE_GUIDES[item.exerciseId].steps.map(
+                          (st) => (
+                            <li>{st}</li>
+                          ),
+                        )}
+                      </ol>
+                    </div>
+                    <div className='guide-step'>
+                      <span className='eyebrow'>Clean-form standard</span>
+                      <p>{EXERCISE_GUIDES[item.exerciseId].standard}</p>
+                    </div>
+                    <div className='guide-step'>
+                      <span className='eyebrow'>Common mistakes</span>
+                      <ul className='guide-mistakes'>
+                        {EXERCISE_GUIDES[item.exerciseId].mistakes.map(
+                          (mis) => (
+                            <li>{mis}</li>
+                          ),
+                        )}
+                      </ul>
+                    </div>
+                    <p className='guide-breath'>
+                      <strong>Breathing:</strong>{' '}
+                      {EXERCISE_GUIDES[item.exerciseId].breathing}
+                    </p>
+                  </div>
+                </details>
+              </div>
 
               {suggestedWeight !== null && (
                 <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[#ff6a1f]/20 bg-[#ff6a1f]/8 px-3 py-2">
