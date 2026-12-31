@@ -100,7 +100,7 @@ function ExerciseToggle({ exercise, selected, onToggle }: ExerciseToggleProps) {
       <span
         className={`flex h-[22px] w-[22px] shrink-0 items-center justify-center rounded-[8px] border-2 transition duration-200 ${
           selected
-            ? 'border-ink bg-ink text-canvas'
+            ? 'border-accent bg-accent text-on-accent'
             : 'border-line-strong bg-surface text-ink-4'
         }`}
       >

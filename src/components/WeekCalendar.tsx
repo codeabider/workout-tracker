@@ -278,7 +278,7 @@ function DayColumn({
           <span className="min-w-0 text-[13px] font-semibold leading-tight tracking-[-0.01em] text-ink transition-colors group-hover:text-accent">
             {hint}
           </span>
-          <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-surface-2 text-ink-2 transition duration-200 group-hover:bg-ink group-hover:text-canvas">
+          <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-surface-2 text-ink-2 transition duration-200 group-hover:bg-accent group-hover:text-on-accent">
             <ArrowRight className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5" />
           </span>
         </div>

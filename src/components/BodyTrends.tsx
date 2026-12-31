@@ -356,7 +356,7 @@ export function BodyTrends({
                   onClick={() => setCompositionMetric(option.id)}
                   className={`rounded-full px-2.5 py-1.5 text-[11px] font-semibold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
                     compositionMetric === option.id
-                      ? 'bg-ink text-canvas shadow-sm'
+                      ? 'bg-accent text-on-accent shadow-sm'
                       : 'text-ink-2 hover:bg-surface/70 hover:text-ink'
                   }`}
                 >
@@ -476,7 +476,7 @@ export function BodyTrends({
                       aria-pressed={bodyFatMethod === method}
                       onClick={() => onChangeBodyFatMethod(method)}
                       className={`rounded-full px-3 py-1.5 text-xs font-bold capitalize transition focus:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
-                        bodyFatMethod === method ? 'bg-ink text-canvas shadow-card' : 'text-ink-2 hover:text-ink'
+                        bodyFatMethod === method ? 'bg-accent text-on-accent shadow-card' : 'text-ink-2 hover:text-ink'
                       }`}
                     >
                       {method === 'navy' ? 'Navy' : 'BMI'}

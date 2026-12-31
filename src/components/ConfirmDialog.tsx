@@ -15,8 +15,8 @@ interface ConfirmDialogProps {
 }
 
 const confirmBase = `inline-flex items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold shadow-[0_10px_24px_-12px_rgba(0,0,0,0.5)] transition duration-200 active:scale-[0.97] ${focusRing}`
-const confirmDangerBtn = `${confirmBase} bg-danger text-white hover:bg-danger-strong`
-const confirmPrimaryBtn = `${confirmBase} bg-ink text-canvas hover:opacity-85`
+const confirmDangerBtn = `${confirmBase} bg-danger text-on-danger hover:bg-danger-strong`
+const confirmPrimaryBtn = `${confirmBase} bg-accent text-on-accent hover:opacity-85`
 
 /** In-app replacement for `window.confirm`: alertdialog with focus trap and safe initial focus. */
 export function ConfirmDialog({
@@ -35,7 +35,7 @@ export function ConfirmDialog({
   return createPortal(
     <div className="fixed inset-0 z-[80] overflow-y-auto">
       <div
-        className="anim-fade-in fixed inset-0 bg-black/50 dark:bg-black/75"
+        className="anim-fade-in fixed inset-0 bg-scrim"
         onClick={onCancel}
         aria-hidden="true"
       />
@@ -55,7 +55,7 @@ export function ConfirmDialog({
         >
           <div className="flex items-start gap-3">
             {tone === 'danger' && (
-              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[14px] bg-data-weight/10 text-data-weight">
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[14px] bg-danger/10 text-danger">
                 <AlertTriangle className="h-5 w-5" strokeWidth={2.2} aria-hidden="true" />
               </span>
             )}

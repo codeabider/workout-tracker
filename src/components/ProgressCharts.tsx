@@ -638,7 +638,7 @@ export function WeekdayActivityChart({ days }: WeekdayActivityChartProps) {
                       ? 'bg-surface-2'
                       : day.count === max
                         ? 'brand-gradient'
-                        : 'bg-ink/20 dark:bg-white/15'
+                        : 'bg-ink/20 dark:bg-ink/15'
                   }`}
                   style={{ height: day.count > 0 ? `${heightPercent}%` : '3px' }}
                 />

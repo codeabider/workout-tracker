@@ -16,7 +16,7 @@ interface TypeMeta {
   cellTint: string
 }
 
-/** Pastel type palette: soft pastel fills, AA-contrast ink for text and marks. */
+/** Butter & Plum type palette: pastel fills, AA-contrast ink for text, mid-tone chart dots. */
 export const TYPE_META: Record<DayType, TypeMeta> = {
   strength: {
     label: 'Strength',

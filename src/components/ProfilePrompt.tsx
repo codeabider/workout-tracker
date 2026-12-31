@@ -33,7 +33,7 @@ export function ProfilePrompt({ profile, unit, onSave, onSkip }: ProfilePromptPr
   return (
     <div className="fixed inset-0 z-[60] overflow-y-auto">
       <div
-        className="anim-fade-in fixed inset-0 bg-black/50 dark:bg-black/75"
+        className="anim-fade-in fixed inset-0 bg-scrim"
         onClick={onSkip}
         aria-hidden="true"
       />

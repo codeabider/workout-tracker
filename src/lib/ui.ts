@@ -3,9 +3,9 @@ const focus =
 
 export const focusRing = focus
 
-export const primaryBtn = `inline-flex items-center justify-center gap-2 rounded-full bg-ink px-5 py-2.5 text-sm font-semibold tracking-[-0.01em] text-canvas shadow-[0_10px_24px_-12px_rgba(0,0,0,0.5)] transition duration-200 hover:opacity-85 active:scale-[0.97] ${focus} disabled:pointer-events-none disabled:opacity-35 disabled:shadow-none`
+export const primaryBtn = `inline-flex items-center justify-center gap-2 rounded-full bg-accent px-5 py-2.5 text-sm font-semibold tracking-[-0.01em] text-on-accent shadow-[0_10px_24px_-12px_rgba(0,0,0,0.5)] transition duration-200 hover:opacity-85 active:scale-[0.97] ${focus} disabled:pointer-events-none disabled:opacity-35 disabled:shadow-none`
 
-export const primaryBtnSm = `inline-flex items-center justify-center gap-1.5 rounded-full bg-ink px-4 py-2 text-sm font-semibold tracking-[-0.01em] text-canvas shadow-[0_8px_18px_-10px_rgba(0,0,0,0.5)] transition duration-200 hover:opacity-85 active:scale-[0.97] ${focus} disabled:pointer-events-none disabled:opacity-35 disabled:shadow-none`
+export const primaryBtnSm = `inline-flex items-center justify-center gap-1.5 rounded-full bg-accent px-4 py-2 text-sm font-semibold tracking-[-0.01em] text-on-accent shadow-[0_8px_18px_-10px_rgba(0,0,0,0.5)] transition duration-200 hover:opacity-85 active:scale-[0.97] ${focus} disabled:pointer-events-none disabled:opacity-35 disabled:shadow-none`
 
 export const secondaryBtn = `inline-flex items-center justify-center gap-2 rounded-full bg-surface-2 px-5 py-2.5 text-sm font-semibold text-ink transition duration-200 hover:bg-surface-3 active:scale-[0.97] ${focus} disabled:pointer-events-none disabled:opacity-40`
 
@@ -18,7 +18,7 @@ export const chipBtnSm = `inline-flex h-10 items-center justify-center gap-1.5 r
 
 export const iconBtn = `inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-line bg-surface text-ink-2 shadow-card transition duration-200 hover:bg-surface-2 hover:text-ink active:scale-95 ${focus} disabled:pointer-events-none disabled:opacity-40`
 
-export const dangerBtn = `inline-flex items-center justify-center gap-1.5 rounded-full px-3.5 py-2 text-sm font-semibold text-rose-600 transition duration-200 hover:bg-rose-500/10 active:scale-[0.97] focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-400 focus-visible:ring-offset-2 focus-visible:ring-offset-canvas dark:text-rose-400`
+export const dangerBtn = `inline-flex items-center justify-center gap-1.5 rounded-full px-3.5 py-2 text-sm font-semibold text-danger transition duration-200 hover:bg-danger/10 active:scale-[0.97] focus:outline-none focus-visible:ring-2 focus-visible:ring-danger focus-visible:ring-offset-2 focus-visible:ring-offset-canvas`
 
 /** Large grouped card. */
 export const card = 'rounded-[28px] border border-line/70 bg-surface shadow-card'

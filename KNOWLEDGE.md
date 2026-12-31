@@ -82,7 +82,7 @@ range, so they are testable and sync automatically.
   standalone guide dialog/button in the current code — the R3 dialog plan was not
   built.
 
-## Palette + typography (2026-12-31 — pastel dawn + Barlow)
+## Palette + typography (2026-12-31 — Butter & Plum + Barlow)
 
 - **Fonts**: self-hosted in `src/assets/fonts/` (fetched with the impeccable
   `font-fetch` helper): Barlow 400/500/600/700 for UI/body (`font-sans`,
@@ -92,18 +92,46 @@ range, so they are testable and sync automatically.
   dialog titles, card titles, KPI/stat values, Week day numbers, big
   weight/BF/measurement readouts, donut centre. Body/labels stay Barlow.
   `tabular-nums` is supported by both families (verified in DOM).
-- **Colour roles**: `--ink*`, `--accent`, `--on-brand`, `--data-*`, `--chart-*`,
-  `--pastel-*`, `--danger*`. Use `data-*` (AA ink) for coloured text/icons and
-  delta chips; `chart-*` (soft pastel mid-tones in light, pastel in dark, ≥3:1
-  on surface) for chart strokes, donut segments and type/body dots;
-  `pastel-*` as backgrounds/badges with opacity utilities (`bg-pastel-strength/30`).
-  Light theme: `#f6f2fb` canvas, white cards, plum ink; dark theme: `#100e17`
-  canvas, `#191623` surface, pastel inks. Brand gradient is pastel peach →
-  petal → lilac with dark `text-on-brand` ink.
-- Avoid Tailwind palette colour classes (`amber-500`, `emerald-600`, …) in components
-  — use the tokens above (only the Google OAuth logo keeps brand hex colours).
-- `index.html` inline theme bootstrap uses the canvas colours `#f6f2fb` /
-  `#100e17`; keep in sync if `--canvas` changes.
+- **World**: portfolio-inspired **Butter & Plum**, with pink/rose removed on
+  request. Butter-cream paper + deep plum in the day theme; aubergine +
+  butter-gold actions at night; butter/peach/lilac pastel brand gradient;
+  coral, teal, sky, mint, sand and lilac category tones (weight is sand/amber,
+  never pink).
+- **Light theme** (`:root`): `--canvas #fbf4dc`, `--surface #fff9ea`,
+  `--surface-2 #fbf2da`, `--surface-3 #f3e6c6`; inks `#3b1e45 / #553360 /
+  #6e5478 / #776080`; lines `#e8dcc6 / #cfbea3`; `--accent #4a2255` with
+  `--on-accent #fff8e6`; brand gradient `#fbe9b0 → #ffd9c2 → #dcd2f5` with
+  `--on-brand #3b1e45`; data inks `#ae4532 (strength), #2f6796 (cardio),
+  #1f7466 (recovery), #8a5a12 (weight), #6b4b9c (bodyfat), #405c9c (bmi),
+  #177377 (measure)`; chart hues `#c9644a/#4f88bb/#348d78/#b07620/#9276cf/
+  #5f83cc/#2e9093`; pastel fills `#ffd9c2/#c2e4f2/#c9ecd8/#f5ddb0/#dcd2f5/
+  #cfdcf6/#c5ebe3` plus `--pastel-butter #fbe9b0`; danger `#a63a3a` /
+  `#852d2d` with `--on-danger #fff8e6`; scrim `rgb(59 30 69 / .55)`.
+- **Dark theme** (`.dark`): `--canvas #1d1329`, `--surface #2a1d3d`,
+  `--surface-2 #332547`, `--surface-3 #40305a`; lines `#443353 / #5e4a6c`;
+  cream inks `#fbf2e2 / #e3d3e6 / #bdaac9 / #b29dbf`; `--accent #f6ce8e`
+  (butter gold) with `--on-accent #2a1630`; brand gradient `#efd291 → #f0b79e
+  → #b4a6ea` with `--on-brand #2a1630`; data/chart inks `#f29a82/#9cc7e4/
+  #9bd3be/#efd291/#c3b0f0/#a8c4f0/#86d9d2`; danger `#ff9b98` / `#ffb3ad` with
+  `--on-danger #2a1630`; scrim `rgb(12 7 20 / .86)`. **Pastel fills are
+  overridden in dark** to deep muted tints (`#5c3b33/#31485e/#2f4f49/#574a2c/
+  #443b61/#364866/#2e5050/#584826`) so `/30–/80` chips keep AA text contrast.
+- **Roles**: use `data-*` for coloured text/icons and delta chips; `chart-*`
+  for chart strokes, donut segments and dots (≥3:1 on light surface);
+  `pastel-*` as backgrounds/badges with opacity utilities (`bg-pastel-strength/30`);
+  `bg-accent text-on-accent` for primary buttons and selected tabs/segmented
+  controls (plum day, butter-gold night); `bg-scrim` for modal overlays;
+  `text-danger` / `bg-danger` + `text-on-danger` for destructive actions.
+  `--ambient-a/b/c` (peach/lilac/mint day, gold/violet/teal night) feed
+  `AmbientBackdrop`; `--selection` styles `::selection`. `--shadow-brand` and
+  `--elev-*` are plum-tinted in light.
+- No pink/rose/magenta tokens or Tailwind palette colour classes in components
+  (`amber-500`, `emerald-600`, `rose-*` are out — only the Google OAuth logo
+  keeps brand hex colours). `favicon.svg` is plum `#4a2255` with cream
+  `#fff8e6` dumbbell.
+- `index.html` theme-color meta and inline theme bootstrap use the canvas
+  colours `#fbf4dc` (light) / `#1d1329` (dark); keep in sync if `--canvas`
+  changes. Theme localStorage key and dark-by-default behaviour are unchanged.
 
 ## Demo mode + lazy Supabase client (2026-12-31)
 
@@ -143,7 +171,7 @@ range, so they are testable and sync automatically.
   `bg-data-*/10` / `stroke-data-*` (`strength`, `cardio`, `recovery`, `weight`,
   `bodyfat`, `bmi`, `measure`) for chart and status colour. No raw hex in
   components except OAuth brand colours. (Colour values were later superseded by
-  the pastel dawn palette above — see "Palette + typography".)
+  the Butter & Plum palette above — see "Palette + typography".)
 - **Dialogs**: `src/hooks/useDialog.ts` provides initial focus
   (`[data-autofocus]` or first focusable), Tab trap, Escape close, focus restore,
   optional scroll lock and a module stack (only the topmost dialog handles keys).

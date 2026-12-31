@@ -104,7 +104,7 @@ export function MobileHeaderMenu({
         createPortal(
           <>
             <div
-              className="anim-fade-in fixed inset-x-0 bottom-0 top-16 z-40 bg-black/40 md:hidden"
+              className="anim-fade-in fixed inset-x-0 bottom-0 top-16 z-40 bg-scrim md:hidden"
               aria-hidden="true"
               onClick={() => setOpen(false)}
             />

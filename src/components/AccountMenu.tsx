@@ -228,7 +228,7 @@ export function AccountMenu({ email, status, onSignOut, onDeleteAllData }: Accou
                     <button
                       type="submit"
                       disabled={savingPassword}
-                      className="inline-flex items-center justify-center gap-1.5 rounded-full bg-ink px-4 py-2 text-xs font-semibold text-canvas shadow-[0_8px_18px_-10px_rgba(0,0,0,0.5)] transition hover:opacity-85 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-surface disabled:opacity-40"
+                      className="inline-flex items-center justify-center gap-1.5 rounded-full bg-accent px-4 py-2 text-xs font-semibold text-on-accent shadow-[0_8px_18px_-10px_rgba(0,0,0,0.5)] transition hover:opacity-85 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-surface disabled:opacity-40"
                     >
                       {savingPassword && <LoaderCircle className="h-3.5 w-3.5 animate-spin" />}
                       Save password

@@ -99,7 +99,7 @@ export function ImportDataDialog({
   return (
     <div className="fixed inset-0 z-50 overflow-y-auto">
       <div
-        className="anim-fade-in fixed inset-0 bg-black/50 dark:bg-black/75"
+        className="anim-fade-in fixed inset-0 bg-scrim"
         onClick={onClose}
         aria-hidden="true"
       />
@@ -169,7 +169,7 @@ export function ImportDataDialog({
               <button
                 type="button"
                 onClick={onClose}
-                className="mt-4 rounded-full bg-ink px-5 py-2.5 text-sm font-semibold text-canvas transition hover:opacity-85 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                className="mt-4 rounded-full bg-accent px-5 py-2.5 text-sm font-semibold text-on-accent transition hover:opacity-85 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
               >
                 Done
               </button>
@@ -351,7 +351,7 @@ export function ImportDataDialog({
                     type="button"
                     onClick={doImport}
                     disabled={parsed.entries.length === 0}
-                    className="mt-5 w-full rounded-full bg-ink px-5 py-2.5 text-sm font-semibold text-canvas shadow-[0_10px_24px_-12px_rgba(0,0,0,0.5)] transition duration-200 hover:opacity-85 active:scale-[0.97] focus:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-surface disabled:pointer-events-none disabled:opacity-35"
+                    className="mt-5 w-full rounded-full bg-accent px-5 py-2.5 text-sm font-semibold text-on-accent shadow-[0_10px_24px_-12px_rgba(0,0,0,0.5)] transition duration-200 hover:opacity-85 active:scale-[0.97] focus:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-surface disabled:pointer-events-none disabled:opacity-35"
                   >
                     Import {parsed.entries.length} row{parsed.entries.length === 1 ? '' : 's'}
                   </button>

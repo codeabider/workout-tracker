@@ -171,7 +171,7 @@ export function ProfileForm({ profile, unit, onSave, showHeading = true }: Profi
                 onClick={() => onSave({ ...(profileRef.current ?? {}), sex })}
                 className={`h-9 rounded-full px-3.5 text-[12px] font-semibold capitalize transition focus:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
                   profile?.sex === sex
-                    ? 'bg-ink text-canvas shadow-card'
+                    ? 'bg-accent text-on-accent shadow-card'
                     : 'text-ink-2 hover:text-ink'
                 }`}
               >

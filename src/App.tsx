@@ -113,7 +113,7 @@ const ProfilePrompt = lazy(() =>
 function DialogLoading() {
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center" role="status" aria-live="polite">
-      <div className="anim-fade-in absolute inset-0 bg-black/50 dark:bg-black/75" aria-hidden="true" />
+      <div className="anim-fade-in absolute inset-0 bg-scrim" aria-hidden="true" />
       <span className="relative z-10 flex h-11 w-11 items-center justify-center rounded-full bg-surface text-ink shadow-pop">
         <LoaderCircle className="h-5 w-5 animate-spin" aria-hidden="true" />
         <span className="sr-only">Loading…</span>
@@ -657,7 +657,7 @@ export default function App() {
                     aria-pressed={active}
                     className={`inline-flex items-center justify-center gap-1.5 rounded-full px-3.5 py-1.5 text-sm font-semibold transition duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent max-sm:min-h-11 max-sm:flex-col max-sm:gap-0.5 max-sm:rounded-[22px] max-sm:px-1 max-sm:py-1.5 max-sm:text-[11px] ${
                       active
-                        ? 'bg-ink text-canvas shadow-sm'
+                        ? 'bg-accent text-on-accent shadow-sm'
                         : 'text-ink-2 hover:bg-surface/70 hover:text-ink'
                     }`}
                   >
@@ -1012,7 +1012,7 @@ export default function App() {
       {editingProfile && (
         <div className="fixed inset-0 z-50 overflow-y-auto">
           <div
-            className="anim-fade-in fixed inset-0 bg-black/50 dark:bg-black/75"
+            className="anim-fade-in fixed inset-0 bg-scrim"
             onClick={() => setEditingProfile(false)}
             aria-hidden="true"
           />
@@ -1058,7 +1058,7 @@ export default function App() {
               <button
                 type="button"
                 onClick={() => setEditingProfile(false)}
-                className="mt-5 w-full rounded-full bg-ink px-5 py-2.5 text-sm font-semibold text-canvas shadow-[0_10px_24px_-12px_rgba(0,0,0,0.5)] transition duration-200 hover:opacity-85 active:scale-[0.97] focus:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-surface"
+                className="mt-5 w-full rounded-full bg-accent px-5 py-2.5 text-sm font-semibold text-on-accent shadow-[0_10px_24px_-12px_rgba(0,0,0,0.5)] transition duration-200 hover:opacity-85 active:scale-[0.97] focus:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-surface"
               >
                 Done
               </button>
@@ -1070,7 +1070,7 @@ export default function App() {
       {editingSchedule && (
         <div className="fixed inset-0 z-50 overflow-y-auto">
           <div
-            className="anim-fade-in fixed inset-0 bg-black/50 dark:bg-black/75"
+            className="anim-fade-in fixed inset-0 bg-scrim"
             onClick={() => setEditingSchedule(false)}
             aria-hidden="true"
           />

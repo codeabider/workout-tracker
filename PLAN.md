@@ -187,6 +187,32 @@ Two milestones, executed single-model on local `main` (not pushed).
   changes persist in localStorage across reload; Exit demo returns to Login;
   normal sign-in path unchanged; headless verification on a configured build.
 
+### V2 Butter & Plum palette refresh — done
+- Requested 2026-12-31: "just update the color palette taking inspo from
+  portfolio" with the follow-up "avoid pink-ish colors. choose another base
+  color to replace such colors. still pastelle though."
+- Palette: borrow the portfolio's **Butter & Plum** world without its
+  rose/pink tones. Light theme: butter-cream canvas `#fbf4dc`, warm cream
+  surfaces `#fff9ea → #f3e6c6`, plum ink `#3b1e45 → #776080`, plum accent
+  `#4a2255` with cream `--on-accent #fff8e6`. Dark theme: aubergine canvas
+  `#1d1329`, surfaces `#2a1d3d → #40305a`, cream ink `#fbf2e2`, butter-gold
+  accent `#f6ce8e` with dark `--on-accent #2a1630`. Brand gradient becomes
+  butter → peach → lilac (light) / butter-gold → peach → lilac (dark) with
+  plum-on-pastel ink; dark pastel fills are deep muted tints so chips stay
+  legible. Category colours: strength coral, cardio sky blue, recovery mint,
+  weight sand/amber (replaces pink), bodyfat lilac, BMI periwinkle, measure
+  teal; danger uses brick red (day) / salmon (night) with `--on-danger`.
+  Ambient washes, scrims, selection and shadows use tokens; favicon and
+  `index.html` theme colours follow the new canvas colours.
+- Colour-only change: no layout, typography, copy, feature, storage or
+  auth/sync changes. Primary actions and selected controls now use
+  `bg-accent text-on-accent` (plum day / butter-gold night); the leftover
+  rose Tailwind classes in `dangerBtn` move to `text-danger` tokens.
+- Acceptance: AA text/icons and ≥3:1 chart hues on solid surfaces in both
+  themes, no pink/rose/magenta tokens or classes in app code, rendered sweep
+  108/108 clean (gradient false positives excluded), re-audit 38 states 0
+  flags, interaction suite 16/16, lint/tsc/test/build green, detector clean.
+
 ## Risks
 
 - Volume semantics (per-hand dumbbells ×2) must be explained in the UI so the

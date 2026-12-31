@@ -136,3 +136,29 @@ Built with dummy `VITE_SUPABASE_URL` / `VITE_SUPABASE_ANON_KEY` and a production
 Implementation notes: `src/lib/demo.ts` owns the flag; `useAuthSession(enabled)` skips `getSession`/listener in demo; `getSupabase()` now lazily imports `@supabase/supabase-js` (so demo never downloads auth code and the configured build clears the chunk warning); `DemoExitButton` is shared by the header and onboarding screen, and `MobileHeaderMenu` gained `demoMode` / `onExitDemo`.
 
 Not verified: real magic-link / password / Google sign-in against a live Supabase project (no credentials in this environment); those handlers were only type-checked and their lazy client fetch confirmed on the Login page.
+
+## Palette refresh V2 — Butter & Plum, no pink (2026-12-31, done)
+
+Requested: update only the colour palette using the portfolio as inspiration, then
+replace pink-ish colours with another pastel base colour.
+
+| # | Scenario | Expected |
+|---|---|---|
+| V2.1 | Every view (Day/Week/Month/Year/Progress/Body), onboarding and Login in light and dark | Butter-cream + plum day theme and aubergine + butter-gold night theme; accent drives primary actions and selected tabs; pastel chips remain legible; no pink/rose/magenta tokens or classes in app code |
+| V2.2 | Contrast | Body/secondary/tertiary/placeholder text ≥4.5:1 on canvas/surfaces; data inks ≥4.5:1 on surface/surface-2 and on their pastel chips; chart hues ≥3:1 on light surfaces; `--on-accent`, `--on-brand`, `--on-danger` ≥4.5:1 on their fills |
+| V2.3 | Visual regression | No layout/overflow/overlap/tiny-text regressions at 320–1440 px; dialogs still open/trap/Escape/restore; detector clean on changed files |
+| V2.4 | Theme bootstrap + preview | `index.html` theme-color/background and computed `--canvas` match in both themes; Login renders in a configured build with the new palette and Try demo intact |
+
+### V2 results (2026-12-31)
+
+- **Computed tokens** (headless Chrome, dev server): light `--canvas #fbf4dc`, `--surface #fff9ea`, `--accent #4a2255`, `--on-accent #fff8e6`, `--brand-from/mid/to #fbe9b0/#ffd9c2/#dcd2f5`, `--data-weight #8a5a12`, `--pastel-weight #f5ddb0`, `--scrim rgb(59 30 69 / 0.55)`; dark `--canvas #1d1329`, `--surface #2a1d3d`, `--accent #f6ce8e`, `--on-accent #2a1630`, `--brand-* #efd291/#f0b79e/#b4a6ea`, `--data-weight #efd291`, `--pastel-weight #574a2c`, `--scrim rgb(12 7 20 / 0.86)`.
+- **Contrast calculations** (WCAG 2.x, sRGB): light text `ink 13.09`, `ink-2 9.40`, `ink-3 5.96`, `ink-4 4.63` on canvas; light data inks 5.32–6.42 on surface and 5.01–6.05 on surface-2; pastel-chip text (e.g. `data-strength` on `pastel-strength/55`) ≥4.63:1 on light surface-2; `--on-accent` 12.00:1 light / 11.26:1 dark; brand gradient `--on-brand` 10.00–11.93:1 light / 7.63–11.38:1 dark; danger 6.03:1 light / 8.28:1 dark with `--on-danger`; dark data inks 6.50–9.55 on surface-2. Light chart hues (`chart-strength/cardio/recovery/weight/bodyfat/bmi/measure` = `#c9644a/#4f88bb/#348d78/#b07620/#9276cf/#5f83cc/#2e9093`) ≥3.50:1 on surface and ≥3.29:1 on surface-2. **No pink/rose/magenta tokens or Tailwind classes remain in `src/`** (only Google OAuth logo hexes remain non-token).
+- **Rendered sweep** (`verify-fix.mjs`, 9 widths × 2 themes × 6 views = 108 rows, seeded state): 0 horizontal overflow, 0 title/toolbar overlaps, 0 targets <24 px, 0 text <11 px. The script's only flags are its known false positives for `--on-brand` text sitting on the `.brand-gradient` (Today badge / day 31; background-image isn't composited by the script) and the unchanged P3 advisory for 28–40 px secondary controls.
+- **Re-audit** (`reaudit.mjs`, 38 states incl. Day modal + Profile dialog, skipping `.brand-gradient` text and verified separately): overflow 0, unnamed 0, unlabeled 0, tinyTargets 0, tinyText 0, lowContrast 0, headingSkips 0, clipped 0, `FLAGGED STATES: []`, 0 console errors/exceptions.
+- **Interaction suite** (`verify-a2.mjs`): 16/16 passed, 0 console errors/exceptions.
+- **Visual spot checks** (`shot-v2.mjs`): light/dark 1440 px Week, Month, Year, Progress, Progress > Body, Day modal, onboarding; light/dark 390 px Week, Month, Progress; body weight chart now amber (not pink), brand mark butter → peach → lilac, dark primary/active pills butter-gold.
+- **Configured production preview** (dummy Supabase env, `vite preview --port 5190`, `login-v2.mjs`): Login 1440 px light/dark + 390 px dark; computed light body/html background `rgb(251, 244, 220)`, dark `rgb(29, 19, 41)`, accent/on-accent as above, "Try demo — no sign-in" present; 0 console errors/exceptions.
+- **Detector**: `impeccable detect --json --changed` → `[]`.
+- **Gates**: `npm run lint` ✅ 0 warnings · `npx tsc -b --noEmit` ✅ · `npm test` 50/50 ✅ · `npm run build` ✅ default main 367.10 kB / 107.77 kB gzip (configured preview build main 367.38 kB / 107.92 kB gzip + lazy `dist-*.js` 219.29 kB); fonts hashed, no >500 kB warning.
+
+Not verified: real devices / Safari / Firefox / screen reader; these remain outside this colour-only pass. The `under44` touch-target advisory from A3 is unchanged (2030 secondary controls across 38 states, all ≥24 px).

@@ -102,84 +102,113 @@
 
 :root {
   color-scheme: light;
-  /* Pastel dawn — light theme */
-  --canvas: #f6f2fb;
-  --surface: #ffffff;
-  --surface-2: #f4eefb;
-  --surface-3: #eae1f6;
-  --ink: #221a32;
-  --ink-2: #4a4160;
-  --ink-3: #645a7d;
-  --ink-4: #6e6488;
-  --line: #e7dff2;
-  --line-strong: #d2c6e4;
-  --accent: #a23e62;
-  --accent-bright: #ffb2c4;
-  --on-brand: #2a1730;
-  --brand-from: #ffd3b8;
-  --brand-mid: #ffb2c4;
-  --brand-to: #d5c2ff;
-  --data-strength: #9b5226;
-  --data-cardio: #3b6696;
-  --data-recovery: #387560;
-  --data-weight: #a23e62;
-  --data-bodyfat: #6a52a3;
-  --data-bmi: #3a65a6;
-  --data-measure: #2c7473;
-  /* Chart/dot hues: pastel-soft in light, still ≥3:1 on the light surface. */
-  --chart-strength: #c47a55;
-  --chart-cardio: #5a88c4;
-  --chart-recovery: #3f987c;
-  --chart-weight: #d76a8a;
-  --chart-bodyfat: #957ad4;
-  --chart-bmi: #5789c9;
-  --chart-measure: #3b9a96;
-  --pastel-strength: #ffc9a9;
-  --pastel-cardio: #bcd6ff;
-  --pastel-recovery: #b8ecd7;
-  --pastel-weight: #ffc2d5;
-  --pastel-bodyfat: #ddccff;
-  --pastel-bmi: #c4dcff;
-  --pastel-measure: #b8ece7;
-  --pastel-butter: #ffe9ad;
-  --danger: #9b3355;
-  --danger-strong: #7d2944;
-  --elev-brand: 0 8px 18px -8px rgb(214 128 170 / 0.5);
-  --elev-card: 0 1px 2px 0 rgb(58 36 92 / 0.04), 0 12px 32px -20px rgb(58 36 92 / 0.2);
-  --elev-lift: 0 24px 48px -20px rgb(58 36 92 / 0.24), 0 4px 12px -4px rgb(58 36 92 / 0.08);
-  --elev-pop: 0 28px 70px -24px rgb(58 36 92 / 0.32), 0 2px 8px rgb(58 36 92 / 0.06);
+  /* Butter & Plum — light theme (butter-cream paper, plum ink, teal + coral accents). */
+  --canvas: #fbf4dc;
+  --surface: #fff9ea;
+  --surface-2: #fbf2da;
+  --surface-3: #f3e6c6;
+  --ink: #3b1e45;
+  --ink-2: #553360;
+  --ink-3: #6e5478;
+  --ink-4: #776080;
+  --line: #e8dcc6;
+  --line-strong: #cfbea3;
+  --accent: #4a2255;
+  --accent-bright: #e9836c;
+  --on-accent: #fff8e6;
+  --on-brand: #3b1e45;
+  --brand-from: #fbe9b0;
+  --brand-mid: #ffd9c2;
+  --brand-to: #dcd2f5;
+  --ambient-a: rgb(255 217 194 / 0.58);
+  --ambient-b: rgb(214 205 245 / 0.42);
+  --ambient-c: rgb(201 236 216 / 0.45);
+  --data-strength: #ae4532;
+  --data-cardio: #2f6796;
+  --data-recovery: #1f7466;
+  --data-weight: #8a5a12;
+  --data-bodyfat: #6b4b9c;
+  --data-bmi: #405c9c;
+  --data-measure: #177377;
+  /* Chart/dot hues: pastel mid-tones, ≥3:1 on the light surface. */
+  --chart-strength: #c9644a;
+  --chart-cardio: #4f88bb;
+  --chart-recovery: #348d78;
+  --chart-weight: #b07620;
+  --chart-bodyfat: #9276cf;
+  --chart-bmi: #5f83cc;
+  --chart-measure: #2e9093;
+  --pastel-strength: #ffd9c2;
+  --pastel-cardio: #c2e4f2;
+  --pastel-recovery: #c9ecd8;
+  --pastel-weight: #f5ddb0;
+  --pastel-bodyfat: #dcd2f5;
+  --pastel-bmi: #cfdcf6;
+  --pastel-measure: #c5ebe3;
+  --pastel-butter: #fbe9b0;
+  --danger: #a63a3a;
+  --danger-strong: #852d2d;
+  --on-danger: #fff8e6;
+  --scrim: rgb(59 30 69 / 0.55);
+  --selection: rgb(74 34 85 / 0.18);
+  --elev-brand: 0 8px 18px -8px rgb(74 34 85 / 0.35);
+  --elev-card: 0 1px 2px 0 rgb(59 30 69 / 0.05), 0 12px 32px -20px rgb(59 30 69 / 0.2);
+  --elev-lift: 0 24px 48px -20px rgb(59 30 69 / 0.24), 0 4px 12px -4px rgb(59 30 69 / 0.08);
+  --elev-pop: 0 28px 70px -24px rgb(59 30 69 / 0.34), 0 2px 8px rgb(59 30 69 / 0.06);
 }
 
 .dark {
   color-scheme: dark;
-  /* Pastel dawn — dark theme (pastel inks on inky plum) */
-  --canvas: #100e17;
-  --surface: #191623;
-  --surface-2: #231f31;
-  --surface-3: #302a42;
-  --ink: #f8f3fc;
-  --ink-2: #c8c0dc;
-  --ink-3: #b0a8c8;
-  --ink-4: #9c93b4;
-  --line: #2c2639;
-  --line-strong: #403852;
-  --accent: #ffb3c7;
-  --accent-bright: #ffc9a9;
-  --data-strength: #ffc29e;
-  --data-cardio: #b4d3ff;
-  --data-recovery: #a8e8d0;
-  --data-weight: #ffb7cd;
-  --data-bodyfat: #d9c5ff;
-  --data-bmi: #b9d9ff;
-  --data-measure: #a7e7e1;
-  --chart-strength: #ffc29e;
-  --chart-cardio: #b4d3ff;
-  --chart-recovery: #a8e8d0;
-  --chart-weight: #ffb7cd;
-  --chart-bodyfat: #d9c5ff;
-  --chart-bmi: #b9d9ff;
-  --chart-measure: #a7e7e1;
-  --elev-brand: 0 8px 18px -8px rgb(255 170 200 / 0.35);
+  /* Butter & Plum — night theme (aubergine surfaces, cream ink, butter-gold action). */
+  --canvas: #1d1329;
+  --surface: #2a1d3d;
+  --surface-2: #332547;
+  --surface-3: #40305a;
+  --ink: #fbf2e2;
+  --ink-2: #e3d3e6;
+  --ink-3: #bdaac9;
+  --ink-4: #b29dbf;
+  --line: #443353;
+  --line-strong: #5e4a6c;
+  --accent: #f6ce8e;
+  --accent-bright: #f9dca8;
+  --on-accent: #2a1630;
+  --on-brand: #2a1630;
+  --brand-from: #efd291;
+  --brand-mid: #f0b79e;
+  --brand-to: #b4a6ea;
+  --ambient-a: rgb(246 206 142 / 0.14);
+  --ambient-b: rgb(160 130 235 / 0.2);
+  --ambient-c: rgb(120 200 200 / 0.12);
+  --data-strength: #f29a82;
+  --data-cardio: #9cc7e4;
+  --data-recovery: #9bd3be;
+  --data-weight: #efd291;
+  --data-bodyfat: #c3b0f0;
+  --data-bmi: #a8c4f0;
+  --data-measure: #86d9d2;
+  --chart-strength: #f29a82;
+  --chart-cardio: #9cc7e4;
+  --chart-recovery: #9bd3be;
+  --chart-weight: #efd291;
+  --chart-bodyfat: #c3b0f0;
+  --chart-bmi: #a8c4f0;
+  --chart-measure: #86d9d2;
+  /* Dark pastel fills: deep muted tints so /30–/80 chips stay legible under pastel inks. */
+  --pastel-strength: #5c3b33;
+  --pastel-cardio: #31485e;
+  --pastel-recovery: #2f4f49;
+  --pastel-weight: #574a2c;
+  --pastel-bodyfat: #443b61;
+  --pastel-bmi: #364866;
+  --pastel-measure: #2e5050;
+  --pastel-butter: #584826;
+  --danger: #ff9b98;
+  --danger-strong: #ffb3ad;
+  --on-danger: #2a1630;
+  --scrim: rgb(12 7 20 / 0.86);
+  --selection: rgb(246 206 142 / 0.32);
+  --elev-brand: 0 8px 18px -8px rgb(0 0 0 / 0.5);
   --elev-card: 0 1px 0 0 rgb(255 255 255 / 0.04) inset, 0 18px 40px -24px rgb(0 0 0 / 0.8);
   --elev-lift: 0 28px 60px -24px rgb(0 0 0 / 0.9), 0 0 0 1px rgb(255 255 255 / 0.05);
   --elev-pop: 0 32px 80px -24px rgb(0 0 0 / 0.9), 0 0 0 1px rgb(255 255 255 / 0.05);
@@ -198,7 +227,10 @@
   --color-line-strong: var(--line-strong);
   --color-accent: var(--accent);
   --color-accent-bright: var(--accent-bright);
+  --color-on-accent: var(--on-accent);
   --color-on-brand: var(--on-brand);
+  --color-on-danger: var(--on-danger);
+  --color-scrim: var(--scrim);
   --color-data-strength: var(--data-strength);
   --color-data-cardio: var(--data-cardio);
   --color-data-recovery: var(--data-recovery);
@@ -256,11 +288,11 @@
   }
 
   ::selection {
-    background: rgb(255 178 196 / 0.45);
+    background: var(--selection);
   }
 }
 
-/* Brand mark — pastel dawn gradient (peach → petal → lilac). */
+/* Brand mark — Butter & Plum pastel gradient (butter → peach → lilac). */
 .brand-gradient {
   background-image: linear-gradient(
     135deg,

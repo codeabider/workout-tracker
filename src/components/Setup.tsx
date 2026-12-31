@@ -125,7 +125,7 @@ export function Setup({ initialDays, initialTypes, onComplete, onCancel }: Setup
                   onClick={() => toggleDay(day)}
                   className={`flex flex-col items-center justify-center gap-2 rounded-[18px] border-2 py-3.5 transition duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-surface sm:gap-2.5 sm:rounded-[22px] sm:py-5 ${
                     isSelected
-                      ? 'border-transparent bg-ink text-canvas shadow-[0_14px_28px_-16px_rgba(0,0,0,0.6)]'
+                      ? 'border-transparent bg-accent text-on-accent shadow-[0_14px_28px_-16px_rgba(0,0,0,0.6)]'
                       : 'border-line bg-surface-2/50 text-ink-2 hover:border-line-strong hover:bg-surface-2 hover:text-ink'
                   }`}
                 >

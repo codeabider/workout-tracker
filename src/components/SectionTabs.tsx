@@ -46,7 +46,7 @@ export function SectionTabs({
                   : 'px-4 py-2 text-sm'
             } ${
               active
-                ? 'bg-ink text-canvas shadow-sm'
+                ? 'bg-accent text-on-accent shadow-sm'
                 : 'text-ink-2 hover:bg-surface/70 hover:text-ink'
             }`}
           >

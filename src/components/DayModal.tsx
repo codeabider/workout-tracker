@@ -302,7 +302,7 @@ export function DayModal({
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-6">
       <div
-        className="anim-fade-in absolute inset-0 bg-black/50 dark:bg-black/75"
+        className="anim-fade-in absolute inset-0 bg-scrim"
         onClick={onClose}
         aria-hidden="true"
       />
@@ -915,7 +915,7 @@ function TrackPanel({
                     type="button"
                     onClick={() => applySuggestedWeight(item.exerciseId, item.sets, suggestedWeight)}
                     aria-label={`Use suggested weight ${formatMetric(suggestedWeight)} kg for ${name}`}
-                    className="inline-flex items-center gap-1 rounded-full bg-ink px-3 py-1.5 text-[11px] font-bold text-canvas transition hover:opacity-90 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-surface"
+                    className="inline-flex items-center gap-1 rounded-full bg-accent px-3 py-1.5 text-[11px] font-bold text-on-accent transition hover:opacity-90 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-surface"
                   >
                     Try {formatMetric(suggestedWeight)} kg
                   </button>
