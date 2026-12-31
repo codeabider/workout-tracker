@@ -159,7 +159,7 @@ export function ImportDataDialog({
 
           {done ? (
             <div className="mt-5 rounded-[22px] bg-emerald-500/10 p-5 text-center ring-1 ring-emerald-500/20">
-              <span className="mx-auto flex h-11 w-11 items-center justify-center rounded-full bg-emerald-500 text-white dark:bg-emerald-400 dark:text-emerald-950">
+              <span className="mx-auto flex h-11 w-11 items-center justify-center rounded-full bg-emerald-600 text-white dark:bg-emerald-400 dark:text-emerald-950">
                 <Check className="h-5 w-5" strokeWidth={3} />
               </span>
               <p className="mt-3 text-[15px] font-bold text-ink">Import complete</p>

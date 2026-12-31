@@ -77,3 +77,15 @@ Automated headless-Chrome interaction suite (`wt-audit/verify-a2.mjs`): **16/16 
 | — | `npm run lint` ✅ 0 warnings · `npx tsc -b --noEmit` ✅ · `npm test` 50/50 ✅ · `npm run build` ✅ | Pass |
 
 Visual spot checks: Day view flattened sections (390 px), Progress Workout (1440 px), Year flat grid (1440 px), Month (768 px), delete-log confirmation dialog. Also fixed a chart x-label collision (`Dec 18`/`Dec 30`) found in the Progress screenshot by raising the label gap to 64 px, and reduced Month sm gaps so "Recovery" fits at 768 px.
+
+### A3 results (2026-12-31)
+
+| # | Scenario | Evidence | Result |
+|---|---|---|---|
+| A3.1 | Weight/BMI chart y-axis ticks | `formatTick`: whole numbers for spans ≥20, 1 decimal for ≥0.3, 2 only for sub-unit ratios; Progress screenshot shows 12.6 / 12.3 / 11.9 | Pass |
+| A3.2 | Body helper copy | `BodyMeasurementsForm`, `ProfileForm`, `BodyTrends` helpers now 12px (`text-xs`), shortened, `max-w-[52–62ch]`; long BodyTrends captions wrap at 62ch | Pass |
+| A3.3 | Detector + rendered re-audit | `impeccable detect --json` on 25 changed source files → `[]`; `detect --json --changed` → `[]` (advisory `bounce-easing` found and fixed in `pop-in`); re-audit sweep 38 states → 0 overflow/unnamed/unlabeled/tiny targets/tiny text/heading skips/clipping (2 false positives are an `sr-only` label); re-audit score **19/20**, 0 P0–P2, 3 P3 advisories recorded in `.impeccable/audit/2026-12-31T08-23-55Z__workout-tracker-reaudit.md` | Pass |
+| — | Extra polish from review | Progress chart x-labels `Dec 18`/`Dec 30` collision fixed (min gap 52→64 px); "Recovery" fits Month cells at 768 px (tighter gaps); Week truncated text has `title` tooltips; emerald check disks use AA-contrast `emerald-600`; `pop-in` easing overshoot removed | Done |
+| — | Final gates | `npm run lint` ✅ 0 warnings · `npx tsc -b --noEmit` ✅ · `npm test` 50/50 ✅ · `npm run build` ✅ (main 372.91 kB / 110.16 kB gzip, no chunk warning) | Pass |
+
+Not verified: real devices/Safari/Firefox, screen-reader pass, Lighthouse/runtime profiling, Supabase/auth paths (local mode). Re-audit was performed by the same model (no subagent), per the single-model workflow.

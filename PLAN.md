@@ -135,7 +135,7 @@ Executed single-model per `single-model-coding` (no subagents).
   no `window.confirm`; no console errors; build has no >500 kB warning; layout
   checks at 1440/768/390 px.
 
-### A3 Copy, polish, re-audit — P3 (in progress)
+### A3 Copy, polish, re-audit — P3 (done)
 - clarify: shorter mobile labels, one-decimal chart ticks, tighter helper copy.
 - polish + audit: run the bundled detector on changed files, re-run the
   rendered audit by the same model (no subagent), record the new score.

@@ -362,7 +362,7 @@ export function DayModal({
                     <Icon className="h-4 w-4" strokeWidth={2.2} />
                     {meta.label}
                     {logged && (
-                      <span className="inline-flex h-4 w-4 items-center justify-center rounded-full bg-emerald-500 text-white dark:bg-emerald-400 dark:text-emerald-950">
+                      <span className="inline-flex h-4 w-4 items-center justify-center rounded-full bg-emerald-600 text-white dark:bg-emerald-400 dark:text-emerald-950">
                         <Check className="h-2.5 w-2.5" strokeWidth={4} />
                         <span className="sr-only"> (logged)</span>
                       </span>

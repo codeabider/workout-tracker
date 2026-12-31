@@ -231,10 +231,10 @@ function DayColumn({
                         <ul className="mt-1.5 space-y-1.5">
                           {logSection.results.map((result) => (
                             <li key={result.exerciseId} className="min-w-0 leading-tight">
-                              <span className="block truncate text-[13px] font-semibold text-ink">
+                              <span className="block truncate text-[13px] font-semibold text-ink" title={result.exerciseName}>
                                 {result.exerciseName}
                               </span>
-                              <span className="mt-0.5 block truncate text-xs tabular-nums text-ink-2">
+                              <span className="mt-0.5 block truncate text-xs tabular-nums text-ink-2" title={formatResult(result)}>
                                 {formatResult(result)}
                               </span>
                             </li>
@@ -247,7 +247,7 @@ function DayColumn({
                               key={item.exerciseId}
                               className="flex items-baseline justify-between gap-2 leading-tight"
                             >
-                              <span className="min-w-0 truncate text-xs font-medium leading-tight text-ink-2">
+                              <span className="min-w-0 truncate text-xs font-medium leading-tight text-ink-2" title={getExerciseName(item.exerciseId)}>
                                 {getExerciseName(item.exerciseId)}
                               </span>
                               <span className="shrink-0 text-[11px] font-semibold tabular-nums text-ink-3">
