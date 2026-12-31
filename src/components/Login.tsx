@@ -2,7 +2,7 @@ import { useEffect, useState, type FormEvent } from 'react'
 import { AlertCircle, KeyRound, LoaderCircle, Mail, MailCheck } from 'lucide-react'
 import { googleLoginEnabled, supabase } from '../lib/supabase'
 import type { Theme } from '../lib/theme'
-import { eyebrow, field, primaryBtn, secondaryBtn } from '../lib/ui'
+import { field, primaryBtn, secondaryBtn } from '../lib/ui'
 import { AmbientBackdrop } from './AmbientBackdrop'
 import { Brand } from './Brand'
 import { ThemeToggle } from './ThemeToggle'
@@ -184,10 +184,10 @@ export function Login({ theme, onToggleTheme }: LoginProps) {
         <div className="rounded-[32px] border border-line/70 bg-surface p-6 shadow-lift sm:p-8">
           {linkSentTo ? (
             <div className="text-center">
-              <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-[20px] bg-emerald-500/10 text-data-recovery">
+              <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-[20px] bg-pastel-recovery/50 text-data-recovery">
                 <MailCheck className="h-7 w-7" />
               </span>
-              <h1 className="mt-4 text-[24px] font-bold tracking-[-0.03em] text-ink">
+              <h1 className="mt-4 font-stat text-[28px] font-bold tracking-[-0.005em] text-ink">
                 Check your email
               </h1>
               <p className="mt-2 text-sm leading-relaxed text-ink-2">
@@ -208,8 +208,7 @@ export function Login({ theme, onToggleTheme }: LoginProps) {
             </div>
           ) : (
             <>
-              <p className={eyebrow}>Account</p>
-              <h1 className="mt-2 text-[26px] font-bold leading-[1.1] tracking-[-0.03em] text-ink sm:text-[30px]">
+              <h1 className="font-stat text-[30px] font-bold leading-[1.05] tracking-[-0.005em] text-ink sm:text-[36px]">
                 Sign in to Workout Tracker
               </h1>
               <p className="mt-2 text-sm leading-relaxed text-ink-2">
@@ -219,7 +218,7 @@ export function Login({ theme, onToggleTheme }: LoginProps) {
               {error && (
                 <div
                   role="alert"
-                  className="mt-5 flex items-start gap-2.5 rounded-2xl border border-rose-500/20 bg-rose-500/10 px-4 py-3 text-[13px] leading-relaxed text-rose-700 dark:text-rose-300"
+                  className="mt-5 flex items-start gap-2.5 rounded-2xl border border-data-weight/25 bg-pastel-weight/40 px-4 py-3 text-[13px] leading-relaxed text-data-weight"
                 >
                   <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
                   <span>{error}</span>

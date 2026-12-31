@@ -476,7 +476,7 @@ export default function App() {
               <Dumbbell className="h-[18px] w-[18px]" strokeWidth={2.4} />
             </span>
             <div className="min-w-0 leading-tight">
-              <p className="truncate text-[17px] font-bold leading-tight tracking-[-0.025em] text-ink sm:text-[16px] sm:tracking-[-0.02em]">
+              <p className="truncate font-stat text-[19px] font-bold leading-tight tracking-[0.005em] text-ink sm:text-[18px]">
                 Workout Tracker
               </p>
               <p className="mt-0.5 truncate text-[11px] font-medium text-ink-3 sm:mt-0">
@@ -506,7 +506,7 @@ export default function App() {
               Profile
               {profileNeedsSetup(state.profile) && (
                 <span
-                  className="absolute -right-0.5 -top-0.5 h-2.5 w-2.5 rounded-full bg-amber-500 ring-2 ring-canvas"
+                  className="absolute -right-0.5 -top-0.5 h-2.5 w-2.5 rounded-full bg-data-strength ring-2 ring-canvas"
                   aria-hidden="true"
                 />
               )}
@@ -556,7 +556,7 @@ export default function App() {
         <div className="mb-5 flex flex-col gap-3.5 sm:mb-7 xl:flex-row xl:items-end xl:justify-between">
           {view === 'progress' ? (
             <div className="min-w-0">
-              <h1 className="text-[30px] font-bold leading-none tracking-[-0.035em] text-ink sm:text-4xl">
+              <h1 className="font-stat text-[34px] font-bold leading-none tracking-[-0.005em] text-ink sm:text-[42px]">
                 Progress
               </h1>
               <p className="mt-2 hidden text-[13px] text-ink-2 sm:block">
@@ -576,7 +576,7 @@ export default function App() {
                 <ChevronLeft className="h-5 w-5" />
               </button>
               <div className="min-w-0 flex-1 px-0.5 text-center sm:px-1 xl:flex-none xl:px-2">
-                <h1 className="text-balance text-[20px] font-bold leading-tight tracking-[-0.03em] text-ink sm:text-[28px] lg:text-[30px]">
+                <h1 className="text-balance font-stat text-[22px] font-bold leading-tight tracking-[-0.005em] text-ink sm:text-[32px] lg:text-[34px]">
                   <span className="sm:hidden">{shortPeriodLabel}</span>
                   <span className="hidden sm:inline">{periodLabel}</span>
                 </h1>
@@ -999,7 +999,7 @@ export default function App() {
             >
               <div className="flex items-start justify-between gap-4">
                 <div>
-                  <h2 id="profile-dialog-title" className="text-[22px] font-bold leading-tight tracking-[-0.03em] text-ink">
+                  <h2 id="profile-dialog-title" className="font-stat text-[24px] font-bold leading-tight tracking-[-0.005em] text-ink">
                     Your profile
                   </h2>
                   <p className="mt-1 text-[13px] leading-relaxed text-ink-2">

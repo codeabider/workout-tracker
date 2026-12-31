@@ -32,7 +32,7 @@ export function DayView({
           <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-[20px] bg-surface-2 text-ink-3">
             <CalendarDays className="h-6 w-6" />
           </span>
-          <h2 className="mt-4 text-xl font-bold tracking-[-0.02em] text-ink">Rest day</h2>
+          <h2 className="mt-4 font-stat text-[24px] font-bold tracking-[-0.005em] text-ink">Rest day</h2>
           <p className="mx-auto mt-1.5 max-w-sm text-sm leading-relaxed text-ink-2">
             No workout is scheduled for {WEEKDAY_LONG[date.getDay()]}. Log a one-off workout
             without changing your weekly schedule, or add a body check-in.

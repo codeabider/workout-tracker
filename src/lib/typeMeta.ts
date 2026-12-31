@@ -16,41 +16,39 @@ interface TypeMeta {
   cellTint: string
 }
 
+/** Pastel type palette: soft pastel fills, AA-contrast ink for text and marks. */
 export const TYPE_META: Record<DayType, TypeMeta> = {
   strength: {
     label: 'Strength',
     Icon: Dumbbell,
-    softBg: 'bg-amber-500/5 dark:bg-amber-400/10',
-    border: 'border-amber-500/20 dark:border-amber-400/20',
-    text: 'text-amber-700 dark:text-amber-300',
-    badge: 'bg-amber-500/10 text-amber-800 dark:bg-amber-400/15 dark:text-amber-200',
-    dot: 'bg-amber-500 dark:bg-amber-400',
-    active:
-      'border-amber-500/60 bg-amber-500/10 text-amber-900 dark:border-amber-400/50 dark:bg-amber-400/15 dark:text-amber-100',
-    cellTint: 'bg-amber-500/5 dark:bg-amber-400/5',
+    softBg: 'bg-pastel-strength/30',
+    border: 'border-data-strength/30',
+    text: 'text-data-strength',
+    badge: 'bg-pastel-strength/55 text-data-strength',
+    dot: 'bg-chart-strength',
+    active: 'border-data-strength/50 bg-pastel-strength/70 text-data-strength',
+    cellTint: 'bg-pastel-strength/25',
   },
   cardio: {
     label: 'Cardio',
     Icon: HeartPulse,
-    softBg: 'bg-sky-500/5 dark:bg-sky-400/10',
-    border: 'border-sky-500/20 dark:border-sky-400/20',
-    text: 'text-sky-700 dark:text-sky-300',
-    badge: 'bg-sky-500/10 text-sky-800 dark:bg-sky-400/15 dark:text-sky-200',
-    dot: 'bg-sky-500 dark:bg-sky-400',
-    active:
-      'border-sky-500/60 bg-sky-500/10 text-sky-900 dark:border-sky-400/50 dark:bg-sky-400/15 dark:text-sky-100',
-    cellTint: 'bg-sky-500/5 dark:bg-sky-400/5',
+    softBg: 'bg-pastel-cardio/30',
+    border: 'border-data-cardio/30',
+    text: 'text-data-cardio',
+    badge: 'bg-pastel-cardio/55 text-data-cardio',
+    dot: 'bg-chart-cardio',
+    active: 'border-data-cardio/50 bg-pastel-cardio/70 text-data-cardio',
+    cellTint: 'bg-pastel-cardio/25',
   },
   recovery: {
     label: 'Recovery',
     Icon: Leaf,
-    softBg: 'bg-emerald-500/5 dark:bg-emerald-400/10',
-    border: 'border-emerald-500/20 dark:border-emerald-400/20',
-    text: 'text-emerald-700 dark:text-emerald-300',
-    badge: 'bg-emerald-500/10 text-emerald-800 dark:bg-emerald-400/15 dark:text-emerald-200',
-    dot: 'bg-emerald-500 dark:bg-emerald-400',
-    active:
-      'border-emerald-500/60 bg-emerald-500/10 text-emerald-900 dark:border-emerald-400/50 dark:bg-emerald-400/15 dark:text-emerald-100',
-    cellTint: 'bg-emerald-500/5 dark:bg-emerald-400/5',
+    softBg: 'bg-pastel-recovery/30',
+    border: 'border-data-recovery/30',
+    text: 'text-data-recovery',
+    badge: 'bg-pastel-recovery/55 text-data-recovery',
+    dot: 'bg-chart-recovery',
+    active: 'border-data-recovery/50 bg-pastel-recovery/70 text-data-recovery',
+    cellTint: 'bg-pastel-recovery/25',
   },
 }

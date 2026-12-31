@@ -88,7 +88,7 @@ export function MobileHeaderMenu({
         )}
         {!open && needsProfileSetup && (
           <span
-            className="absolute right-0.5 top-0.5 h-2.5 w-2.5 rounded-full bg-amber-500 ring-2 ring-canvas"
+            className="absolute right-0.5 top-0.5 h-2.5 w-2.5 rounded-full bg-data-strength ring-2 ring-canvas"
             aria-hidden="true"
           />
         )}
@@ -144,7 +144,7 @@ export function MobileHeaderMenu({
                     <UserRound className="h-[18px] w-[18px]" strokeWidth={2.2} />
                     {needsProfileSetup && (
                       <span
-                        className="absolute -right-0.5 -top-0.5 h-2.5 w-2.5 rounded-full bg-amber-500 ring-2 ring-surface"
+                        className="absolute -right-0.5 -top-0.5 h-2.5 w-2.5 rounded-full bg-data-strength ring-2 ring-surface"
                         aria-hidden="true"
                       />
                     )}
@@ -158,7 +158,7 @@ export function MobileHeaderMenu({
                     </span>
                   </span>
                   {needsProfileSetup ? (
-                    <span className="shrink-0 rounded-full bg-amber-500/15 px-2 py-0.5 text-[11px] font-bold uppercase tracking-[0.08em] text-amber-700 dark:bg-amber-400/15 dark:text-amber-300">
+                    <span className="shrink-0 rounded-full bg-pastel-butter/60 px-2 py-0.5 text-[11px] font-bold uppercase tracking-[0.08em] text-data-strength">
                       Set up
                     </span>
                   ) : (

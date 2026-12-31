@@ -53,7 +53,7 @@ export function BodyDayView({
     <div className={embedded ? 'space-y-4' : 'mx-auto max-w-3xl space-y-3.5'}>
       {latestBf && (
         <div className="flex items-center gap-3 rounded-[24px] border border-line/70 bg-surface px-4 py-3 shadow-card sm:px-5">
-          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-purple-500/10 text-purple-600 dark:bg-purple-400/10 dark:text-purple-400">
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-pastel-bodyfat/50 text-data-bodyfat">
             <Percent className="h-[18px] w-[18px]" strokeWidth={2.2} />
           </span>
           <div className="min-w-0 flex-1">
@@ -84,11 +84,11 @@ export function BodyDayView({
           </div>
         ) : (
           <div className="flex flex-wrap items-start gap-3">
-            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-accent/10 text-accent">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-pastel-strength/50 text-data-strength">
               <Scale className="h-5 w-5" strokeWidth={2.2} />
             </span>
             <div className="min-w-0">
-              <h2 className="text-[17px] font-bold tracking-[-0.02em] text-ink">
+              <h2 className="font-stat text-[20px] font-bold tracking-[-0.005em] text-ink">
                 Body check-in{isToday(date) ? ' · Today' : ''}
               </h2>
               <p className="text-xs text-ink-3">Weight and measurements for this day</p>

@@ -115,10 +115,10 @@ export function AccountMenu({ email, status, onSignOut, onDeleteAllData }: Accou
           : 'Offline — saved on this device'
   const statusDot =
     status === 'synced'
-      ? 'bg-emerald-500'
+      ? 'bg-data-recovery'
       : status === 'syncing'
-        ? 'animate-pulse bg-amber-400'
-        : 'bg-rose-500'
+        ? 'animate-pulse bg-data-strength'
+        : 'bg-data-weight'
 
   function confirmDeleteAllData() {
     setConfirmDelete(false)
@@ -147,7 +147,7 @@ export function AccountMenu({ email, status, onSignOut, onDeleteAllData }: Accou
         >
           {panel === 'password' ? (
             <form onSubmit={(event) => void handleSavePassword(event)} noValidate>
-              <h2 className="px-1 text-[15px] font-bold tracking-[-0.01em] text-ink">
+              <h2 className="px-1 font-stat text-[18px] font-bold tracking-[0em] text-ink">
                 Set password
               </h2>
               <p className="mt-1 px-1 text-xs leading-relaxed text-ink-2">
@@ -157,7 +157,7 @@ export function AccountMenu({ email, status, onSignOut, onDeleteAllData }: Accou
               {passwordError && (
                 <p
                   role="alert"
-                  className="mt-3 rounded-xl border border-rose-500/20 bg-rose-500/10 px-3 py-2 text-xs leading-relaxed text-rose-700 dark:text-rose-300"
+                  className="mt-3 rounded-xl border border-data-weight/25 bg-pastel-weight/40 px-3 py-2 text-xs leading-relaxed text-data-weight"
                 >
                   {passwordError}
                 </p>
@@ -167,7 +167,7 @@ export function AccountMenu({ email, status, onSignOut, onDeleteAllData }: Accou
                 <>
                   <p
                     role="status"
-                    className="mt-3 rounded-xl border border-emerald-500/20 bg-emerald-500/10 px-3 py-2 text-xs leading-relaxed text-data-recovery"
+                    className="mt-3 rounded-xl border border-data-recovery/25 bg-pastel-recovery/40 px-3 py-2 text-xs leading-relaxed text-data-recovery"
                   >
                     Password saved. Sign in with your email and password on your other devices.
                   </p>
@@ -266,7 +266,7 @@ export function AccountMenu({ email, status, onSignOut, onDeleteAllData }: Accou
                 type="button"
                 role="menuitem"
                 onClick={() => setConfirmDelete(true)}
-                className="mt-0.5 flex w-full items-center gap-2.5 rounded-xl px-2.5 py-2.5 text-[13px] font-semibold text-data-weight transition hover:bg-data-weight/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-400"
+                className="mt-0.5 flex w-full items-center gap-2.5 rounded-xl px-2.5 py-2.5 text-[13px] font-semibold text-data-weight transition hover:bg-data-weight/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-data-weight"
               >
                 <Trash2 className="h-4 w-4" />
                 Delete all data

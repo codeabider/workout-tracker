@@ -58,7 +58,7 @@ export function ProfilePrompt({ profile, unit, onSave, onSkip }: ProfilePromptPr
               <div>
                 <h2
                   id="profile-prompt-title"
-                  className="text-[22px] font-bold leading-tight tracking-[-0.03em] text-ink"
+                  className="font-stat text-[24px] font-bold leading-tight tracking-[-0.005em] text-ink"
                 >
                   Tell us about you
                 </h2>

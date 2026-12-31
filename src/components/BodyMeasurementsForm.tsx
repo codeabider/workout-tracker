@@ -183,7 +183,7 @@ export function BodyMeasurementsForm({
             aria-label={`${field.label} (${unitLabel(unit)})`}
             aria-invalid={error !== undefined}
             aria-describedby={error ? `${idPrefix}-${field.key}-error` : undefined}
-            className={`block h-11 w-full rounded-2xl border bg-surface px-3.5 pr-9 text-right text-[15px] font-semibold tabular-nums text-ink outline-none transition placeholder:font-medium placeholder:text-ink-4 focus:border-ink/20 focus:ring-4 focus:ring-ink/5 ${error ? 'border-rose-400/80' : 'border-line'}`}
+            className={`block h-11 w-full rounded-2xl border bg-surface px-3.5 pr-9 text-right text-[15px] font-semibold tabular-nums text-ink outline-none transition placeholder:font-medium placeholder:text-ink-4 focus:border-ink/20 focus:ring-4 focus:ring-ink/5 ${error ? 'border-data-weight/70' : 'border-line'}`}
           />
           <span className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-[11px] font-semibold text-ink-3">
             {unitLabel(unit)}

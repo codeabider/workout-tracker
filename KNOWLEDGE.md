@@ -82,6 +82,29 @@ range, so they are testable and sync automatically.
   standalone guide dialog/button in the current code — the R3 dialog plan was not
   built.
 
+## Palette + typography (2026-12-31 — pastel dawn + Barlow)
+
+- **Fonts**: self-hosted in `src/assets/fonts/` (fetched with the impeccable
+  `font-fetch` helper): Barlow 400/500/600/700 for UI/body (`font-sans`,
+  default) and Barlow Condensed 600/700 as `font-stat`. `@font-face` rules live
+  at the top of `src/index.css` with relative `./assets/fonts/...` URLs so Vite
+  fingerprints them. Use `font-stat` only for display/stat roles — period h1s,
+  dialog titles, card titles, KPI/stat values, Week day numbers, big
+  weight/BF/measurement readouts, donut centre. Body/labels stay Barlow.
+  `tabular-nums` is supported by both families (verified in DOM).
+- **Colour roles**: `--ink*`, `--accent`, `--on-brand`, `--data-*`, `--chart-*`,
+  `--pastel-*`, `--danger*`. Use `data-*` (AA ink) for coloured text/icons and
+  delta chips; `chart-*` (soft pastel mid-tones in light, pastel in dark, ≥3:1
+  on surface) for chart strokes, donut segments and type/body dots;
+  `pastel-*` as backgrounds/badges with opacity utilities (`bg-pastel-strength/30`).
+  Light theme: `#f6f2fb` canvas, white cards, plum ink; dark theme: `#100e17`
+  canvas, `#191623` surface, pastel inks. Brand gradient is pastel peach →
+  petal → lilac with dark `text-on-brand` ink.
+- Avoid Tailwind palette colour classes (`amber-500`, `emerald-600`, …) in components
+  — use the tokens above (only the Google OAuth logo keeps brand hex colours).
+- `index.html` inline theme bootstrap uses the canvas colours `#f6f2fb` /
+  `#100e17`; keep in sync if `--canvas` changes.
+
 ## UI/UX audit remediation (2026-12-31)
 
 - **Tokens** (`src/index.css`): `--ink-2/3/4` are tuned for AA on canvas/surface-2

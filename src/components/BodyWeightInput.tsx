@@ -50,7 +50,7 @@ export function BodyWeightInput({ value, onSave, ariaLabel }: BodyWeightInputPro
         autoComplete="off"
         placeholder="–"
         aria-label={ariaLabel}
-        className="block h-10 w-[6.75rem] rounded-full border border-line bg-surface-2 pl-4 pr-9 text-right text-sm font-semibold tabular-nums text-ink outline-none transition placeholder:font-normal placeholder:text-ink-4 focus:border-ink/20 focus:bg-surface focus:ring-4 focus:ring-ink/5"
+        className="block h-10 w-[6.75rem] rounded-full border border-line bg-surface-2 pl-4 pr-9 text-right font-stat text-[17px] font-semibold tabular-nums text-ink outline-none transition placeholder:font-normal placeholder:text-ink-4 focus:border-ink/20 focus:bg-surface focus:ring-4 focus:ring-ink/5"
       />
       <span className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-[11px] font-semibold text-ink-3">
         kg

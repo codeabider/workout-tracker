@@ -147,6 +147,46 @@ re-open them beyond the audit findings. At the time of the audit pass, git
 contained the R2 guide data/tests and a TrackPanel guide fold, but the R2–R7
 labels above were not reconciled — treat them as historical until re-verified.
 
+## Visual refresh + prod demo mode — 2026-12-31
+
+Requested: pastel colour palette, a more "stat"-y font family, and a production
+**Try demo** mode that behaves like localhost (localStorage only, no sign-in).
+Two milestones, executed single-model on local `main` (not pushed).
+
+### V1 Pastel dawn palette + Barlow stat typography — done
+- Palette: soft lilac-cream light theme (`#f6f2fb` canvas, white cards, plum ink)
+  and inky plum dark theme with pastel inks. Brand gradient becomes pastel
+  peach → petal → lilac with dark `--on-brand` ink. Pastel fill tokens
+  (`--pastel-strength/cardio/recovery/weight/bodyfat/bmi/measure/butter`) for
+  chips, tints and badges; soft mid-tone `--chart-*` hues (≥3:1 on the light
+  surface) for chart lines, donut, and activity dots; AA `--data-*` inks remain
+  for text labels. All status/success/error colors move to tokens; the last
+  Tailwind palette classes were removed from components (OAuth brand colours
+  remain).
+- Typography: self-hosted **Barlow** (400/500/600/700) for UI/body and
+  **Barlow Condensed** (600/700) as `font-stat` for display headings, period
+  titles, dialog titles, KPI/stat values, day numbers, and big weight/body-fat
+  readouts. Tabular numerals verified in DOM for both families. Fonts live in
+  `src/assets/fonts/` (12 woff2 files, ~168 kB, latin + latin-ext) and are
+  fingerprinted by Vite.
+- Acceptance: AA contrast on solid surfaces in both themes, no tiny-text
+  regressions, no overlap/overflow at 320–1440 px, lint/tsc/test/build green,
+  detector clean on changed files.
+
+### D1 Production demo mode ("Try demo") — planned
+- On the sign-in screen add a clearly labelled **Try demo** action near the
+  sign-in form: enters the app without auth, reading/writing the same
+  `localStorage` keys as localhost (`workout-tracker:v1`, theme, etc.).
+- Demo flag stored in `localStorage` (`workout-tracker:demo`) so reloads stay in
+  demo; auth gating and `useCloudSync` are bypassed while the flag is set.
+- Exit affordance: a "Demo" / sign-in control in the header (and in the mobile
+  header menu) leaves demo mode and returns to the sign-in screen without
+  deleting demo data. Never call Supabase while in demo mode.
+- Acceptance: with Supabase env configured, Login renders Try demo; clicking it
+  shows the app (onboarding when empty, seeded app when demo state exists),
+  changes persist in localStorage across reload; Exit demo returns to Login;
+  normal sign-in path unchanged; headless verification on a configured build.
+
 ## Risks
 
 - Volume semantics (per-hand dumbbells ×2) must be explained in the UI so the

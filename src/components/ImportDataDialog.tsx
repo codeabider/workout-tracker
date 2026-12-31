@@ -118,7 +118,7 @@ export function ImportDataDialog({
         >
           <div className="flex items-start justify-between gap-4">
             <div>
-              <h2 id="import-dialog-title" className="text-[22px] font-bold leading-tight tracking-[-0.03em] text-ink">
+              <h2 id="import-dialog-title" className="font-stat text-[24px] font-bold leading-tight tracking-[-0.005em] text-ink">
                 Import body data
               </h2>
               <p className="mt-1 text-[13px] leading-relaxed text-ink-2">
@@ -158,8 +158,8 @@ export function ImportDataDialog({
           </div>
 
           {done ? (
-            <div className="mt-5 rounded-[22px] bg-emerald-500/10 p-5 text-center ring-1 ring-emerald-500/20">
-              <span className="mx-auto flex h-11 w-11 items-center justify-center rounded-full bg-emerald-600 text-white dark:bg-emerald-400 dark:text-emerald-950">
+            <div className="mt-5 rounded-[22px] bg-pastel-recovery/45 p-5 text-center ring-1 ring-data-recovery/25">
+              <span className="mx-auto flex h-11 w-11 items-center justify-center rounded-full bg-data-recovery text-white dark:text-canvas">
                 <Check className="h-5 w-5" strokeWidth={3} />
               </span>
               <p className="mt-3 text-[15px] font-bold text-ink">Import complete</p>
@@ -273,7 +273,7 @@ export function ImportDataDialog({
                           <span className="font-semibold text-ink">
                             {(() => { const d = parseISODate(entry.date); return d ? formatMonthDay(d) : entry.date })()}
                             {bodyWeights[entry.date] !== undefined && (
-                              <span className="ml-2 text-[11px] font-bold uppercase tracking-wide text-amber-600 dark:text-amber-400">Exists</span>
+                              <span className="ml-2 text-[11px] font-bold uppercase tracking-wide text-data-strength">Exists</span>
                             )}
                           </span>
                           <span className="tabular-nums text-ink-2">{formatMetric(entry.weight)} kg</span>
@@ -293,7 +293,7 @@ export function ImportDataDialog({
                           <span className="font-semibold text-ink">
                             {(() => { const d = parseISODate(entry.date); return d ? formatMonthDay(d) : entry.date })()}
                             {!isEmptyMeasurements(bodyMeasurements[entry.date]) && (
-                              <span className="ml-2 text-[11px] font-bold uppercase tracking-wide text-amber-600 dark:text-amber-400">Exists</span>
+                              <span className="ml-2 text-[11px] font-bold uppercase tracking-wide text-data-strength">Exists</span>
                             )}
                           </span>
                           <span className="flex flex-wrap gap-x-3 tabular-nums text-ink-2">

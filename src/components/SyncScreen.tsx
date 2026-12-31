@@ -33,10 +33,10 @@ export function SyncScreen({
         <div className="rounded-[32px] border border-line/70 bg-surface p-6 text-center shadow-lift sm:p-8">
           {error ? (
             <>
-              <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-[20px] bg-rose-500/10 text-data-weight">
+              <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-[20px] bg-pastel-weight/45 text-data-weight">
                 <AlertCircle className="h-7 w-7" />
               </span>
-              <h1 className="mt-4 text-[24px] font-bold tracking-[-0.03em] text-ink">
+              <h1 className="mt-4 font-stat text-[28px] font-bold tracking-[-0.005em] text-ink">
                 Couldn&rsquo;t load your data
               </h1>
               <p className="mt-2 text-sm leading-relaxed text-ink-2">
@@ -64,7 +64,7 @@ export function SyncScreen({
               <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-[20px] bg-surface-2 text-accent">
                 <LoaderCircle className="h-7 w-7 animate-spin" />
               </span>
-              <h1 className="mt-4 text-[24px] font-bold tracking-[-0.03em] text-ink">
+              <h1 className="mt-4 font-stat text-[28px] font-bold tracking-[-0.005em] text-ink">
                 Syncing your workouts…
               </h1>
               <p className="mt-2 text-sm leading-relaxed text-ink-2">

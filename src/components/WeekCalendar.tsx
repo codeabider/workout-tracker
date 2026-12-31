@@ -151,19 +151,19 @@ function DayColumn({
           >
             {weekday}
           </span>
-          <span className="text-[24px] font-bold leading-none tracking-[-0.035em] text-ink sm:text-[30px]">
+          <span className="font-stat text-[28px] font-bold leading-none tracking-[-0.005em] text-ink sm:text-[34px]">
             {date.getDate()}
           </span>
         </div>
 
         <div className="flex flex-wrap items-center justify-end gap-1.5">
           {allLogged && (
-            <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/10 px-2 py-1 text-[11px] font-bold text-emerald-700 dark:bg-emerald-400/15 dark:text-emerald-300">
+            <span className="inline-flex items-center gap-1 rounded-full bg-pastel-recovery/50 px-2 py-1 text-[11px] font-bold text-data-recovery">
               <Check className="h-3 w-3" strokeWidth={3.5} /> Logged
             </span>
           )}
           {partial && (
-            <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/10 px-2 py-1 text-[11px] font-bold tabular-nums text-emerald-700 dark:bg-emerald-400/15 dark:text-emerald-300">
+            <span className="inline-flex items-center gap-1 rounded-full bg-pastel-recovery/50 px-2 py-1 text-[11px] font-bold tabular-nums text-data-recovery">
               <Check className="h-3 w-3" strokeWidth={3.5} />
               {loggedCount}/{sections.length}
             </span>
@@ -221,7 +221,7 @@ function DayColumn({
                           {meta.label}
                         </span>
                         {logSection && (
-                          <span className="inline-flex h-4 w-4 items-center justify-center rounded-full bg-emerald-600 text-white dark:bg-emerald-400 dark:text-emerald-950">
+                          <span className="inline-flex h-4 w-4 items-center justify-center rounded-full bg-data-recovery text-white dark:text-canvas">
                             <Check className="h-2.5 w-2.5" strokeWidth={4} />
                           </span>
                         )}
@@ -307,7 +307,7 @@ function BodyColumnSummary({
     <div className="space-y-2.5">
       <div>
         <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-ink-3">Weight</p>
-        <p className="mt-0.5 text-[18px] font-bold leading-none tracking-[-0.03em] tabular-nums text-ink">
+        <p className="mt-0.5 font-stat text-[22px] font-bold leading-none tracking-[-0.005em] tabular-nums text-ink">
           {weight !== undefined ? (
             <>
               {formatMetric(weight)}

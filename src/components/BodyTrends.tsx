@@ -210,7 +210,7 @@ export function BodyTrends({
               : bmiDelta === 0
                 ? `No change since ${shortDate(bmiPoints[0].date)}`
                 : `${bmiDelta > 0 ? '+' : ''}${formatMetric(bmiDelta)} since ${shortDate(bmiPoints[0].date)}`,
-          colorClass: 'text-data-bmi',
+          colorClass: 'text-chart-bmi',
           band: { min: 18.5, max: 24.9 },
           guide: undefined,
           caption: 'Shaded band: healthy BMI 18.5–24.9. A screening measure, not a diagnosis.',
@@ -231,7 +231,7 @@ export function BodyTrends({
               : whtrDelta === 0
                 ? `No change since ${shortDate(whtrPoints[0].date)}`
                 : `${whtrDelta > 0 ? '+' : ''}${formatMetric(whtrDelta)} since ${shortDate(whtrPoints[0].date)}`,
-          colorClass: 'text-data-measure',
+          colorClass: 'text-chart-measure',
           band: undefined,
           guide: { value: 0.5, label: '0.5 guide' },
           caption: 'Dashed line: 0.5 waist-to-height guide. A screening trend from waist and height.',
@@ -250,7 +250,7 @@ export function BodyTrends({
             <div>
               <h2
                 id="progress-body-weight-title"
-                className="text-[17px] font-bold tracking-[-0.02em] text-ink"
+                className="font-stat text-[20px] font-bold leading-none tracking-[-0.005em] text-ink"
               >
                 Body weight
               </h2>
@@ -279,7 +279,7 @@ export function BodyTrends({
                   Latest
                 </p>
                 <p
-                  className="mt-1.5 flex items-baseline gap-1.5 text-[40px] font-bold leading-none tracking-[-0.04em] tabular-nums text-ink sm:text-[44px]"
+                  className="mt-1.5 flex items-baseline gap-1.5 font-stat text-[48px] font-bold leading-none tracking-[-0.005em] tabular-nums text-ink sm:text-[54px]"
                   data-testid="latest-body-weight"
                 >
                   {formatMetric(latestWeight.weight)}
@@ -302,7 +302,7 @@ export function BodyTrends({
               {bodyPoints.length > 0 ? (
                 <LineTrendChart
                   points={bodyPoints}
-                  colorClass="text-data-weight"
+                  colorClass="text-chart-weight"
                   ariaLabel={`Body weight trend in kilograms · ${rangeLower}: ${bodyPoints.map((point) => point.tooltip).join(', ')}`}
                 />
               ) : (
@@ -328,7 +328,7 @@ export function BodyTrends({
             <div className="min-w-0">
               <h2
                 id="progress-composition-title"
-                className="text-[17px] font-bold tracking-[-0.02em] text-ink"
+                className="font-stat text-[20px] font-bold leading-none tracking-[-0.005em] text-ink"
               >
                 Body composition
               </h2>
@@ -380,7 +380,7 @@ export function BodyTrends({
                   <p className="text-[11px] font-bold uppercase tracking-[0.1em] text-ink-3">
                     Latest {composition.label}
                   </p>
-                  <p className="mt-1.5 text-[36px] font-bold leading-none tracking-[-0.04em] tabular-nums text-ink">
+                  <p className="mt-1.5 font-stat text-[42px] font-bold leading-none tracking-[-0.005em] tabular-nums text-ink">
                     {composition.latestValue}
                   </p>
                   <p className="mt-2 text-xs font-medium text-ink-3">
@@ -424,7 +424,7 @@ export function BodyTrends({
             <Ruler className="h-5 w-5" strokeWidth={2.2} />
           </span>
           <div className="min-w-0">
-            <h2 id="progress-measurements-title" className="text-[17px] font-bold tracking-[-0.02em] text-ink">
+            <h2 id="progress-measurements-title" className="font-stat text-[20px] font-bold leading-none tracking-[-0.005em] text-ink">
               Body measurements
             </h2>
             <p className="text-xs text-ink-3">Chest, waist, neck &amp; biceps — stored in cm, shown in your unit · trends {rangeLower}</p>
@@ -487,7 +487,7 @@ export function BodyTrends({
               {latestBf ? (
                 <>
                   <div className="mt-3 flex flex-wrap items-end justify-between gap-3">
-                    <p className="text-[38px] font-bold leading-none tracking-[-0.04em] tabular-nums text-ink">
+                    <p className="font-stat text-[44px] font-bold leading-none tracking-[-0.005em] tabular-nums text-ink">
                       {formatMetric(latestBf.pct)}
                       <span className="text-[15px] font-semibold text-ink-3">%</span>
                     </p>
@@ -508,7 +508,7 @@ export function BodyTrends({
                     <div className="mt-3">
                       <LineTrendChart
                         points={bfPoints}
-                        colorClass="text-data-bodyfat"
+                        colorClass="text-chart-bodyfat"
                         ariaLabel={`Body fat estimate trend · ${rangeLower}: ${bfPoints.map((p) => p.tooltip).join(', ')}`}
                       />
                     </div>
@@ -563,7 +563,7 @@ export function BodyTrends({
               {latestField ? (
                 <>
                   <div className="mt-3 flex flex-wrap items-end justify-between gap-2">
-                    <p className="text-[26px] font-bold leading-none tracking-[-0.03em] tabular-nums text-ink">
+                    <p className="font-stat text-[30px] font-bold leading-none tracking-[-0.005em] tabular-nums text-ink">
                       {formatMetric(latestField.value)} <span className="text-xs font-semibold text-ink-3">{measurementUnitLabel(measurementUnit)}</span>
                     </p>
                     {fieldPoints.length > 1 && fieldDelta !== null && (
@@ -576,7 +576,7 @@ export function BodyTrends({
                   <div className="mt-2">
                     <LineTrendChart
                       points={fieldPoints}
-                      colorClass="text-data-measure"
+                      colorClass="text-chart-measure"
                       ariaLabel={`${fieldDef.label} trend in ${measurementUnitLabel(measurementUnit)} · ${rangeLower}: ${fieldPoints.map((p) => p.tooltip).join(', ')}`}
                     />
                   </div>
@@ -653,7 +653,7 @@ export function BodyTrends({
                         type="button"
                         aria-label={`Delete measurements for ${entry.date}`}
                         onClick={() => onSaveMeasurements(entry.date, null)}
-                        className="flex h-6 w-6 items-center justify-center rounded-full text-ink-3 transition hover:bg-rose-500/10 hover:text-rose-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                        className="flex h-6 w-6 items-center justify-center rounded-full text-ink-3 transition hover:bg-pastel-weight/40 hover:text-data-weight focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
                       >
                         <Trash2 className="h-3.5 w-3.5" />
                       </button>

@@ -167,11 +167,11 @@ export function MonthCalendar({
                   {dayNumber}
                 </span>
                 {allLogged ? (
-                  <span className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-emerald-600 text-white dark:bg-emerald-400 dark:text-emerald-950">
+                  <span className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-data-recovery text-white dark:text-canvas">
                     <Check className="h-3 w-3" strokeWidth={3.5} />
                   </span>
                 ) : partial ? (
-                  <span className="hidden items-center rounded-full bg-emerald-500/10 px-1.5 py-0.5 text-[11px] font-bold tabular-nums text-emerald-700 sm:inline-flex dark:bg-emerald-400/15 dark:text-emerald-300">
+                  <span className="hidden items-center rounded-full bg-pastel-recovery/50 px-1.5 py-0.5 text-[11px] font-bold tabular-nums text-data-recovery sm:inline-flex">
                     {loggedCount}/{sections.length}
                   </span>
                 ) : null}
@@ -197,7 +197,7 @@ export function MonthCalendar({
                   )
                 })}
                 {hasBody && (
-                  <span className="h-2 w-2 rounded-full bg-data-measure" aria-hidden="true" />
+                  <span className="h-2 w-2 rounded-full bg-chart-measure" aria-hidden="true" />
                 )}
               </div>
 
@@ -347,7 +347,7 @@ export function MonthCalendar({
           Body fat
         </span>
         <span className="inline-flex items-center gap-1.5">
-          <span className="h-1.5 w-1.5 rounded-full bg-data-measure" />
+          <span className="h-1.5 w-1.5 rounded-full bg-chart-measure" />
           Body check-in
         </span>
       </div>

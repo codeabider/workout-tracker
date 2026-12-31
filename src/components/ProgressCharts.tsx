@@ -256,7 +256,7 @@ export function LineTrendChart({
             width={plotWidth}
             height={Math.max(0, yFor(band.min) - yFor(band.max))}
             rx={4}
-            className="fill-data-recovery/10"
+            className="fill-pastel-recovery/50"
             aria-hidden="true"
           />
         )}
@@ -529,7 +529,7 @@ export interface DonutSegment {
   key: string
   label: string
   value: number
-  /** Tailwind stroke color class, e.g. `stroke-amber-500 dark:stroke-amber-400`. */
+  /** Tailwind stroke color class, e.g. `stroke-data-strength`. */
   strokeClass: string
 }
 
@@ -592,7 +592,7 @@ export function DonutChart({ segments, centerValue, centerLabel, ariaLabel }: Do
         </g>
       </svg>
       <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
-        <span className="text-[28px] font-bold leading-none tracking-[-0.04em] tabular-nums text-ink">
+        <span className="font-stat text-[32px] font-bold leading-none tracking-[-0.005em] tabular-nums text-ink">
           {centerValue}
         </span>
         <span className="mt-1 text-[11px] font-bold uppercase tracking-[0.1em] text-ink-3">

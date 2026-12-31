@@ -15,7 +15,7 @@ interface ConfirmDialogProps {
 }
 
 const confirmBase = `inline-flex items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold shadow-[0_10px_24px_-12px_rgba(0,0,0,0.5)] transition duration-200 active:scale-[0.97] ${focusRing}`
-const confirmDangerBtn = `${confirmBase} bg-rose-700 text-white hover:bg-rose-800`
+const confirmDangerBtn = `${confirmBase} bg-danger text-white hover:bg-danger-strong`
 const confirmPrimaryBtn = `${confirmBase} bg-ink text-canvas hover:opacity-85`
 
 /** In-app replacement for `window.confirm`: alertdialog with focus trap and safe initial focus. */
@@ -62,7 +62,7 @@ export function ConfirmDialog({
             <div className="min-w-0">
               <h2
                 id={titleId}
-                className="text-[18px] font-bold leading-tight tracking-[-0.02em] text-ink"
+                className="font-stat text-[21px] font-bold leading-tight tracking-[-0.005em] text-ink"
               >
                 {title}
               </h2>

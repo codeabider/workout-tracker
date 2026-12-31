@@ -81,7 +81,7 @@ export function YearCalendar({
               : 'No activity yet'
           const content = (
             <>
-              <span className="flex w-full items-center justify-between gap-1 text-sm font-bold tracking-[-0.01em] text-ink">
+              <span className="flex w-full items-center justify-between gap-1 font-stat text-[17px] font-bold tracking-[0em] text-ink">
                 {label}
                 {onOpenMonth && (
                   <ChevronRight className="h-4 w-4 text-ink-3" aria-hidden="true" />
@@ -221,7 +221,7 @@ export function YearCalendar({
                             />
                           )
                         })}
-                        {hasBody && <span className="h-1 w-1 rounded-full bg-data-measure" />}
+                        {hasBody && <span className="h-1 w-1 rounded-full bg-chart-measure" />}
                         {!hasWorkout && !hasBody && <span className="h-1 w-1 rounded-full bg-transparent" />}
                       </span>
                     </button>
@@ -241,7 +241,7 @@ export function YearCalendar({
           </span>
         ))}
         <span className="inline-flex items-center gap-1.5">
-          <span className="h-1.5 w-1.5 rounded-full bg-data-measure" />
+          <span className="h-1.5 w-1.5 rounded-full bg-chart-measure" />
           Body check-in
         </span>
         <span className="inline-flex items-center gap-1.5">

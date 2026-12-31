@@ -318,7 +318,7 @@ export function DayModal({
         <div className="shrink-0 px-5 pb-4 pt-3.5 sm:px-7 sm:pb-5 sm:pt-6">
           <div className="flex items-start justify-between gap-4">
             <div className="min-w-0">
-              <h2 className="text-[23px] font-bold leading-tight tracking-[-0.03em] text-ink sm:text-[28px]">
+              <h2 className="font-stat text-[26px] font-bold leading-tight tracking-[-0.005em] text-ink sm:text-[31px]">
                 {formatDateLong(date)}
               </h2>
             </div>
@@ -362,7 +362,7 @@ export function DayModal({
                     <Icon className="h-4 w-4" strokeWidth={2.2} />
                     {meta.label}
                     {logged && (
-                      <span className="inline-flex h-4 w-4 items-center justify-center rounded-full bg-emerald-600 text-white dark:bg-emerald-400 dark:text-emerald-950">
+                      <span className="inline-flex h-4 w-4 items-center justify-center rounded-full bg-data-recovery text-white dark:text-canvas">
                         <Check className="h-2.5 w-2.5" strokeWidth={4} />
                         <span className="sr-only"> (logged)</span>
                       </span>
@@ -954,7 +954,7 @@ function TrackPanel({
                         {isPr && (
                           <span
                             title="Personal record"
-                            className="rounded-full bg-amber-500/15 px-1.5 py-0.5 text-[11px] font-extrabold uppercase tracking-[0.08em] text-amber-700 dark:bg-amber-400/15 dark:text-amber-300"
+                            className="rounded-full bg-pastel-butter/60 px-1.5 py-0.5 text-[11px] font-extrabold uppercase tracking-[0.08em] text-data-strength"
                           >
                             PR
                           </span>
@@ -972,7 +972,7 @@ function TrackPanel({
                         autoComplete="off"
                         placeholder={ghostReps ?? '–'}
                         aria-label={`${name} set ${column + 1}`}
-                        className="mt-0.5 block h-10 w-full rounded-xl bg-transparent px-1 text-center text-[20px] font-bold tabular-nums text-ink outline-none placeholder:font-semibold placeholder:text-ink-4 focus:bg-surface focus:ring-2 focus:ring-ink/10"
+                        className="mt-0.5 block h-10 w-full rounded-xl bg-transparent px-1 text-center font-stat text-[23px] font-bold tabular-nums text-ink outline-none placeholder:font-semibold placeholder:text-ink-4 focus:bg-surface focus:ring-2 focus:ring-ink/10"
                       />
                       {weightMode && (
                         <div className="relative mt-1">

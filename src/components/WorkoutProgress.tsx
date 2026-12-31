@@ -40,9 +40,9 @@ const CARD_CLASS =
   'min-w-0 rounded-[28px] border border-line/70 bg-surface p-5 shadow-card sm:p-6'
 
 const TYPE_CHART_COLOR: Record<DayType, { stroke: string; dot: string }> = {
-  strength: { stroke: 'stroke-data-strength', dot: 'bg-data-strength' },
-  cardio: { stroke: 'stroke-data-cardio', dot: 'bg-data-cardio' },
-  recovery: { stroke: 'stroke-data-recovery', dot: 'bg-data-recovery' },
+  strength: { stroke: 'stroke-chart-strength', dot: 'bg-chart-strength' },
+  cardio: { stroke: 'stroke-chart-cardio', dot: 'bg-chart-cardio' },
+  recovery: { stroke: 'stroke-chart-recovery', dot: 'bg-chart-recovery' },
 }
 
 function defaultExerciseId(exercises: ExerciseProgress[]): string {
@@ -69,7 +69,7 @@ function Stat({ label, value, hint }: { label: string; value: string; hint?: str
   return (
     <div className="min-w-0">
       <dt className="text-[11px] font-bold uppercase tracking-[0.1em] text-ink-3">{label}</dt>
-      <dd className="mt-1 text-[22px] font-bold leading-none tracking-[-0.03em] tabular-nums text-ink">
+      <dd className="mt-1 font-stat text-[26px] font-bold leading-none tracking-[-0.005em] tabular-nums text-ink">
         {value}
       </dd>
       {hint && <dd className="mt-1 text-[11px] font-medium text-ink-3">{hint}</dd>}
@@ -163,7 +163,7 @@ export function WorkoutProgress({ logs, range }: WorkoutProgressProps) {
           <div className="min-w-0">
             <h2
               id="progress-exercise-title"
-              className="text-[17px] font-bold tracking-[-0.02em] text-ink"
+              className="font-stat text-[20px] font-bold leading-none tracking-[-0.005em] text-ink"
             >
               Exercise progress
             </h2>
@@ -226,7 +226,7 @@ export function WorkoutProgress({ logs, range }: WorkoutProgressProps) {
                     <div className="mt-2">
                       <LineTrendChart
                         points={chartPoints}
-                        colorClass={usesWeight ? 'text-data-strength' : 'text-data-cardio'}
+                        colorClass={usesWeight ? 'text-chart-strength' : 'text-chart-cardio'}
                         ariaLabel={chartAriaLabel}
                       />
                     </div>
@@ -288,7 +288,7 @@ export function WorkoutProgress({ logs, range }: WorkoutProgressProps) {
           <div className="min-w-0">
             <h2
               id="progress-mix-title"
-              className="text-[17px] font-bold tracking-[-0.02em] text-ink"
+              className="font-stat text-[20px] font-bold leading-none tracking-[-0.005em] text-ink"
             >
               Workout mix
             </h2>
@@ -378,7 +378,7 @@ export function WorkoutProgress({ logs, range }: WorkoutProgressProps) {
             <div>
               <h2
                 id="progress-activity-title"
-                className="text-[17px] font-bold tracking-[-0.02em] text-ink"
+                className="font-stat text-[20px] font-bold leading-none tracking-[-0.005em] text-ink"
               >
                 Activity over time
               </h2>
@@ -391,7 +391,7 @@ export function WorkoutProgress({ logs, range }: WorkoutProgressProps) {
             <p className="text-[11px] font-bold uppercase tracking-[0.1em] text-ink-3">
               This week
             </p>
-            <p className="mt-1.5 text-[26px] font-bold leading-none tracking-[-0.03em] tabular-nums text-ink">
+            <p className="mt-1.5 font-stat text-[30px] font-bold leading-none tracking-[-0.005em] tabular-nums text-ink">
               <span data-testid="weekly-total">{thisWeek?.total ?? 0}</span>{' '}
               <span className="text-xs font-semibold tracking-normal text-ink-3">
                 session{(thisWeek?.total ?? 0) === 1 ? '' : 's'}
@@ -422,7 +422,7 @@ export function WorkoutProgress({ logs, range }: WorkoutProgressProps) {
             <div>
               <h2
                 id="progress-weekday-title"
-                className="text-[17px] font-bold tracking-[-0.02em] text-ink"
+                className="font-stat text-[20px] font-bold leading-none tracking-[-0.005em] text-ink"
               >
                 Training days by weekday
               </h2>
@@ -461,7 +461,7 @@ export function WorkoutProgress({ logs, range }: WorkoutProgressProps) {
             <div>
               <h2
                 id="progress-records-title"
-                className="text-[17px] font-bold tracking-[-0.02em] text-ink"
+                className="font-stat text-[20px] font-bold leading-none tracking-[-0.005em] text-ink"
               >
                 Personal records
               </h2>
@@ -499,7 +499,7 @@ export function WorkoutProgress({ logs, range }: WorkoutProgressProps) {
                     </p>
                   </div>
                   <div className="shrink-0 text-right">
-                    <p className="text-[15px] font-bold leading-none tabular-nums tracking-[-0.02em] text-ink">
+                    <p className="font-stat text-[17px] font-bold leading-none tabular-nums tracking-[-0.005em] text-ink">
                       {record.kind === 'weight'
                         ? `${formatMetric(record.value)} kg`
                         : `${formatMetric(record.value)} reps`}

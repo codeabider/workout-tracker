@@ -1,63 +1,188 @@
 @import "tailwindcss";
 
+/* Barlow (UI/body) + Barlow Condensed (stat display) — self-hosted, latin + latin-ext. */
+@font-face {
+  font-family: "Barlow";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("./assets/fonts/barlow-400-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "Barlow";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("./assets/fonts/barlow-400-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Barlow";
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("./assets/fonts/barlow-500-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "Barlow";
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("./assets/fonts/barlow-500-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Barlow";
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("./assets/fonts/barlow-600-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "Barlow";
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("./assets/fonts/barlow-600-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Barlow";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("./assets/fonts/barlow-700-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "Barlow";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("./assets/fonts/barlow-700-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Barlow Condensed";
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("./assets/fonts/barlow-condensed-600-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "Barlow Condensed";
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("./assets/fonts/barlow-condensed-600-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Barlow Condensed";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("./assets/fonts/barlow-condensed-700-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "Barlow Condensed";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("./assets/fonts/barlow-condensed-700-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
   color-scheme: light;
-  --canvas: #f2f2f7;
+  /* Pastel dawn — light theme */
+  --canvas: #f6f2fb;
   --surface: #ffffff;
-  --surface-2: #f3f3f8;
-  --surface-3: #e7e7ee;
-  --ink: #0e0e12;
-  --ink-2: #4b4b57;
-  --ink-3: #646470;
-  --ink-4: #6d6d7a;
-  --line: #e4e4eb;
-  --line-strong: #d0d0da;
-  --accent: #c9381c;
-  --accent-bright: #ff5a1f;
-  --on-brand: #1c0a02;
-  --brand-from: #ffb340;
-  --brand-mid: #ff6a1f;
-  --brand-to: #ff2d55;
-  --data-strength: #b45309;
-  --data-cardio: #0369a1;
-  --data-recovery: #047857;
-  --data-weight: #be123c;
-  --data-bodyfat: #7e22ce;
-  --data-bmi: #1d4ed8;
-  --data-measure: #0f766e;
-  --elev-brand: 0 8px 18px -8px rgb(255 90 31 / 0.55);
-  --elev-card: 0 1px 2px 0 rgb(14 14 18 / 0.04), 0 12px 32px -20px rgb(14 14 18 / 0.22);
-  --elev-lift: 0 24px 48px -20px rgb(14 14 18 / 0.28), 0 4px 12px -4px rgb(14 14 18 / 0.08);
-  --elev-pop: 0 28px 70px -24px rgb(14 14 18 / 0.35), 0 2px 8px rgb(14 14 18 / 0.06);
+  --surface-2: #f4eefb;
+  --surface-3: #eae1f6;
+  --ink: #221a32;
+  --ink-2: #4a4160;
+  --ink-3: #645a7d;
+  --ink-4: #6e6488;
+  --line: #e7dff2;
+  --line-strong: #d2c6e4;
+  --accent: #a23e62;
+  --accent-bright: #ffb2c4;
+  --on-brand: #2a1730;
+  --brand-from: #ffd3b8;
+  --brand-mid: #ffb2c4;
+  --brand-to: #d5c2ff;
+  --data-strength: #9b5226;
+  --data-cardio: #3b6696;
+  --data-recovery: #387560;
+  --data-weight: #a23e62;
+  --data-bodyfat: #6a52a3;
+  --data-bmi: #3a65a6;
+  --data-measure: #2c7473;
+  /* Chart/dot hues: pastel-soft in light, still ≥3:1 on the light surface. */
+  --chart-strength: #c47a55;
+  --chart-cardio: #5a88c4;
+  --chart-recovery: #3f987c;
+  --chart-weight: #d76a8a;
+  --chart-bodyfat: #957ad4;
+  --chart-bmi: #5789c9;
+  --chart-measure: #3b9a96;
+  --pastel-strength: #ffc9a9;
+  --pastel-cardio: #bcd6ff;
+  --pastel-recovery: #b8ecd7;
+  --pastel-weight: #ffc2d5;
+  --pastel-bodyfat: #ddccff;
+  --pastel-bmi: #c4dcff;
+  --pastel-measure: #b8ece7;
+  --pastel-butter: #ffe9ad;
+  --danger: #9b3355;
+  --danger-strong: #7d2944;
+  --elev-brand: 0 8px 18px -8px rgb(214 128 170 / 0.5);
+  --elev-card: 0 1px 2px 0 rgb(58 36 92 / 0.04), 0 12px 32px -20px rgb(58 36 92 / 0.2);
+  --elev-lift: 0 24px 48px -20px rgb(58 36 92 / 0.24), 0 4px 12px -4px rgb(58 36 92 / 0.08);
+  --elev-pop: 0 28px 70px -24px rgb(58 36 92 / 0.32), 0 2px 8px rgb(58 36 92 / 0.06);
 }
 
 .dark {
   color-scheme: dark;
-  --canvas: #050507;
-  --surface: #121216;
-  --surface-2: #1c1c22;
-  --surface-3: #292932;
-  --ink: #f5f5f7;
-  --ink-2: #a8a8b3;
-  --ink-3: #9a9aa6;
-  --ink-4: #8a8a96;
-  --line: #26262d;
-  --line-strong: #383842;
-  --accent: #ff8164;
-  --accent-bright: #ff6a3d;
-  --data-strength: #fbbf24;
-  --data-cardio: #38bdf8;
-  --data-recovery: #34d399;
-  --data-weight: #ff6b8a;
-  --data-bodyfat: #c98bff;
-  --data-bmi: #4da3ff;
-  --data-measure: #2dd4bf;
-  --elev-brand: 0 8px 18px -8px rgb(255 90 31 / 0.65);
-  --elev-card: 0 1px 0 0 rgb(255 255 255 / 0.03) inset, 0 18px 40px -24px rgb(0 0 0 / 0.8);
-  --elev-lift: 0 28px 60px -24px rgb(0 0 0 / 0.9), 0 0 0 1px rgb(255 255 255 / 0.04);
-  --elev-pop: 0 32px 80px -24px rgb(0 0 0 / 0.9), 0 0 0 1px rgb(255 255 255 / 0.04);
+  /* Pastel dawn — dark theme (pastel inks on inky plum) */
+  --canvas: #100e17;
+  --surface: #191623;
+  --surface-2: #231f31;
+  --surface-3: #302a42;
+  --ink: #f8f3fc;
+  --ink-2: #c8c0dc;
+  --ink-3: #b0a8c8;
+  --ink-4: #9c93b4;
+  --line: #2c2639;
+  --line-strong: #403852;
+  --accent: #ffb3c7;
+  --accent-bright: #ffc9a9;
+  --data-strength: #ffc29e;
+  --data-cardio: #b4d3ff;
+  --data-recovery: #a8e8d0;
+  --data-weight: #ffb7cd;
+  --data-bodyfat: #d9c5ff;
+  --data-bmi: #b9d9ff;
+  --data-measure: #a7e7e1;
+  --chart-strength: #ffc29e;
+  --chart-cardio: #b4d3ff;
+  --chart-recovery: #a8e8d0;
+  --chart-weight: #ffb7cd;
+  --chart-bodyfat: #d9c5ff;
+  --chart-bmi: #b9d9ff;
+  --chart-measure: #a7e7e1;
+  --elev-brand: 0 8px 18px -8px rgb(255 170 200 / 0.35);
+  --elev-card: 0 1px 0 0 rgb(255 255 255 / 0.04) inset, 0 18px 40px -24px rgb(0 0 0 / 0.8);
+  --elev-lift: 0 28px 60px -24px rgb(0 0 0 / 0.9), 0 0 0 1px rgb(255 255 255 / 0.05);
+  --elev-pop: 0 32px 80px -24px rgb(0 0 0 / 0.9), 0 0 0 1px rgb(255 255 255 / 0.05);
 }
 
 @theme inline {
@@ -81,13 +206,32 @@
   --color-data-bodyfat: var(--data-bodyfat);
   --color-data-bmi: var(--data-bmi);
   --color-data-measure: var(--data-measure);
+  --color-chart-strength: var(--chart-strength);
+  --color-chart-cardio: var(--chart-cardio);
+  --color-chart-recovery: var(--chart-recovery);
+  --color-chart-weight: var(--chart-weight);
+  --color-chart-bodyfat: var(--chart-bodyfat);
+  --color-chart-bmi: var(--chart-bmi);
+  --color-chart-measure: var(--chart-measure);
+  --color-pastel-strength: var(--pastel-strength);
+  --color-pastel-cardio: var(--pastel-cardio);
+  --color-pastel-recovery: var(--pastel-recovery);
+  --color-pastel-weight: var(--pastel-weight);
+  --color-pastel-bodyfat: var(--pastel-bodyfat);
+  --color-pastel-bmi: var(--pastel-bmi);
+  --color-pastel-measure: var(--pastel-measure);
+  --color-pastel-butter: var(--pastel-butter);
+  --color-danger: var(--danger);
+  --color-danger-strong: var(--danger-strong);
   --shadow-card: var(--elev-card);
   --shadow-lift: var(--elev-lift);
   --shadow-pop: var(--elev-pop);
   --shadow-brand: var(--elev-brand);
   --font-sans:
-    -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'SF Pro Display', 'Segoe UI', Roboto,
-    'Helvetica Neue', Arial, sans-serif;
+    'Barlow', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial,
+    sans-serif;
+  --font-stat:
+    'Barlow Condensed', 'Barlow', 'Arial Narrow', -apple-system, BlinkMacSystemFont, sans-serif;
 }
 
 @layer base {
@@ -112,11 +256,11 @@
   }
 
   ::selection {
-    background: rgb(255 90 31 / 0.22);
+    background: rgb(255 178 196 / 0.45);
   }
 }
 
-/* Brand mark — warm sunrise gradient (orange → coral → rose). */
+/* Brand mark — pastel dawn gradient (peach → petal → lilac). */
 .brand-gradient {
   background-image: linear-gradient(
     135deg,

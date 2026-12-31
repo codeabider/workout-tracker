@@ -89,3 +89,32 @@ Visual spot checks: Day view flattened sections (390 px), Progress Workout (1440
 | — | Final gates | `npm run lint` ✅ 0 warnings · `npx tsc -b --noEmit` ✅ · `npm test` 50/50 ✅ · `npm run build` ✅ (main 372.91 kB / 110.16 kB gzip, no chunk warning) | Pass |
 
 Not verified: real devices/Safari/Firefox, screen-reader pass, Lighthouse/runtime profiling, Supabase/auth paths (local mode). Re-audit was performed by the same model (no subagent), per the single-model workflow.
+
+## Visual refresh V1 — pastel palette + Barlow stat typography (2026-12-31)
+
+| # | Scenario | Expected |
+|---|---|---|
+| V1.1 | Both themes (pastel dawn light, inky plum dark) across Day/Week/Month/Year/Progress | Pastel brand gradient + pastel category fills; AA text contrast on solid surfaces; no tiny text/overflow/overlap regressions |
+| V1.2 | Typography | Barlow loads for UI/body; Barlow Condensed loads for period titles, dialog titles, KPI values, day numbers; `tabular-nums` produces equal-width digits |
+| V1.3 | Chart/dot hues | `--chart-*` soft hues for chart lines, donut, dots; text labels use AA `--data-*` inks |
+| V1.4 | Gates | lint 0 warnings, tsc clean, 50/50 tests, build passes with fonts fingerprinted, detector clean |
+
+### V1 results (2026-12-31)
+
+- Fonts loaded in headless Chrome: Barlow 400/500/600/700 + Barlow Condensed 600/700; all `document.fonts` entries status `loaded`. Tabular numerals measured in the DOM: Barlow `11111`/`88888` both 107.6px and Barlow Condensed both 95.0px with `.tabular-nums` (proportional without it).
+- Rendered sweep (`verify-fix.mjs`): **108/108** rows clean — 0 overlap, 0 overflow, 0 targets <24 px, 0 text <11 px, 0 real contrast failures; the only flags are `on-brand` text on pastel gradient badges (background-image not evaluated by the script; calculated 9.83–12.08:1).
+- Interaction suite (`verify-a2.mjs`): 16/16, 0 console errors/exceptions.
+- Detector on changed files → `[]`.
+- Build: main `index-*.js` 372.32 kB (109.98 kB gzip), fonts emitted as hashed `.woff2` assets (latin + latin-ext, 12 files, ~168 kB), no chunk warning.
+- Visual spot checks: light/dark 1440 px (Week, Month, Year, Progress, Day modal) and 390 px (Week, Month, Year, Progress, Day).
+- Mobile period title adjusted to 22px Condensed so the year-crossing week label fits on one line at 390 px.
+
+## Production demo mode D1 (planned)
+
+| # | Scenario | Expected |
+|---|---|---|
+| D1.1 | Login screen with Supabase env configured | A clear "Try demo" action near the sign-in form; normal sign-in options unchanged |
+| D1.2 | Activate demo | App opens without auth; empty state shows onboarding; seeded demo state loads; reload stays in demo |
+| D1.3 | Data in demo | Edits persist to `localStorage['workout-tracker:v1']`; no Supabase requests/sync phase; sync UI hidden |
+| D1.4 | Exit demo | Header / mobile menu has a sign-in control that returns to Login without deleting demo data |
+| D1.5 | Regression | Normal sign-in path still gates on auth/sync; localhost (unconfigured) unaffected |

@@ -213,7 +213,7 @@ export function ProfileForm({ profile, unit, onSave, showHeading = true }: Profi
               aria-invalid={ageError}
               aria-describedby={ageError ? `${idPrefix}-age-error` : undefined}
               className={`block h-11 w-full rounded-2xl border bg-surface px-3.5 pr-10 text-right text-[15px] font-semibold tabular-nums text-ink outline-none transition placeholder:text-ink-4 focus:border-ink/20 focus:ring-4 focus:ring-ink/5 ${
-                ageError ? 'border-rose-400/80' : 'border-line'
+                ageError ? 'border-data-weight/70' : 'border-line'
               }`}
             />
             <span className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-[11px] font-semibold text-ink-3">
