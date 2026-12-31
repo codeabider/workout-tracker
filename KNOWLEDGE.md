@@ -74,6 +74,39 @@ range, so they are testable and sync automatically.
   Triggered by `ExerciseGuideButton` from PlanEditor, TrackPanel, DayView and
   WorkoutProgress.
 
+## UI/UX audit remediation (2026-12-31)
+
+- **Tokens** (`src/index.css`): `--ink-2/3/4` are tuned for AA on canvas/surface-2
+  (light `#4b4b57/#646470/#6d6d7a`, dark `#a8a8b3/#9a9aa6/#8a8a96`); light
+  `--accent` is `#c9381c`. Use `text-on-brand` on `.brand-gradient` (dark ink,
+  5.27–10.77:1), `shadow-brand` for the brand mark, and `text-data-*` /
+  `bg-data-*/10` / `stroke-data-*` (`strength`, `cardio`, `recovery`, `weight`,
+  `bodyfat`, `bmi`, `measure`) for chart and status colour. No raw hex in
+  components except OAuth brand colours.
+- **Dialogs**: `src/hooks/useDialog.ts` provides initial focus
+  (`[data-autofocus]` or first focusable), Tab trap, Escape close, focus restore,
+  optional scroll lock and a module stack (only the topmost dialog handles keys).
+  `src/components/ConfirmDialog.tsx` is the in-app `window.confirm` replacement
+  (`role="alertdialog"`, Cancel focused first, portal to body). Components with
+  their own document-level Escape/outside-click handlers must ignore events while
+  their confirm is open (see `AccountMenu`).
+- **Code-splitting**: `App.tsx` lazy-loads `WorkoutProgress`, `BodyTrends`,
+  `DayModal`, `ImportDataDialog` and `ProfilePrompt` via `Suspense` (spinner
+  `DialogLoading`, skeleton `ProgressLoading`). Main chunk ~373 kB; keep it under
+  Vite's 500 kB warning threshold.
+- **Responsive structure**: `x`l (`1280px`) is the header's single-row breakpoint;
+  below it the period controls stack under the title. Phones get a compact week/
+  day range label (`formatWeekRangeShort`, `formatDateCompact`), a dot-only Month
+  grid plus a "This month's log" agenda, and a 3-column Year month index that
+  jumps to Month (flat mini-month grids render at ≥640 px).
+- **Form guides**: `DayModal.css` was deleted; the guide fold uses Tailwind token
+  classes inside `DayModal.tsx`.
+- **Blur**: decorative backdrop blur was removed from modal overlays, tooltips,
+  the TrackPanel footer and the phone header/bottom nav; desktop header keeps a
+  medium blur.
+- Audit reports live in `.impeccable/audit/` (git-ignored). Verification helpers
+  live in the session temp dir (`wt-audit/`), never in the repo.
+
 ## Commands
 
 ```bash
