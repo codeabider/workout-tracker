@@ -4,12 +4,12 @@
 
 - Date: 2026-12-31
 - Branch: `main` (local; **not pushed**). Latest commits:
-  - `0a27d29` `feat(ui): refresh palette with Butter & Plum tones` (V2 — latest)
+  - `5fbca9c` `feat(ui): refresh palette with Butter & Plum tones` (V2 — latest code commit)
   - `153a372` `feat(demo): add Try demo mode for production sign-in` (D1)
   - `8f57270` `feat(ui): add pastel dawn palette and stat typography` (V1)
   - Earlier audit remediation: `b0955f8`, `aaee38a`, `978022a`, docs `46ff9f1`,
     `62aaace`.
-- Working tree: clean after the V2 commit.
+- Working tree: clean after the V2 code + docs commits.
 
 ## Completed this session
 
