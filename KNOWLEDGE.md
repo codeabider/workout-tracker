@@ -105,6 +105,35 @@ range, so they are testable and sync automatically.
 - `index.html` inline theme bootstrap uses the canvas colours `#f6f2fb` /
   `#100e17`; keep in sync if `--canvas` changes.
 
+## Demo mode + lazy Supabase client (2026-12-31)
+
+- **Flag**: `localStorage['workout-tracker:demo'] === '1'`, helpers `isDemoMode()` /
+  `setDemoMode(on)` in `src/lib/demo.ts`. Additive key; never touches
+  `workout-tracker:v1`, `workout-tracker:v1:updatedAt` or `workout-tracker:theme`.
+  If storage is blocked, demo still works for the current page load.
+- **Gating in `App.tsx`**: `demoMode` state (initialized from `isDemoMode()`),
+  `useAuthSession(!demoMode)`, `useCloudSync({ enabled: configured && !demoMode,
+  userId: demoMode ? null : userId })`, and the authLoading / Login / SyncScreen
+  early returns are skipped while `demoMode`. `handleSignOut` / AccountMenu never
+  render in demo. `enterDemoMode` sets flag + state; `exitDemoMode` clears flag +
+  state and returns to Login, keeping demo data in localStorage.
+- **Entry/exit UI**: `Login.tsx` accepts `onTryDemo` and renders the pastel
+  "Try demo — no sign-in" button under the sign-in form; `DemoExitButton.tsx`
+  ("Demo · Sign in") appears in the desktop header and the onboarding top-right;
+  `MobileHeaderMenu` takes `demoMode` + `onExitDemo` and shows a Sign in row
+  ("Leave demo mode — data stays on this device"). A small Demo pill shows next
+  to the wordmark on phones.
+- **Lazy Supabase**: `src/lib/supabase.ts` exports `getSupabase(): Promise<SupabaseClient | null>`
+  which dynamically imports `@supabase/supabase-js` (separate ~219 kB chunk,
+  `dist-*.js`). Callers (`useAuthSession`, `Login` handlers, `AccountMenu`,
+  `App.handleSignOut`, `lib/sync.ts`) must `await getSupabase()`. Demo mode never
+  calls it, so the auth chunk is never downloaded; unconfigured localhost also
+  never loads it.
+- **Build note**: even the unconfigured build emits the lazy Supabase chunk (it
+  is not loaded); configured build: main ~368 kB + lazy Supabase ~219 kB, no
+  >500 kB warning. Verified on a production preview built with dummy
+  `VITE_SUPABASE_URL`/`VITE_SUPABASE_ANON_KEY`.
+
 ## UI/UX audit remediation (2026-12-31)
 
 - **Tokens** (`src/index.css`): `--ink-2/3/4` are tuned for AA on canvas/surface-2
@@ -113,7 +142,8 @@ range, so they are testable and sync automatically.
   5.27–10.77:1), `shadow-brand` for the brand mark, and `text-data-*` /
   `bg-data-*/10` / `stroke-data-*` (`strength`, `cardio`, `recovery`, `weight`,
   `bodyfat`, `bmi`, `measure`) for chart and status colour. No raw hex in
-  components except OAuth brand colours.
+  components except OAuth brand colours. (Colour values were later superseded by
+  the pastel dawn palette above — see "Palette + typography".)
 - **Dialogs**: `src/hooks/useDialog.ts` provides initial focus
   (`[data-autofocus]` or first focusable), Tab trap, Escape close, focus restore,
   optional scroll lock and a module stack (only the topmost dialog handles keys).

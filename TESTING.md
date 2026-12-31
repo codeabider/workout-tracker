@@ -109,7 +109,7 @@ Not verified: real devices/Safari/Firefox, screen-reader pass, Lighthouse/runtim
 - Visual spot checks: light/dark 1440 px (Week, Month, Year, Progress, Day modal) and 390 px (Week, Month, Year, Progress, Day).
 - Mobile period title adjusted to 22px Condensed so the year-crossing week label fits on one line at 390 px.
 
-## Production demo mode D1 (planned)
+## Production demo mode D1 — done (2026-12-31)
 
 | # | Scenario | Expected |
 |---|---|---|
@@ -118,3 +118,21 @@ Not verified: real devices/Safari/Firefox, screen-reader pass, Lighthouse/runtim
 | D1.3 | Data in demo | Edits persist to `localStorage['workout-tracker:v1']`; no Supabase requests/sync phase; sync UI hidden |
 | D1.4 | Exit demo | Header / mobile menu has a sign-in control that returns to Login without deleting demo data |
 | D1.5 | Regression | Normal sign-in path still gates on auth/sync; localhost (unconfigured) unaffected |
+
+### D1 results (2026-12-31)
+
+Built with dummy `VITE_SUPABASE_URL` / `VITE_SUPABASE_ANON_KEY` and a production preview (`vite preview`), driven at 1440 px and 390 px in headless Chrome (`wt-audit/verify-demo.mjs`): **14/14 passed**, 0 console errors, 0 exceptions.
+
+| # | Evidence | Result |
+|---|---|---|
+| D1.1 | Login renders "Sign in to Workout Tracker" with the normal Email → Send magic link form **and** the pastel "Try demo — no sign-in" button + caption "Explore the tracker right away. Data stays in this browser." Auth client chunk loads lazily on Login (`dist-*.js`) | Pass |
+| D1.2 | Clicking Try demo opens onboarding ("Which days do you work out?", Step 1 of 2) with a `Demo · Sign in` exit button; flag `workout-tracker:demo = '1'`; reload stays in demo (no Login). No Supabase/auth chunk requested during demo entry or demo reloads. With seeded `workout-tracker:v1` state, demo opens directly on the Week view | Pass |
+| D1.3 | Real typing edit in Progress > Body ("Today's body weight" 75.1 → 77.7 + Enter) persisted to `localStorage['workout-tracker:v1']` (`bodyWeights[today] = 77.7`), latest weight updated; reload shows still demo with 77.7 intact. No network requests to Supabase | Pass |
+| D1.4 | Mobile (390 px): Demo pill in header + mobile menu shows a Sign in row ("Leave demo mode — data stays on this device"). Desktop: `Demo · Sign in` returns to Login, clears the demo flag, keeps `workout-tracker:v1`; reload shows Login; re-entering demo restores the existing local data without onboarding | Pass |
+| D1.5 | Unconfigured dev server (localhost): dialog suite 16/16, rendered sweep 36 rows with 0 real flags, 0 console errors. Configured preview with no session still shows Login (auth gating intact) | Pass |
+| — | Configured production build: main `index-*.js` 367.68 kB (108.03 kB gzip) + lazy Supabase chunk `dist-*.js` 219.29 kB (56.87 kB gzip) loaded only when auth is used; lazy DayModal/Progress/Import/ProfilePrompt chunks unchanged; **no >500 kB warning**. Default build: main 367.39 kB (107.87 kB gzip) | Pass |
+| — | Gates: `npm run lint` ✅ 0 warnings · `npx tsc -b --noEmit` ✅ · `npm test` 50/50 ✅ · `npm run build` ✅ · detector on changed files → `[]` | Pass |
+
+Implementation notes: `src/lib/demo.ts` owns the flag; `useAuthSession(enabled)` skips `getSession`/listener in demo; `getSupabase()` now lazily imports `@supabase/supabase-js` (so demo never downloads auth code and the configured build clears the chunk warning); `DemoExitButton` is shared by the header and onboarding screen, and `MobileHeaderMenu` gained `demoMode` / `onExitDemo`.
+
+Not verified: real magic-link / password / Google sign-in against a live Supabase project (no credentials in this environment); those handlers were only type-checked and their lazy client fetch confirmed on the Login page.

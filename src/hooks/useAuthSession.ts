@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import type { Session } from '@supabase/supabase-js'
-import { isSupabaseConfigured, supabase } from '../lib/supabase'
+import { getSupabase, isSupabaseConfigured } from '../lib/supabase'
 
 function clearAuthParamsFromUrl(): void {
   const url = new URL(window.location.href)
@@ -18,40 +18,71 @@ function clearAuthParamsFromUrl(): void {
   if (changed) window.history.replaceState(null, '', url.pathname + url.search)
 }
 
-export function useAuthSession() {
+/**
+ * Tracks the Supabase session. Pass `enabled = false` (demo mode) to skip auth
+ * entirely — no getSession call, no listener, no network.
+ */
+export function useAuthSession(enabled = true) {
+  const active = enabled && isSupabaseConfigured
   const [session, setSession] = useState<Session | null>(null)
-  const [loading, setLoading] = useState(isSupabaseConfigured)
+  const [resolved, setResolved] = useState(!active)
+  const [lastActive, setLastActive] = useState(active)
+
+  // Reset/arm loading during render when auth is toggled (demo mode on/off).
+  if (lastActive !== active) {
+    setLastActive(active)
+    setResolved(!active)
+    if (!active) setSession(null)
+  }
 
   useEffect(() => {
-    if (!supabase) return
-    let active = true
+    if (!active) return
+    let cancelled = false
+    let unsubscribe: (() => void) | null = null
 
-    supabase.auth
-      .getSession()
-      .then(({ data }) => {
-        if (!active) return
-        setSession(data.session)
-        if (data.session) clearAuthParamsFromUrl()
-        setLoading(false)
+    getSupabase()
+      .then((client) => {
+        if (!client) {
+          if (!cancelled) setResolved(true)
+          return
+        }
+        if (cancelled) return
+        client.auth
+          .getSession()
+          .then(({ data }) => {
+            if (cancelled) return
+            setSession(data.session)
+            if (data.session) clearAuthParamsFromUrl()
+            setResolved(true)
+          })
+          .catch(() => {
+            if (!cancelled) setResolved(true)
+          })
+
+        const {
+          data: { subscription },
+        } = client.auth.onAuthStateChange((_event, nextSession) => {
+          if (cancelled) return
+          setSession(nextSession)
+          if (nextSession) clearAuthParamsFromUrl()
+          setResolved(true)
+        })
+        unsubscribe = () => subscription.unsubscribe()
+        if (cancelled) unsubscribe()
       })
       .catch(() => {
-        if (active) setLoading(false)
+        if (!cancelled) setResolved(true)
       })
 
-    const {
-      data: { subscription },
-    } = supabase.auth.onAuthStateChange((_event, nextSession) => {
-      if (!active) return
-      setSession(nextSession)
-      if (nextSession) clearAuthParamsFromUrl()
-      setLoading(false)
-    })
-
     return () => {
-      active = false
-      subscription.unsubscribe()
+      cancelled = true
+      unsubscribe?.()
     }
-  }, [])
+  }, [active])
 
-  return { configured: isSupabaseConfigured, session, loading }
+  return {
+    configured: isSupabaseConfigured,
+    session: active ? session : null,
+    loading: active && !resolved,
+  }
 }

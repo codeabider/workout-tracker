@@ -25,7 +25,8 @@ Live app: https://codeabider.github.io/workout-tracker/
 - Local-first storage in `localStorage` (`workout-tracker:v1`); theme in `workout-tracker:theme`. Measurements/profile/unit preference live in the same synced state document, so older saved states load with cm defaults
 - Optional cloud sync: sign in with an email magic link, email + password, or Google account to keep your data in sync across devices
 - Set a password from the account menu while signed in, then use email + password sign-in on new devices
-- Delete all data from the account menu to reset your schedule, plans, and logs on every signed-in device; destructive actions (remove plan, delete log, delete all data) use an in-app confirmation dialog
+- **Demo mode:** on the sign-in screen, **Try demo — no sign-in** opens the tracker without an account, storing everything in this browser's `localStorage` exactly like the local-only build. A **Demo · Sign in** control (header, onboarding screen, or the mobile menu's Sign in row) returns to sign-in without deleting the demo data. Demo sessions never contact Supabase or load its client code
+- **Delete all data** from the account menu to reset your schedule, plans, and logs on every signed-in device; destructive actions (remove plan, delete log, delete all data) use an in-app confirmation dialog
 - Keyboard-accessible dialogs (initial focus, Tab trap, Escape to close, focus restore), AA-contrast light/dark colour tokens, compact phone labels, and on-demand loading for Progress views, the Day dialog, Import and the profile prompt
 
 ## Development

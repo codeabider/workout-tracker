@@ -1,6 +1,6 @@
 import type { AppState } from '../types'
 import { normalizeState } from './storage'
-import { supabase } from './supabase'
+import { getSupabase } from './supabase'
 
 export interface RemoteState {
   state: AppState
@@ -52,6 +52,7 @@ export function shouldApplyRemote(
 }
 
 export async function fetchRemoteState(userId: string): Promise<RemoteState | null> {
+  const supabase = await getSupabase()
   if (!supabase) return null
   const { data, error } = await supabase
     .from('tracker_state')
@@ -71,6 +72,7 @@ export async function pushRemoteState(
   state: AppState,
   updatedAt: string,
 ): Promise<void> {
+  const supabase = await getSupabase()
   if (!supabase) return
   const { error } = await supabase
     .from('tracker_state')

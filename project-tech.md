@@ -177,12 +177,20 @@ which matters for a mobile-first tracker.
 ### Supabase (optional auth + Postgres)
 
 Supabase is the BaaS: hosted Postgres, GoTrue auth, and a JS client.
-`src/lib/supabase.ts` (17 lines) is the gate:
+`src/lib/supabase.ts` is the gate and loads the client lazily:
 
 ```ts
 export const isSupabaseConfigured = Boolean(url && anonKey)
-export const supabase = isSupabaseConfigured ? createClient(...) : null
+export function getSupabase(): Promise<SupabaseClient | null> // dynamic import('@supabase/supabase-js')
 ```
+
+The client chunk only downloads when cloud auth/sync is actually used
+(`useAuthSession` with auth enabled, Login actions, sync calls, `AccountMenu`).
+Demo mode (`localStorage['workout-tracker:demo'] === '1'`, helpers in
+`src/lib/demo.ts`) runs `useAuthSession(false)` + `useCloudSync({ enabled: false })`,
+skips the Login/SyncScreen gates, never loads the Supabase chunk, and uses the
+same localStorage keys as local-only mode. `DemoExitButton` / the mobile menu's
+Sign in row clears the flag and returns to sign-in without deleting demo data.
 
 **The anon key is public by design.** Security comes from Row Level Security
 in `supabase/schema.sql`, not from hiding the key. See §5.

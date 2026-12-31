@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react'
-import { AlertCircle, KeyRound, LoaderCircle, Mail, MailCheck } from 'lucide-react'
-import { googleLoginEnabled, supabase } from '../lib/supabase'
+import { AlertCircle, KeyRound, LoaderCircle, Mail, MailCheck, Sparkles } from 'lucide-react'
+import { getSupabase, googleLoginEnabled } from '../lib/supabase'
 import type { Theme } from '../lib/theme'
 import { field, primaryBtn, secondaryBtn } from '../lib/ui'
 import { AmbientBackdrop } from './AmbientBackdrop'
@@ -10,6 +10,8 @@ import { ThemeToggle } from './ThemeToggle'
 interface LoginProps {
   theme: Theme
   onToggleTheme: () => void
+  /** Enter the app in localStorage-only demo mode (no account, no cloud sync). */
+  onTryDemo: () => void
 }
 
 const ERROR_KEYS = ['error', 'error_code', 'error_description'] as const
@@ -80,7 +82,7 @@ function GoogleIcon() {
   )
 }
 
-export function Login({ theme, onToggleTheme }: LoginProps) {
+export function Login({ theme, onToggleTheme, onTryDemo }: LoginProps) {
   const [mode, setMode] = useState<'magic' | 'password'>('magic')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -94,11 +96,12 @@ export function Login({ theme, onToggleTheme }: LoginProps) {
   }, [])
 
   async function handleGoogle() {
-    if (!supabase) return
     setError(null)
     setGoogleLoading(true)
     try {
-      const { error: authError } = await supabase.auth.signInWithOAuth({
+      const client = await getSupabase()
+      if (!client) throw new Error('unavailable')
+      const { error: authError } = await client.auth.signInWithOAuth({
         provider: 'google',
         options: { redirectTo: getRedirectUrl() },
       })
@@ -114,7 +117,6 @@ export function Login({ theme, onToggleTheme }: LoginProps) {
 
   async function handleMagicLink(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    if (!supabase) return
     const address = email.trim()
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(address)) {
       setError('Enter a valid email address.')
@@ -123,7 +125,9 @@ export function Login({ theme, onToggleTheme }: LoginProps) {
     setError(null)
     setSending(true)
     try {
-      const { error: authError } = await supabase.auth.signInWithOtp({
+      const client = await getSupabase()
+      if (!client) throw new Error('unavailable')
+      const { error: authError } = await client.auth.signInWithOtp({
         email: address,
         options: { emailRedirectTo: getRedirectUrl() },
       })
@@ -141,7 +145,6 @@ export function Login({ theme, onToggleTheme }: LoginProps) {
 
   async function handlePasswordSignIn(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    if (!supabase) return
     const address = email.trim()
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(address)) {
       setError('Enter a valid email address.')
@@ -154,7 +157,9 @@ export function Login({ theme, onToggleTheme }: LoginProps) {
     setError(null)
     setSending(true)
     try {
-      const { error: authError } = await supabase.auth.signInWithPassword({
+      const client = await getSupabase()
+      if (!client) throw new Error('unavailable')
+      const { error: authError } = await client.auth.signInWithPassword({
         email: address,
         password,
       })
@@ -321,6 +326,20 @@ export function Login({ theme, onToggleTheme }: LoginProps) {
                   ? 'Sign in with password instead'
                   : 'Email me a magic link instead'}
               </button>
+
+              <div className="mt-6 border-t border-line/70 pt-5">
+                <button
+                  type="button"
+                  onClick={onTryDemo}
+                  className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full border border-data-strength/25 bg-pastel-strength/45 px-5 py-2.5 text-sm font-semibold text-ink shadow-card transition duration-200 hover:bg-pastel-strength/70 active:scale-[0.97] focus:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-surface"
+                >
+                  <Sparkles className="h-4 w-4 text-data-strength" aria-hidden="true" />
+                  Try demo — no sign-in
+                </button>
+                <p className="mt-2 text-center text-xs leading-relaxed text-ink-3">
+                  Explore the tracker right away. Data stays in this browser.
+                </p>
+              </div>
             </>
           )}
         </div>

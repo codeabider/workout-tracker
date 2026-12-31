@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import {
   ChevronRight,
+  LogIn,
   Menu,
   Moon,
   Settings2,
@@ -17,6 +18,9 @@ import { iconBtn } from '../lib/ui'
 interface MobileHeaderMenuProps {
   theme: Theme
   needsProfileSetup: boolean
+  /** True when the app is running in localStorage-only demo mode. */
+  demoMode?: boolean
+  onExitDemo?: () => void
   onToggleTheme: () => void
   onImport: () => void
   onEditProfile: () => void
@@ -32,6 +36,8 @@ const iconTileClass =
 export function MobileHeaderMenu({
   theme,
   needsProfileSetup,
+  demoMode = false,
+  onExitDemo,
   onToggleTheme,
   onImport,
   onEditProfile,
@@ -193,6 +199,33 @@ export function MobileHeaderMenu({
               </div>
 
               <div className="mx-3 my-2 h-px bg-line/60" />
+
+              {demoMode && onExitDemo && (
+                <>
+                  <button
+                    type="button"
+                    onClick={() => runAction(onExitDemo)}
+                    className={rowClass}
+                  >
+                    <span className={`${iconTileClass} bg-pastel-strength/60 text-data-strength`}>
+                      <LogIn className="h-[18px] w-[18px]" strokeWidth={2.2} />
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block text-sm font-semibold tracking-[-0.01em] text-ink">
+                        Sign in
+                      </span>
+                      <span className="mt-0.5 block truncate text-xs font-medium text-ink-3">
+                        Leave demo mode — data stays on this device
+                      </span>
+                    </span>
+                    <ChevronRight
+                      className="h-4 w-4 shrink-0 text-ink-3 transition duration-150 group-hover:translate-x-0.5 group-hover:text-ink"
+                      aria-hidden="true"
+                    />
+                  </button>
+                  <div className="mx-3 my-2 h-px bg-line/60" />
+                </>
+              )}
 
               <button
                 type="button"

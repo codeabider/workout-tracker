@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { KeyRound, LoaderCircle, LogOut, Trash2 } from 'lucide-react'
 import type { SyncStatus } from '../hooks/useCloudSync'
-import { supabase } from '../lib/supabase'
+import { getSupabase } from '../lib/supabase'
 import { eyebrow, field } from '../lib/ui'
 import { ConfirmDialog } from './ConfirmDialog'
 
@@ -82,14 +82,15 @@ export function AccountMenu({ email, status, onSignOut, onDeleteAllData }: Accou
       setPasswordError('Passwords do not match.')
       return
     }
-    if (!supabase) {
-      setPasswordError('Password sign-in is not available in local mode.')
-      return
-    }
     setPasswordError(null)
     setSavingPassword(true)
     try {
-      const { error } = await supabase.auth.updateUser({ password })
+      const client = await getSupabase()
+      if (!client) {
+        setPasswordError('Password sign-in is not available in local mode.')
+        return
+      }
+      const { error } = await client.auth.updateUser({ password })
       if (error) {
         setPasswordError(error.message)
         return

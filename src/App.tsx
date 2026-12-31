@@ -18,6 +18,7 @@ import {
 import { AccountMenu } from './components/AccountMenu'
 import { AmbientBackdrop } from './components/AmbientBackdrop'
 import { Brand } from './components/Brand'
+import { DemoExitButton } from './components/DemoExitButton'
 import { DayView } from './components/DayView'
 import { HistoryRangeControl } from './components/HistoryRangeControl'
 import { Login } from './components/Login'
@@ -54,11 +55,12 @@ import {
   sortLogSections,
   sortPlans,
 } from './lib/plans'
+import { isDemoMode, setDemoMode } from './lib/demo'
 import { formatMetric, weightModeLabel } from './lib/format'
 import { detectNewPrs, type NewPr } from './lib/progression'
 import { DEFAULT_HISTORY_RANGE, type HistoryRange } from './lib/range'
 import { clearState, loadState, saveState } from './lib/storage'
-import { supabase } from './lib/supabase'
+import { getSupabase } from './lib/supabase'
 import { applyTheme, getInitialTheme, type Theme } from './lib/theme'
 import { chipBtnSm, iconBtn, secondaryBtnSm } from './lib/ui'
 import type {
@@ -219,7 +221,9 @@ function applySchedule(current: AppState, result: SetupResult): AppState {
 }
 
 export default function App() {
-  const { configured, session, loading: authLoading } = useAuthSession()
+  const [demoMode, setDemoModeFlag] = useState(() => isDemoMode())
+  // Demo mode never touches auth/sync: it behaves like the local-only build.
+  const { configured, session, loading: authLoading } = useAuthSession(!demoMode)
   const [state, setState] = useState<AppState | null>(() => loadState())
   const [theme, setTheme] = useState<Theme>(() => getInitialTheme())
   const [view, setView] = useState<View>('week')
@@ -236,12 +240,13 @@ export default function App() {
   const [importing, setImporting] = useState(false)
   const [prToast, setPrToast] = useState<NewPr[] | null>(null)
 
-  const userId = session?.user.id ?? null
+  const userId = demoMode ? null : (session?.user.id ?? null)
+  const cloudSyncEnabled = configured && !demoMode
   const {
     phase: syncPhase,
     status: syncStatus,
     retry: retrySync,
-  } = useCloudSync({ enabled: configured, userId, state, setState })
+  } = useCloudSync({ enabled: cloudSyncEnabled, userId, state, setState })
 
   useEffect(() => {
     if (state) saveState(state)
@@ -269,9 +274,25 @@ export default function App() {
     setTheme((current) => (current === 'dark' ? 'light' : 'dark'))
   }
 
+  function enterDemoMode() {
+    setDemoMode(true)
+    setDemoModeFlag(true)
+  }
+
+  function exitDemoMode() {
+    setDemoMode(false)
+    setDemoModeFlag(false)
+    setModal(null)
+    setEditingSchedule(false)
+    setEditingProfile(false)
+    setImporting(false)
+    setPrToast(null)
+  }
+
   async function handleSignOut() {
     try {
-      await supabase?.auth.signOut({ scope: 'local' })
+      const client = await getSupabase()
+      await client?.auth.signOut({ scope: 'local' })
     } catch {
       // Clear local data even if the sign-out request fails.
     }
@@ -355,7 +376,7 @@ export default function App() {
     })
   }
 
-  if (configured && authLoading) {
+  if (!demoMode && configured && authLoading) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-canvas">
         <LoaderCircle className="h-6 w-6 animate-spin text-accent" aria-label="Loading" />
@@ -363,11 +384,11 @@ export default function App() {
     )
   }
 
-  if (configured && !session) {
-    return <Login theme={theme} onToggleTheme={toggleTheme} />
+  if (!demoMode && configured && !session) {
+    return <Login theme={theme} onToggleTheme={toggleTheme} onTryDemo={enterDemoMode} />
   }
 
-  if (configured && session && syncPhase !== 'ready') {
+  if (!demoMode && configured && session && syncPhase !== 'ready') {
     return (
       <SyncScreen
         theme={theme}
@@ -386,7 +407,8 @@ export default function App() {
         <AmbientBackdrop />
         <div className="absolute right-4 top-4 z-10 flex items-center gap-2 sm:right-6 sm:top-6">
           <ThemeToggle theme={theme} onToggle={toggleTheme} />
-          {configured && session && (
+          {configured && demoMode && <DemoExitButton onExit={exitDemoMode} />}
+          {configured && session && !demoMode && (
             <AccountMenu
               email={session.user.email ?? 'Account'}
               status={syncStatus}
@@ -476,9 +498,16 @@ export default function App() {
               <Dumbbell className="h-[18px] w-[18px]" strokeWidth={2.4} />
             </span>
             <div className="min-w-0 leading-tight">
-              <p className="truncate font-stat text-[19px] font-bold leading-tight tracking-[0.005em] text-ink sm:text-[18px]">
-                Workout Tracker
-              </p>
+              <div className="flex items-center gap-1.5">
+                <p className="truncate font-stat text-[19px] font-bold leading-tight tracking-[0.005em] text-ink sm:text-[18px]">
+                  Workout Tracker
+                </p>
+                {configured && demoMode && (
+                  <span className="shrink-0 rounded-full bg-pastel-strength/70 px-2 py-0.5 text-[11px] font-bold uppercase tracking-[0.06em] text-data-strength md:hidden">
+                    Demo
+                  </span>
+                )}
+              </div>
               <p className="mt-0.5 truncate text-[11px] font-medium text-ink-3 sm:mt-0">
                 {workoutDays.length} day{workoutDays.length === 1 ? '' : 's'} a week
               </p>
@@ -521,7 +550,8 @@ export default function App() {
             </button>
             <span className="mx-0.5 h-5 w-px bg-line/70" aria-hidden="true" />
             <ThemeToggle theme={theme} onToggle={toggleTheme} />
-            {configured && session && (
+            {configured && demoMode && <DemoExitButton onExit={exitDemoMode} />}
+            {configured && session && !demoMode && (
               <AccountMenu
                 email={session.user.email ?? 'Account'}
                 status={syncStatus}
@@ -532,7 +562,7 @@ export default function App() {
           </div>
 
           <div className="flex items-center gap-2 md:hidden">
-            {configured && session && (
+            {configured && session && !demoMode && (
               <AccountMenu
                 email={session.user.email ?? 'Account'}
                 status={syncStatus}
@@ -543,6 +573,8 @@ export default function App() {
             <MobileHeaderMenu
               theme={theme}
               needsProfileSetup={profileNeedsSetup(state.profile)}
+              demoMode={configured && demoMode}
+              onExitDemo={exitDemoMode}
               onToggleTheme={toggleTheme}
               onImport={() => setImporting(true)}
               onEditProfile={() => setEditingProfile(true)}

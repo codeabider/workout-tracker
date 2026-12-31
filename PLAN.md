@@ -173,7 +173,7 @@ Two milestones, executed single-model on local `main` (not pushed).
   regressions, no overlap/overflow at 320–1440 px, lint/tsc/test/build green,
   detector clean on changed files.
 
-### D1 Production demo mode ("Try demo") — planned
+### D1 Production demo mode ("Try demo") — done
 - On the sign-in screen add a clearly labelled **Try demo** action near the
   sign-in form: enters the app without auth, reading/writing the same
   `localStorage` keys as localhost (`workout-tracker:v1`, theme, etc.).
