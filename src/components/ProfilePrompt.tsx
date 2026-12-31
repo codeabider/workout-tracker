@@ -57,7 +57,7 @@ export function ProfilePrompt({ profile, unit, onSave, onSkip }: ProfilePromptPr
         >
           <div className="flex items-start justify-between gap-4">
             <div className="flex items-start gap-3">
-              <span className="brand-gradient flex h-10 w-10 shrink-0 items-center justify-center rounded-[14px] text-white shadow-[0_10px_20px_-10px_rgba(255,90,31,0.75)]">
+              <span className="brand-gradient flex h-10 w-10 shrink-0 items-center justify-center rounded-[14px] text-on-brand shadow-brand">
                 <Sparkles className="h-5 w-5" strokeWidth={2.2} />
               </span>
               <div>
@@ -89,7 +89,7 @@ export function ProfilePrompt({ profile, unit, onSave, onSkip }: ProfilePromptPr
           </div>
 
           {!complete && (
-            <p className="mt-4 text-[11.5px] leading-relaxed text-ink-3">
+            <p className="mt-4 text-xs leading-relaxed text-ink-3">
               Sex, age and height are needed for body-fat estimates. You can skip and add them
               later from Profile.
             </p>

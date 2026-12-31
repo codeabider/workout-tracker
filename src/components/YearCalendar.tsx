@@ -1,3 +1,4 @@
+import { ChevronRight } from 'lucide-react'
 import { MON_FIRST, WEEKDAY_SHORT, formatDateLong, formatMonthShort, isToday, toISO } from '../lib/date'
 import { formatMetric } from '../lib/format'
 import { isEmptyMeasurements } from '../lib/measurements'
@@ -28,7 +29,7 @@ interface YearCalendarProps {
 
 const MONTHS = Array.from({ length: 12 }, (_, month) => month)
 
-/** Annual overview: twelve mini month grids with planned and logged activity dots, Apple Calendar style. */
+/** Annual overview: twelve mini month grids (a month index on phones) with activity dots. */
 export function YearCalendar({
   anchorDate,
   workoutDays,
@@ -42,9 +43,75 @@ export function YearCalendar({
 }: YearCalendarProps) {
   const year = anchorDate.getFullYear()
 
+  const monthSummaries = MONTHS.map((month) => {
+    const daysInMonth = new Date(year, month + 1, 0).getDate()
+    let workoutSessions = 0
+    let bodyDays = 0
+    for (let dayNumber = 1; dayNumber <= daysInMonth; dayNumber += 1) {
+      const date = new Date(year, month, dayNumber)
+      const iso = toISO(date)
+      const sections = buildDaySections(
+        mergeDayPlans(plans[date.getDay()] ?? [], datePlans[iso] ?? []),
+        logs[iso],
+      )
+      if (sections.some((section) => section.logSection)) workoutSessions += 1
+      if (bodyWeights[iso] !== undefined || !isEmptyMeasurements(bodyMeasurements[iso])) {
+        bodyDays += 1
+      }
+    }
+    return { month, monthDate: new Date(year, month, 1), workoutSessions, bodyDays }
+  })
+
   return (
     <div className="rounded-[28px] border border-line/70 bg-surface p-2.5 shadow-card sm:p-5">
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+      {/* Phones: compact month index instead of a twelve-month wall. */}
+      <div className="grid grid-cols-3 gap-1 sm:hidden">
+        {monthSummaries.map(({ month, monthDate, workoutSessions, bodyDays }) => {
+          const label = formatMonthShort(monthDate)
+          const summary =
+            workoutSessions + bodyDays > 0
+              ? [
+                  workoutSessions > 0
+                    ? `${workoutSessions} workout${workoutSessions === 1 ? '' : 's'}`
+                    : null,
+                  bodyDays > 0 ? `${bodyDays} check-in${bodyDays === 1 ? '' : 's'}` : null,
+                ]
+                  .filter(Boolean)
+                  .join(' · ')
+              : 'No activity yet'
+          const content = (
+            <>
+              <span className="flex w-full items-center justify-between gap-1 text-sm font-bold tracking-[-0.01em] text-ink">
+                {label}
+                {onOpenMonth && (
+                  <ChevronRight className="h-4 w-4 text-ink-3" aria-hidden="true" />
+                )}
+              </span>
+              <span className="mt-1 block text-[11px] font-medium leading-snug text-ink-3">
+                {summary}
+              </span>
+            </>
+          )
+          return onOpenMonth ? (
+            <button
+              key={month}
+              type="button"
+              onClick={() => onOpenMonth(monthDate)}
+              aria-label={`Open ${label} ${year} in month view: ${summary}`}
+              className="flex min-h-[76px] flex-col items-start justify-start rounded-2xl px-3 py-3 text-left transition duration-150 hover:bg-surface-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent active:bg-surface-2"
+            >
+              {content}
+            </button>
+          ) : (
+            <div key={month} className="flex min-h-[76px] flex-col items-start px-3 py-3">
+              {content}
+            </div>
+          )
+        })}
+      </div>
+
+      {/* Tablet and up: twelve flat mini months separated by space, not nested cards. */}
+      <div className="hidden gap-x-5 gap-y-6 sm:grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
         {MONTHS.map((month) => {
           const firstDay = new Date(year, month, 1)
           const daysInMonth = new Date(year, month + 1, 0).getDate()
@@ -56,20 +123,20 @@ export function YearCalendar({
             <section
               key={month}
               aria-label={`${formatMonthShort(monthDate)} ${year}`}
-              className="rounded-[22px] border border-line/60 bg-surface-2/35 p-2.5 sm:p-3"
+              className="min-w-0"
             >
-              <div className="mb-1.5 flex items-center justify-between gap-2 px-0.5">
+              <div className="mb-1 flex items-center px-0.5">
                 {onOpenMonth ? (
                   <button
                     type="button"
                     onClick={() => onOpenMonth(monthDate)}
                     aria-label={`Open ${formatMonthShort(monthDate)} ${year} in month view`}
-                    className="rounded text-[11px] font-bold uppercase tracking-[0.16em] text-ink-2 transition hover:text-accent focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                    className="-ml-1.5 inline-flex min-h-7 items-center rounded-lg px-1.5 text-xs font-bold uppercase tracking-[0.14em] text-ink-2 transition hover:bg-surface-2 hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
                   >
                     {formatMonthShort(monthDate)}
                   </button>
                 ) : (
-                  <span className="text-[11px] font-bold uppercase tracking-[0.16em] text-ink-2">
+                  <span className="text-xs font-bold uppercase tracking-[0.14em] text-ink-2">
                     {formatMonthShort(monthDate)}
                   </span>
                 )}
@@ -80,7 +147,7 @@ export function YearCalendar({
                   <span
                     key={day}
                     aria-hidden="true"
-                    className="pb-1 text-[9px] font-bold uppercase tracking-[0.08em] text-ink-4"
+                    className="pb-1 text-[11px] font-bold uppercase tracking-[0.08em] text-ink-3"
                   >
                     {WEEKDAY_SHORT[day].slice(0, 1)}
                   </span>
@@ -89,7 +156,7 @@ export function YearCalendar({
                 {Array.from({ length: totalCells }, (_, index) => {
                   const dayNumber = index - leading + 1
                   if (dayNumber < 1 || dayNumber > daysInMonth) {
-                    return <span key={`blank-${index}`} className="h-8 sm:h-9" />
+                    return <span key={`blank-${index}`} className="h-9" />
                   }
 
                   const date = new Date(year, month, dayNumber)
@@ -125,21 +192,19 @@ export function YearCalendar({
                       type="button"
                       onClick={() => onOpenDay(date, initialTab)}
                       aria-label={`Open ${formatDateLong(date)}: ${statusParts.join(', ')}`}
-                      className={`group flex h-8 flex-col items-center justify-center gap-0.5 rounded-lg transition duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent sm:h-9 ${
-                        today
-                          ? 'bg-[#ff6a1f]/10 dark:bg-[#ff8164]/15'
-                          : 'hover:bg-surface-3/70'
+                      className={`group flex h-9 flex-col items-center justify-center gap-0.5 rounded-lg transition duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
+                        today ? 'bg-accent/10' : 'hover:bg-surface-2'
                       }`}
                     >
                       <span
-                        className={`flex h-5 w-5 items-center justify-center rounded-full text-[11px] font-semibold leading-none tabular-nums sm:h-[22px] sm:w-[22px] sm:text-[12px] ${
+                        className={`flex h-6 w-6 items-center justify-center rounded-full text-[12px] font-semibold leading-none tabular-nums ${
                           today
-                            ? 'brand-gradient font-bold text-white shadow-[0_5px_12px_-5px_rgba(255,90,31,0.85)]'
+                            ? 'brand-gradient font-bold text-on-brand'
                             : anyLogged || hasBody
                               ? 'font-bold text-ink'
                               : hasWorkout
                                 ? 'text-ink-2'
-                                : 'text-ink-4'
+                                : 'text-ink-3'
                         }`}
                       >
                         {dayNumber}
@@ -151,12 +216,12 @@ export function YearCalendar({
                             <span
                               key={section.type}
                               className={`h-1 w-1 rounded-full ${meta.dot} ${
-                                section.logSection ? 'opacity-100' : 'opacity-35'
+                                section.logSection ? 'opacity-100' : 'opacity-40'
                               }`}
                             />
                           )
                         })}
-                        {hasBody && <span className="h-1 w-1 rounded-full bg-teal-500 opacity-100 dark:bg-teal-400" />}
+                        {hasBody && <span className="h-1 w-1 rounded-full bg-data-measure" />}
                         {!hasWorkout && !hasBody && <span className="h-1 w-1 rounded-full bg-transparent" />}
                       </span>
                     </button>
@@ -168,7 +233,7 @@ export function YearCalendar({
         })}
       </div>
 
-      <div className="mt-4 flex flex-wrap items-center justify-center gap-x-4 gap-y-2 border-t border-line/60 px-2 pt-3.5 text-[11px] font-semibold text-ink-3">
+      <div className="mt-4 hidden flex-wrap items-center justify-center gap-x-4 gap-y-2 border-t border-line/60 px-2 pt-3.5 text-xs font-semibold text-ink-3 sm:flex">
         {DAY_TYPES.map((type) => (
           <span key={type} className="inline-flex items-center gap-1.5">
             <span className={`h-1.5 w-1.5 rounded-full ${TYPE_META[type].dot}`} />
@@ -176,14 +241,14 @@ export function YearCalendar({
           </span>
         ))}
         <span className="inline-flex items-center gap-1.5">
-          <span className="h-1.5 w-1.5 rounded-full bg-teal-500 dark:bg-teal-400" />
+          <span className="h-1.5 w-1.5 rounded-full bg-data-measure" />
           Body check-in
         </span>
-        <span className="inline-flex items-center gap-1.5 text-ink-4">
-          <span className="h-1.5 w-1.5 rounded-full bg-ink-3 opacity-35" />
+        <span className="inline-flex items-center gap-1.5">
+          <span className="h-1.5 w-1.5 rounded-full bg-ink-3 opacity-40" />
           Planned
         </span>
-        <span className="inline-flex items-center gap-1.5 text-ink-4">
+        <span className="inline-flex items-center gap-1.5">
           <span className="h-1.5 w-1.5 rounded-full bg-ink-3" />
           Logged
         </span>

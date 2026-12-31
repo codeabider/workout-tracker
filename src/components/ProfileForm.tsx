@@ -235,10 +235,9 @@ export function ProfileForm({ profile, unit, onSave, showHeading = true }: Profi
           Enter an age from 13 to 100.
         </p>
       )}
-      <p className="mt-3 text-[11.5px] leading-relaxed text-ink-3">
-        Set once per user. Sex, age and height power the body-fat estimate; hip is optional and only
-        needed for the Navy estimate for women. Height and hip use your measurement unit (currently{' '}
-        {unit === 'in' ? 'inches' : 'cm'}).
+      <p className="mt-3 max-w-[62ch] text-xs leading-relaxed text-ink-3">
+        Used for body-fat estimates. Hip is only needed for the Navy estimate for women. Units
+        follow your measurement setting ({unit === 'in' ? 'inches' : 'cm'}).
       </p>
     </div>
   )

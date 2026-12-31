@@ -117,6 +117,26 @@ export function formatPointDate(date: Date): string {
     : `${formatMonthDay(date)}, ${year}`
 }
 
+/** Compact week range for narrow screens: "Dec 28 – Jan 3", "Dec 29 '25 – Jan 4 '26". */
+export function formatWeekRangeShort(start: Date, end: Date): string {
+  const startMonth = MONTH_SHORT[start.getMonth()]
+  const endMonth = MONTH_SHORT[end.getMonth()]
+  if (start.getFullYear() !== end.getFullYear()) {
+    const startYear = String(start.getFullYear()).slice(-2)
+    const endYear = String(end.getFullYear()).slice(-2)
+    return `${startMonth} ${start.getDate()} '${startYear} – ${endMonth} ${end.getDate()} '${endYear}`
+  }
+  if (start.getMonth() === end.getMonth()) {
+    return `${startMonth} ${start.getDate()} – ${end.getDate()}`
+  }
+  return `${startMonth} ${start.getDate()} – ${endMonth} ${end.getDate()}`
+}
+
+/** Compact long date for narrow headers: "Thu, Dec 31, 2026". */
+export function formatDateCompact(date: Date): string {
+  return `${WEEKDAY_SHORT[date.getDay()]}, ${MONTH_SHORT[date.getMonth()]} ${date.getDate()}, ${date.getFullYear()}`
+}
+
 export function formatWeekRange(start: Date, end: Date): string {
   if (start.getFullYear() !== end.getFullYear()) {
     return `${MONTH_SHORT[start.getMonth()]} ${start.getDate()}, ${start.getFullYear()} – ${MONTH_SHORT[end.getMonth()]} ${end.getDate()}, ${end.getFullYear()}`

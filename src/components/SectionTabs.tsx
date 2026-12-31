@@ -38,11 +38,11 @@ export function SectionTabs({
             type="button"
             aria-pressed={active}
             onClick={() => onChange(id)}
-            className={`inline-flex items-center gap-1.5 rounded-full font-semibold transition duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
+            className={`inline-flex items-center justify-center gap-1.5 rounded-full font-semibold transition duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
               size === 'xs'
-                ? 'px-2 py-1 text-[10px]'
+                ? 'min-h-8 px-2.5 py-1.5 text-[11px]'
                 : size === 'sm'
-                  ? 'px-3 py-1.5 text-[12px]'
+                  ? 'min-h-8 px-3 py-1.5 text-xs'
                   : 'px-4 py-2 text-sm'
             } ${
               active

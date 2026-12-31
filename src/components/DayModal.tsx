@@ -1,7 +1,7 @@
-import './DayModal.css'
 import { useEffect, useMemo, useState } from 'react'
 import {
   Check,
+  ChevronDown,
   ListChecks,
   Pencil,
   Plus,
@@ -372,7 +372,7 @@ export function DayModal({
           )}
 
           {section === 'workout' && activeSource === 'date' && (
-            <p className="mt-2 text-[11.5px] font-medium text-ink-3">
+            <p className="mt-2 text-xs font-medium text-ink-3">
               One-off for this date · weekly schedule unchanged
             </p>
           )}
@@ -481,7 +481,7 @@ export function DayModal({
                       )
                     })}
                   </div>
-                  <p className="mt-2 text-[11.5px] leading-relaxed text-ink-3">
+                  <p className="mt-2 text-xs leading-relaxed text-ink-3">
                     Stays on this day and doesn&rsquo;t change your weekly schedule.
                   </p>
                 </div>
@@ -514,7 +514,7 @@ export function DayModal({
                 activeSection.planned ? (
                   <>
                     {activeSection.plannedItems.length === 0 && (
-                      <p className="mb-4 rounded-[18px] bg-[#ff6a1f]/8 px-4 py-3 text-[12.5px] font-medium leading-relaxed text-ink-2">
+                      <p className="mb-4 rounded-[18px] bg-accent/5 px-4 py-3 text-[12.5px] font-medium leading-relaxed text-ink-2">
                         {activeSource === 'date'
                           ? `Pick the exercises and sets for your one-off ${activeLabel} on ${formatMonthDay(date)}. It won't be added to future ${WEEKDAY_LONG[date.getDay()]}s.`
                           : `Pick the exercises and sets you plan to do for ${activeLabel} on every ${WEEKDAY_LONG[date.getDay()]}. You can start logging right after.`}
@@ -805,7 +805,7 @@ function TrackPanel({
                   <h3 className="text-[15px] font-semibold leading-tight tracking-[-0.01em] text-ink">
                     {name}
                   </h3>
-                  <p className="mt-0.5 text-[11.5px] font-medium text-ink-3">
+                  <p className="mt-0.5 text-xs font-medium text-ink-3">
                     {unitLabel(unit)}
                     {weightMode ? ` · ${weightModeLabel(weightMode)}` : ''}
                     {target ? ` · target ${target.repMin}–${target.repMax} reps` : ''}
@@ -830,59 +830,71 @@ function TrackPanel({
               </div>
 
               {previous && (
-                <p className="mt-1 text-[10.5px] font-medium text-ink-3">
+                <p className="mt-1 text-xs font-medium text-ink-3">
                   Last logged {previousDateLabel}
                 </p>
               )}
 
-              <div className='panel-block'>
-                <details className='fold guide-fold'>
-                  <summary className='eyebrow'>Form guide · how to do it right</summary>
-                  <div className='guide'>
-                    <p className='guide-why'>
-                      {EXERCISE_GUIDES[item.exerciseId].why}
-                    </p>
-                    <div className='guide-step'>
-                      <span className='eyebrow'>Setup</span>
-                      <p>{EXERCISE_GUIDES[item.exerciseId].setup}</p>
-                    </div>
-                    <div className='guide-step'>
-                      <span className='eyebrow'>How to perform</span>
-                      <ol className='guide-steps'>
-                        {EXERCISE_GUIDES[item.exerciseId].steps.map(
-                          (st) => (
-                            <li>{st}</li>
-                          ),
-                        )}
-                      </ol>
-                    </div>
-                    <div className='guide-step'>
-                      <span className='eyebrow'>Clean-form standard</span>
-                      <p>{EXERCISE_GUIDES[item.exerciseId].standard}</p>
-                    </div>
-                    <div className='guide-step'>
-                      <span className='eyebrow'>Common mistakes</span>
-                      <ul className='guide-mistakes'>
-                        {EXERCISE_GUIDES[item.exerciseId].mistakes.map(
-                          (mis) => (
-                            <li>{mis}</li>
-                          ),
-                        )}
-                      </ul>
-                    </div>
-                    <p className='guide-breath'>
-                      <strong>Breathing:</strong>{' '}
-                      {EXERCISE_GUIDES[item.exerciseId].breathing}
+              <details className="group mt-3 rounded-2xl border border-line/70 bg-surface px-3.5 py-2.5 text-[13px]">
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-2 rounded font-semibold text-ink-2 transition hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-accent">
+                  <span>Form guide · how to do it right</span>
+                  <ChevronDown
+                    className="h-4 w-4 shrink-0 text-ink-3 transition duration-200 group-open:rotate-180"
+                    aria-hidden="true"
+                  />
+                </summary>
+                <div className="mt-3 space-y-3 border-t border-line/60 pt-3">
+                  <p className="leading-relaxed text-ink-2">
+                    {EXERCISE_GUIDES[item.exerciseId].why}
+                  </p>
+                  <div>
+                    <h4 className="text-[11px] font-bold uppercase tracking-[0.1em] text-ink-3">
+                      Setup
+                    </h4>
+                    <p className="mt-1 leading-relaxed text-ink-2">
+                      {EXERCISE_GUIDES[item.exerciseId].setup}
                     </p>
                   </div>
-                </details>
-              </div>
+                  <div>
+                    <h4 className="text-[11px] font-bold uppercase tracking-[0.1em] text-ink-3">
+                      How to perform
+                    </h4>
+                    <ol className="mt-1 list-decimal space-y-1 pl-5 leading-relaxed text-ink-2">
+                      {EXERCISE_GUIDES[item.exerciseId].steps.map((st) => (
+                        <li key={st}>{st}</li>
+                      ))}
+                    </ol>
+                  </div>
+                  <div>
+                    <h4 className="text-[11px] font-bold uppercase tracking-[0.1em] text-ink-3">
+                      Clean-form standard
+                    </h4>
+                    <p className="mt-1 leading-relaxed text-ink-2">
+                      {EXERCISE_GUIDES[item.exerciseId].standard}
+                    </p>
+                  </div>
+                  <div>
+                    <h4 className="text-[11px] font-bold uppercase tracking-[0.1em] text-ink-3">
+                      Common mistakes
+                    </h4>
+                    <ul className="mt-1 list-disc space-y-1 pl-5 leading-relaxed text-ink-2">
+                      {EXERCISE_GUIDES[item.exerciseId].mistakes.map((mis) => (
+                        <li key={mis}>{mis}</li>
+                      ))}
+                    </ul>
+                  </div>
+                  <p className="rounded-xl bg-surface-2 px-3 py-2 leading-relaxed text-ink-2">
+                    <strong className="font-semibold text-ink">Breathing:</strong>{' '}
+                    {EXERCISE_GUIDES[item.exerciseId].breathing}
+                  </p>
+                </div>
+              </details>
 
               {suggestedWeight !== null && (
-                <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[#ff6a1f]/20 bg-[#ff6a1f]/8 px-3 py-2">
+                <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-accent/20 bg-accent/5 px-3 py-2">
                   <p className="flex items-center gap-1.5 text-[12px] font-semibold text-ink-2">
                     <Sparkles
-                      className="h-3.5 w-3.5 shrink-0 text-[#d63a1f] dark:text-[#ff9a80]"
+                      className="h-3.5 w-3.5 shrink-0 text-accent"
                       strokeWidth={2.2}
                     />
                     All sets hit {advice?.repMax} reps last time
@@ -924,13 +936,13 @@ function TrackPanel({
                       }`}
                     >
                       <div className="flex items-center justify-center gap-1">
-                        <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-ink-3">
+                        <p className="text-[11px] font-bold uppercase tracking-[0.1em] text-ink-3">
                           Set {column + 1}
                         </p>
                         {isPr && (
                           <span
                             title="Personal record"
-                            className="rounded-full bg-amber-500/15 px-1.5 py-0.5 text-[8.5px] font-extrabold uppercase tracking-[0.08em] text-amber-700 dark:bg-amber-400/15 dark:text-amber-300"
+                            className="rounded-full bg-amber-500/15 px-1.5 py-0.5 text-[11px] font-extrabold uppercase tracking-[0.08em] text-amber-700 dark:bg-amber-400/15 dark:text-amber-300"
                           >
                             PR
                           </span>
@@ -965,7 +977,7 @@ function TrackPanel({
                             aria-label={`${name} set ${column + 1} weight (kg)`}
                             className="block h-8 w-full rounded-full border border-line/70 bg-surface pl-2 pr-6 text-center text-[12px] font-semibold tabular-nums text-ink outline-none transition placeholder:font-medium placeholder:text-ink-4 focus:border-ink/20 focus:ring-2 focus:ring-ink/10"
                           />
-                          <span className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-[10px] font-semibold text-ink-3">
+                          <span className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-[11px] font-semibold text-ink-3">
                             kg
                           </span>
                         </div>

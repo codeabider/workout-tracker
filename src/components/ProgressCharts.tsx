@@ -46,7 +46,9 @@ function useChartWidth(fallback: number) {
 }
 
 function formatTick(value: number, span: number): string {
-  const decimals = span >= 20 ? 0 : span >= 2 ? 1 : 2
+  // Whole numbers for wide spans, one decimal for most metrics; keep two only for
+  // sub-unit ratios (waist-to-height) where one decimal would repeat labels.
+  const decimals = span >= 20 ? 0 : span >= 0.3 ? 1 : 2
   return String(Number(value.toFixed(decimals)))
 }
 
@@ -253,7 +255,7 @@ export function LineTrendChart({
             width={plotWidth}
             height={Math.max(0, yFor(band.min) - yFor(band.max))}
             rx={4}
-            className="fill-emerald-500/10"
+            className="fill-data-recovery/10"
             aria-hidden="true"
           />
         )}
@@ -275,7 +277,7 @@ export function LineTrendChart({
                 x={width - PAD_RIGHT}
                 y={yFor(guide.value) - 5}
                 textAnchor="end"
-                fontSize={9}
+                fontSize={11}
                 fontWeight={700}
                 fill="currentColor"
               >
@@ -285,7 +287,7 @@ export function LineTrendChart({
           </g>
         )}
 
-        <g className="fill-ink-3" aria-hidden="true" fontSize={10} fontWeight={500}>
+        <g className="fill-ink-3" aria-hidden="true" fontSize={11} fontWeight={500}>
           {yTicks.map((tick, index) => (
             <text
               key={index}
@@ -389,7 +391,7 @@ export function LineTrendChart({
         <div
           role="status"
           aria-live="polite"
-          className="pointer-events-none absolute z-10 max-w-[min(250px,85%)] -translate-x-1/2 -translate-y-1/2 whitespace-normal rounded-xl border border-line/70 bg-surface/95 px-2.5 py-1.5 text-center text-[11px] font-semibold leading-snug text-ink shadow-pop backdrop-blur"
+          className="pointer-events-none absolute z-10 max-w-[min(250px,85%)] -translate-x-1/2 -translate-y-1/2 whitespace-normal rounded-xl border border-line/70 bg-surface/95 px-2.5 py-1.5 text-center text-xs font-semibold leading-snug text-ink shadow-pop backdrop-blur"
           style={{ left: tooltipLeft, top: tooltipTop }}
         >
           {activePoint.tooltip}
@@ -423,7 +425,7 @@ export function ActivityBarsChart({ buckets }: ActivityBarsChartProps) {
 
   return (
     <div>
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[11px] font-semibold text-ink-2">
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs font-semibold text-ink-2">
         {DAY_TYPES.map((type) => (
           <span key={type} className="inline-flex items-center gap-1.5">
             <span className={`h-2 w-2 rounded-full ${TYPE_META[type].dot}`} />
@@ -439,7 +441,7 @@ export function ActivityBarsChart({ buckets }: ActivityBarsChartProps) {
       >
         <div className="flex gap-2">
           <div
-            className="relative h-44 w-7 shrink-0 text-right text-[10px] font-medium tabular-nums text-ink-3"
+            className="relative h-44 w-8 shrink-0 text-right text-[11px] font-medium tabular-nums text-ink-3"
             aria-hidden="true"
           >
             {ticks.map((tick, index) => (
@@ -507,7 +509,7 @@ export function ActivityBarsChart({ buckets }: ActivityBarsChartProps) {
           </div>
         </div>
         <div
-          className="ml-9 mt-2.5 grid gap-1 text-center text-[10px] font-medium tabular-nums text-ink-3 sm:text-[11px]"
+          className="ml-10 mt-2.5 grid gap-1 text-center text-[11px] font-medium tabular-nums text-ink-3 sm:text-xs"
           style={{ gridTemplateColumns: `repeat(${buckets.length}, minmax(0, 1fr))` }}
           aria-hidden="true"
         >
@@ -592,7 +594,7 @@ export function DonutChart({ segments, centerValue, centerLabel, ariaLabel }: Do
         <span className="text-[28px] font-bold leading-none tracking-[-0.04em] tabular-nums text-ink">
           {centerValue}
         </span>
-        <span className="mt-1 text-[9px] font-bold uppercase tracking-[0.14em] text-ink-3">
+        <span className="mt-1 text-[11px] font-bold uppercase tracking-[0.1em] text-ink-3">
           {centerLabel}
         </span>
       </div>
@@ -625,7 +627,7 @@ export function WeekdayActivityChart({ days }: WeekdayActivityChartProps) {
               className="flex h-full min-w-0 flex-1 flex-col items-center justify-end gap-1.5"
               title={tooltip}
             >
-              <span className="h-3 text-[10px] font-semibold tabular-nums text-ink-3">
+              <span className="h-4 text-[11px] font-semibold tabular-nums text-ink-3">
                 {day.count > 0 ? day.count : ''}
               </span>
               <div className="flex w-full flex-1 items-end justify-center" aria-hidden="true">
@@ -640,7 +642,7 @@ export function WeekdayActivityChart({ days }: WeekdayActivityChartProps) {
                   style={{ height: day.count > 0 ? `${heightPercent}%` : '3px' }}
                 />
               </div>
-              <span className="text-[10px] font-bold uppercase tracking-[0.08em] text-ink-3">
+              <span className="text-[11px] font-bold uppercase tracking-[0.08em] text-ink-3">
                 {day.label}
               </span>
             </div>

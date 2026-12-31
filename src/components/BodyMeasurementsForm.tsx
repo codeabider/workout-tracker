@@ -230,12 +230,12 @@ export function BodyMeasurementsForm({
         {bicepGroup(left, 'Left bicep')}
         {bicepGroup(right, 'Right bicep')}
       </div>
-      <p className="mt-3.5 text-[11.5px] leading-relaxed text-ink-3">
+      <p className="mt-3.5 max-w-[52ch] text-xs leading-relaxed text-ink-3">
         {previous && previousDate
-          ? `Grey placeholders are from ${previousDate} — only fill what you measured. Saves as you go.`
-          : 'Saves as you go — no save button. Leave a field blank to skip it.'}
+          ? `Placeholders are from ${previousDate}. Fill only what you measured — saves as you go.`
+          : 'Saves as you go; leave a field blank to skip it.'}
         {previous && (
-          <span className="block">
+          <span className="mt-1 block max-w-[52ch]">
             Last: {MEASUREMENT_FIELDS.filter((f) => previous[f.key] !== undefined)
               .map((f) => `${f.shortLabel} ${formatMeasurementWithUnit(previous[f.key] as number, unit)}`)
               .join(' · ')}

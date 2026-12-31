@@ -280,7 +280,7 @@ export function ImportDataDialog({
                           <span className="font-semibold text-ink">
                             {(() => { const d = parseISODate(entry.date); return d ? formatMonthDay(d) : entry.date })()}
                             {bodyWeights[entry.date] !== undefined && (
-                              <span className="ml-2 text-[10px] font-bold uppercase tracking-wide text-amber-600 dark:text-amber-400">Exists</span>
+                              <span className="ml-2 text-[11px] font-bold uppercase tracking-wide text-amber-600 dark:text-amber-400">Exists</span>
                             )}
                           </span>
                           <span className="tabular-nums text-ink-2">{formatMetric(entry.weight)} kg</span>
@@ -300,7 +300,7 @@ export function ImportDataDialog({
                           <span className="font-semibold text-ink">
                             {(() => { const d = parseISODate(entry.date); return d ? formatMonthDay(d) : entry.date })()}
                             {!isEmptyMeasurements(bodyMeasurements[entry.date]) && (
-                              <span className="ml-2 text-[10px] font-bold uppercase tracking-wide text-amber-600 dark:text-amber-400">Exists</span>
+                              <span className="ml-2 text-[11px] font-bold uppercase tracking-wide text-amber-600 dark:text-amber-400">Exists</span>
                             )}
                           </span>
                           <span className="flex flex-wrap gap-x-3 tabular-nums text-ink-2">

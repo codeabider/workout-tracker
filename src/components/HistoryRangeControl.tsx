@@ -46,7 +46,7 @@ export function HistoryRangeControl({ value, onChange, className = '' }: History
       aria-label="History range"
       className={`inline-flex items-center gap-1.5 rounded-full border border-line/70 bg-surface-2 p-1 ${className}`}
     >
-      <span className="pl-2 text-[10px] font-bold uppercase tracking-[0.12em] text-ink-3">
+      <span className="pl-2 text-[11px] font-bold uppercase tracking-[0.1em] text-ink-3">
         Last
       </span>
       <input

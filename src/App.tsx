@@ -41,9 +41,11 @@ import { useCloudSync } from './hooks/useCloudSync'
 import {
   MON_FIRST,
   addDays,
+  formatDateCompact,
   formatDateLong,
   formatMonthYear,
   formatWeekRange,
+  formatWeekRangeShort,
   startOfWeek,
   toISO,
 } from './lib/date'
@@ -373,17 +375,12 @@ export default function App() {
           : view === 'progress'
             ? 'Progress'
             : formatDateLong(anchorDate)
-  const sectionLabel = section === 'workout' ? 'Workout' : 'Body'
-  const viewLabel =
-    view === 'day'
-      ? 'Day'
-      : view === 'week'
-        ? 'Week'
-        : view === 'month'
-          ? 'Month'
-          : view === 'year'
-            ? 'Year'
-            : 'Overview'
+  const shortPeriodLabel =
+    view === 'week'
+      ? formatWeekRangeShort(weekStart, addDays(weekStart, 6))
+      : view === 'day'
+        ? formatDateCompact(anchorDate)
+        : periodLabel
 
   function shiftPeriod(direction: -1 | 1) {
     if (view === 'day') {
@@ -432,9 +429,9 @@ export default function App() {
   return (
     <div className="min-h-screen bg-canvas">
       <header className="sticky top-0 z-30 border-b border-line/60 bg-canvas/80 backdrop-blur-xl">
-        <div className="mx-auto flex h-16 max-w-6xl items-center gap-3 px-4 sm:px-6">
+        <div className="mx-auto flex h-16 max-w-[1400px] items-center gap-3 px-4 sm:px-6">
           <div className="flex min-w-0 flex-1 items-center gap-2.5">
-            <span className="brand-gradient flex h-9 w-9 shrink-0 items-center justify-center rounded-[13px] text-white shadow-[0_8px_18px_-8px_rgba(255,90,31,0.8)]">
+            <span className="brand-gradient flex h-9 w-9 shrink-0 items-center justify-center rounded-[13px] text-on-brand shadow-brand">
               <Dumbbell className="h-[18px] w-[18px]" strokeWidth={2.4} />
             </span>
             <div className="min-w-0 leading-tight">
@@ -514,12 +511,11 @@ export default function App() {
         </div>
       </header>
 
-      <main className="mx-auto max-w-6xl px-4 pb-10 pt-5 sm:px-6 sm:pt-8 max-sm:pb-32">
-        <div className="mb-5 flex flex-col gap-3.5 sm:mb-7 sm:flex-row sm:items-end sm:justify-between">
+      <main className="mx-auto max-w-[1400px] px-4 pb-10 pt-5 sm:px-6 sm:pt-8 max-sm:pb-32">
+        <div className="mb-5 flex flex-col gap-3.5 sm:mb-7 xl:flex-row xl:items-end xl:justify-between">
           {view === 'progress' ? (
             <div className="min-w-0">
-              <p className={eyebrow}>{sectionLabel} · Overview</p>
-              <h1 className="mt-1.5 text-[30px] font-bold leading-none tracking-[-0.035em] text-ink sm:text-4xl">
+              <h1 className="text-[30px] font-bold leading-none tracking-[-0.035em] text-ink sm:text-4xl">
                 Progress
               </h1>
               <p className="mt-2 hidden text-[13px] text-ink-2 sm:block">
@@ -529,7 +525,7 @@ export default function App() {
               </p>
             </div>
           ) : (
-            <div className="flex min-w-0 items-center gap-2 sm:gap-2.5">
+            <div className="flex min-w-0 items-center gap-1.5 sm:gap-2 xl:gap-2.5">
               <button
                 type="button"
                 onClick={() => shiftPeriod(-1)}
@@ -538,10 +534,10 @@ export default function App() {
               >
                 <ChevronLeft className="h-5 w-5" />
               </button>
-              <div className="min-w-0 flex-1 px-2 text-center sm:min-w-[280px] sm:flex-none">
-                <p className={eyebrow}>{viewLabel}</p>
-                <h1 className="mt-0.5 truncate text-[22px] font-bold leading-tight tracking-[-0.03em] text-ink sm:text-[30px]">
-                  {periodLabel}
+              <div className="min-w-0 flex-1 px-0.5 text-center sm:px-1 xl:flex-none xl:px-2">
+                <h1 className="text-balance text-[20px] font-bold leading-tight tracking-[-0.03em] text-ink sm:text-[28px] lg:text-[30px]">
+                  <span className="sm:hidden">{shortPeriodLabel}</span>
+                  <span className="hidden sm:inline">{periodLabel}</span>
                 </h1>
               </div>
               <button
@@ -552,18 +548,31 @@ export default function App() {
               >
                 <ChevronRight className="h-5 w-5" />
               </button>
+              <button
+                type="button"
+                onClick={goToToday}
+                className={`${chipBtnSm} h-11 shrink-0 px-2.5 text-xs sm:hidden`}
+              >
+                Today
+              </button>
             </div>
           )}
 
-          <div className="flex items-center justify-between gap-2 sm:justify-end">
+          <div
+            className={`flex items-center gap-2 max-sm:contents xl:justify-end ${
+              view === 'progress' ? 'sm:justify-end' : 'sm:justify-between'
+            }`}
+          >
             {view !== 'progress' && (
-              <button type="button" onClick={goToToday} className={chipBtnSm}>
-                Today
-              </button>
+              <span className="hidden shrink-0 sm:inline-flex">
+                <button type="button" onClick={goToToday} className={chipBtnSm}>
+                  Today
+                </button>
+              </span>
             )}
             <nav
               aria-label="Views"
-              className="inline-flex items-center gap-0.5 rounded-full border border-line/70 bg-surface-2 p-1 max-sm:fixed max-sm:inset-x-4 max-sm:bottom-[max(0.85rem,env(safe-area-inset-bottom))] max-sm:z-40 max-sm:grid max-sm:grid-cols-5 max-sm:gap-0.5 max-sm:rounded-[28px] max-sm:border-line max-sm:bg-surface/85 max-sm:p-1.5 max-sm:shadow-lift max-sm:backdrop-blur-2xl"
+              className="inline-flex items-center gap-0.5 rounded-full border border-line/70 bg-surface-2 p-1 max-sm:fixed max-sm:inset-x-4 max-sm:bottom-[max(0.85rem,env(safe-area-inset-bottom))] max-sm:z-40 max-sm:grid max-sm:grid-cols-5 max-sm:gap-0.5 max-sm:rounded-[28px] max-sm:border-line max-sm:bg-surface max-sm:p-1.5 max-sm:shadow-lift"
             >
               {VIEWS.map(({ id, label, Icon }) => {
                 const active = view === id
@@ -573,13 +582,13 @@ export default function App() {
                     type="button"
                     onClick={() => setView(id)}
                     aria-pressed={active}
-                    className={`inline-flex items-center justify-center gap-1.5 rounded-full px-3.5 py-1.5 text-sm font-semibold transition duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent max-sm:flex-col max-sm:gap-0.5 max-sm:rounded-[22px] max-sm:px-1 max-sm:py-2 max-sm:text-[10px] ${
+                    className={`inline-flex items-center justify-center gap-1.5 rounded-full px-3.5 py-1.5 text-sm font-semibold transition duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent max-sm:min-h-11 max-sm:flex-col max-sm:gap-0.5 max-sm:rounded-[22px] max-sm:px-1 max-sm:py-1.5 max-sm:text-[11px] ${
                       active
                         ? 'bg-ink text-canvas shadow-sm'
                         : 'text-ink-2 hover:bg-surface/70 hover:text-ink'
                     }`}
                   >
-                    <Icon aria-hidden="true" className="h-[17px] w-[17px] max-sm:h-[20px] max-sm:w-[20px]" />
+                    <Icon aria-hidden="true" className="h-[17px] w-[17px] max-sm:h-5 max-sm:w-5" />
                     <span>{label}</span>
                   </button>
                 )
@@ -866,7 +875,7 @@ export default function App() {
           aria-live="polite"
           className="anim-rise-in fixed inset-x-4 top-[max(0.75rem,env(safe-area-inset-top))] z-[70] mx-auto flex max-w-sm items-start gap-3 rounded-[24px] bg-surface p-3.5 pr-2.5 shadow-pop ring-1 ring-line/70 sm:left-auto sm:right-6 sm:mx-0"
         >
-          <span className="brand-gradient flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-white">
+          <span className="brand-gradient flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-on-brand">
             <Trophy className="h-[18px] w-[18px]" strokeWidth={2.3} />
           </span>
           <div className="min-w-0 flex-1">

@@ -162,7 +162,7 @@ function SortablePlanRow({
       style={style}
       className={`relative rounded-[20px] border bg-surface transition-[box-shadow,border-color,background-color] duration-200 ${
         isDragging
-          ? 'z-20 border-[#ff6a1f]/60 shadow-lift ring-4 ring-[#ff6a1f]/10'
+          ? 'z-20 border-accent/60 shadow-lift ring-4 ring-accent/10'
           : 'border-line/70 shadow-card'
       }`}
     >
@@ -228,7 +228,7 @@ function SortablePlanRow({
           {targetOpen && (
             <div className="mt-2 flex flex-wrap items-end gap-x-2.5 gap-y-2 rounded-2xl bg-surface-2 p-2.5">
               <label className="flex flex-col gap-1">
-                <span className="text-[9px] font-bold uppercase tracking-[0.12em] text-ink-3">
+                <span className="text-[11px] font-bold uppercase tracking-[0.1em] text-ink-3">
                   Min reps
                 </span>
                 <input
@@ -250,7 +250,7 @@ function SortablePlanRow({
               </label>
               <span className="pb-2 text-xs font-semibold text-ink-3">–</span>
               <label className="flex flex-col gap-1">
-                <span className="text-[9px] font-bold uppercase tracking-[0.12em] text-ink-3">
+                <span className="text-[11px] font-bold uppercase tracking-[0.1em] text-ink-3">
                   Max reps
                 </span>
                 <input
@@ -272,7 +272,7 @@ function SortablePlanRow({
               </label>
               {weighted && (
                 <label className="flex flex-col gap-1">
-                  <span className="text-[9px] font-bold uppercase tracking-[0.12em] text-ink-3">
+                  <span className="text-[11px] font-bold uppercase tracking-[0.1em] text-ink-3">
                     Add kg
                   </span>
                   <span className="flex items-center gap-1">
@@ -296,7 +296,7 @@ function SortablePlanRow({
                   </span>
                 </label>
               )}
-              <p className="min-w-0 flex-1 basis-40 pb-1 text-[10.5px] leading-snug text-ink-3">
+              <p className="min-w-0 flex-1 basis-40 pb-1 text-xs leading-snug text-ink-3">
                 Rep target guides logging; bump the weight after hitting max reps on every set.
               </p>
             </div>

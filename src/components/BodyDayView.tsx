@@ -84,7 +84,7 @@ export function BodyDayView({
           </div>
         ) : (
           <div className="flex flex-wrap items-start gap-3">
-            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-[#ff6a1f]/10 text-[#d63a1f] dark:bg-[#ff8164]/10 dark:text-[#ff9a80]">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-accent/10 text-accent">
               <Scale className="h-5 w-5" strokeWidth={2.2} />
             </span>
             <div className="min-w-0">
@@ -129,12 +129,12 @@ export function BodyDayView({
         </div>
 
         {bodyWeights[iso] === undefined && !measurements && previous && (
-          <p className="mt-4 text-[11.5px] text-ink-3">
+          <p className="mt-4 text-xs text-ink-3">
             Nothing logged for this day yet — last check-in was {previous.date}.
           </p>
         )}
         {today && (
-          <p className="mt-4 text-[11.5px] text-ink-3">
+          <p className="mt-4 text-xs text-ink-3">
             Rest days count too — a weigh-in alone is a valid check-in.
           </p>
         )}

@@ -40,12 +40,9 @@ const CARD_CLASS =
   'min-w-0 rounded-[28px] border border-line/70 bg-surface p-5 shadow-card sm:p-6'
 
 const TYPE_CHART_COLOR: Record<DayType, { stroke: string; dot: string }> = {
-  strength: { stroke: 'stroke-amber-500 dark:stroke-amber-400', dot: 'bg-amber-500 dark:bg-amber-400' },
-  cardio: { stroke: 'stroke-sky-500 dark:stroke-sky-400', dot: 'bg-sky-500 dark:bg-sky-400' },
-  recovery: {
-    stroke: 'stroke-emerald-500 dark:stroke-emerald-400',
-    dot: 'bg-emerald-500 dark:bg-emerald-400',
-  },
+  strength: { stroke: 'stroke-data-strength', dot: 'bg-data-strength' },
+  cardio: { stroke: 'stroke-data-cardio', dot: 'bg-data-cardio' },
+  recovery: { stroke: 'stroke-data-recovery', dot: 'bg-data-recovery' },
 }
 
 function defaultExerciseId(exercises: ExerciseProgress[]): string {
@@ -70,12 +67,12 @@ function EmptyState({ children }: { children: ReactNode }) {
 
 function Stat({ label, value, hint }: { label: string; value: string; hint?: string }) {
   return (
-    <div className="rounded-[18px] bg-surface-2 px-3.5 py-3">
-      <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-ink-3">{label}</p>
-      <p className="mt-1 text-[22px] font-bold leading-none tracking-[-0.03em] tabular-nums text-ink">
+    <div className="min-w-0">
+      <dt className="text-[11px] font-bold uppercase tracking-[0.1em] text-ink-3">{label}</dt>
+      <dd className="mt-1 text-[22px] font-bold leading-none tracking-[-0.03em] tabular-nums text-ink">
         {value}
-      </p>
-      {hint && <p className="mt-1 text-[10px] font-medium text-ink-3">{hint}</p>}
+      </dd>
+      {hint && <dd className="mt-1 text-[11px] font-medium text-ink-3">{hint}</dd>}
     </div>
   )
 }
@@ -157,10 +154,10 @@ export function WorkoutProgress({ logs, range }: WorkoutProgressProps) {
   )
 
   return (
-    <div className="grid gap-4 sm:gap-5 lg:grid-cols-2">
+    <div className="grid items-start gap-4 sm:gap-5 lg:grid-cols-2">
       <section className={CARD_CLASS} aria-labelledby="progress-exercise-title">
         <div className="flex items-start gap-3">
-          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[14px] bg-amber-500/10 text-amber-600 dark:bg-amber-400/10 dark:text-amber-400">
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[14px] bg-data-strength/10 text-data-strength">
             <TrendingUp className="h-5 w-5" strokeWidth={2.2} />
           </span>
           <div className="min-w-0">
@@ -179,14 +176,14 @@ export function WorkoutProgress({ logs, range }: WorkoutProgressProps) {
         {selected ? (
           <>
             <label className="mt-4 flex w-full items-center gap-2.5">
-              <span className="shrink-0 text-[10px] font-bold uppercase tracking-[0.14em] text-ink-3">
+              <span className="shrink-0 text-[11px] font-bold uppercase tracking-[0.1em] text-ink-3">
                 Exercise
               </span>
               <select
                 value={selected.exerciseId}
                 onChange={(event) => setSelectedId(event.target.value)}
                 aria-label="Progress exercise"
-                className="min-w-0 flex-1 truncate rounded-full border border-line bg-surface-2 px-3.5 py-2 text-xs font-semibold text-ink outline-none transition focus:border-ink/20 focus:bg-surface focus:ring-4 focus:ring-ink/5"
+                className="min-h-10 min-w-0 flex-1 truncate rounded-full border border-line bg-surface-2 px-3.5 py-2.5 text-[13px] font-semibold text-ink outline-none transition focus:border-ink/20 focus:bg-surface focus:ring-4 focus:ring-ink/5"
               >
                 {exercises.map((exercise) => (
                   <option key={exercise.exerciseId} value={exercise.exerciseId}>
@@ -198,8 +195,8 @@ export function WorkoutProgress({ logs, range }: WorkoutProgressProps) {
 
             {selectedSessions.length > 0 ? (
               <>
-                <div
-                  className={`mt-4 grid grid-cols-2 gap-2.5 ${
+                <dl
+                  className={`mt-4 grid grid-cols-2 gap-x-4 gap-y-3.5 rounded-[20px] bg-surface-2/60 px-4 py-3.5 ${
                     selected.weightMode ? 'sm:grid-cols-4' : 'sm:grid-cols-3'
                   }`}
                 >
@@ -216,24 +213,20 @@ export function WorkoutProgress({ logs, range }: WorkoutProgressProps) {
                       hint={selected.weightMode === 'per-hand' ? 'per hand' : 'total'}
                     />
                   )}
-                </div>
+                </dl>
 
                 {chartPoints.length > 0 ? (
                   <div className="mt-6">
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                      <p className="text-xs font-semibold text-ink-2">{chartTitle}</p>
+                      <p className="text-[13px] font-semibold text-ink-2">{chartTitle}</p>
                       {selected.weightMode && !usesWeight && (
-                        <p className="text-[11px] text-ink-3">No weights recorded yet</p>
+                        <p className="text-xs text-ink-3">No weights recorded yet</p>
                       )}
                     </div>
                     <div className="mt-2">
                       <LineTrendChart
                         points={chartPoints}
-                        colorClass={
-                          usesWeight
-                            ? 'text-[#ff9500] dark:text-[#ffb340]'
-                            : 'text-[#0a84ff] dark:text-[#4da3ff]'
-                        }
+                        colorClass={usesWeight ? 'text-data-strength' : 'text-data-cardio'}
                         ariaLabel={chartAriaLabel}
                       />
                     </div>
@@ -241,10 +234,10 @@ export function WorkoutProgress({ logs, range }: WorkoutProgressProps) {
                 ) : null}
 
                 <div className="mt-5">
-                  <h3 className="text-[10px] font-bold uppercase tracking-[0.14em] text-ink-3">
+                  <h3 className="text-xs font-bold uppercase tracking-[0.1em] text-ink-3">
                     Recent sessions
                   </h3>
-                  <ul className="mt-2.5 divide-y divide-line/60 overflow-hidden rounded-2xl bg-surface-2/50 ring-1 ring-line/60">
+                  <ul className="mt-1 divide-y divide-line/60 border-y border-line/60">
                     {selectedSessions
                       .slice(-4)
                       .reverse()
@@ -253,7 +246,7 @@ export function WorkoutProgress({ logs, range }: WorkoutProgressProps) {
                         return (
                           <li
                             key={session.date}
-                            className="flex flex-wrap items-center justify-between gap-x-3 gap-y-0.5 px-3.5 py-2.5 text-xs"
+                            className="flex flex-wrap items-center justify-between gap-x-3 gap-y-0.5 py-2.5 text-xs"
                           >
                             <span className="font-semibold text-ink">
                               {date ? formatMonthDay(date) : session.date}
@@ -289,7 +282,7 @@ export function WorkoutProgress({ logs, range }: WorkoutProgressProps) {
 
       <section className={CARD_CLASS} aria-labelledby="progress-mix-title">
         <div className="flex items-start gap-3">
-          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[14px] bg-sky-500/10 text-sky-600 dark:bg-sky-400/10 dark:text-sky-400">
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[14px] bg-data-cardio/10 text-data-cardio">
             <Activity className="h-5 w-5" strokeWidth={2.2} />
           </span>
           <div className="min-w-0">
@@ -339,25 +332,25 @@ export function WorkoutProgress({ logs, range }: WorkoutProgressProps) {
                   )
                 })}
               </ul>
-              <div className="grid grid-cols-3 gap-2">
-                <div className="rounded-2xl bg-surface-2 px-2.5 py-2">
-                  <p className="text-[9px] font-bold uppercase tracking-[0.12em] text-ink-3">
+              <div className="grid grid-cols-3 gap-3 border-t border-line/60 pt-4">
+                <div>
+                  <p className="text-[11px] font-bold uppercase tracking-[0.1em] text-ink-3">
                     Active days
                   </p>
                   <p className="mt-1 text-lg font-bold leading-none tabular-nums text-ink">
                     {summary.activeDays}
                   </p>
                 </div>
-                <div className="rounded-2xl bg-surface-2 px-2.5 py-2">
-                  <p className="text-[9px] font-bold uppercase tracking-[0.12em] text-ink-3">
+                <div>
+                  <p className="text-[11px] font-bold uppercase tracking-[0.1em] text-ink-3">
                     Sets
                   </p>
                   <p className="mt-1 text-lg font-bold leading-none tabular-nums text-ink">
                     {formatMetric(summary.sets)}
                   </p>
                 </div>
-                <div className="rounded-2xl bg-surface-2 px-2.5 py-2">
-                  <p className="text-[9px] font-bold uppercase tracking-[0.12em] text-ink-3">
+                <div>
+                  <p className="text-[11px] font-bold uppercase tracking-[0.1em] text-ink-3">
                     Streak
                   </p>
                   <p className="mt-1 text-lg font-bold leading-none tabular-nums text-ink">
@@ -379,7 +372,7 @@ export function WorkoutProgress({ logs, range }: WorkoutProgressProps) {
       <section className={`${CARD_CLASS} lg:col-span-2`} aria-labelledby="progress-activity-title">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="flex items-start gap-3">
-            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[14px] bg-emerald-500/10 text-emerald-600 dark:bg-emerald-400/10 dark:text-emerald-400">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[14px] bg-data-recovery/10 text-data-recovery">
               <Activity className="h-5 w-5" strokeWidth={2.2} />
             </span>
             <div>
@@ -395,7 +388,7 @@ export function WorkoutProgress({ logs, range }: WorkoutProgressProps) {
             </div>
           </div>
           <div className="text-right">
-            <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-ink-3">
+            <p className="text-[11px] font-bold uppercase tracking-[0.1em] text-ink-3">
               This week
             </p>
             <p className="mt-1.5 text-[26px] font-bold leading-none tracking-[-0.03em] tabular-nums text-ink">
@@ -423,7 +416,7 @@ export function WorkoutProgress({ logs, range }: WorkoutProgressProps) {
       <section className={`${CARD_CLASS} lg:col-span-2`} aria-labelledby="progress-weekday-title">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="flex items-start gap-3">
-            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[14px] bg-violet-500/10 text-violet-600 dark:bg-violet-400/10 dark:text-violet-400">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[14px] bg-data-bodyfat/10 text-data-bodyfat">
               <Activity className="h-5 w-5" strokeWidth={2.2} />
             </span>
             <div>
@@ -462,7 +455,7 @@ export function WorkoutProgress({ logs, range }: WorkoutProgressProps) {
       <section className={`${CARD_CLASS} lg:col-span-2`} aria-labelledby="progress-records-title">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="flex items-start gap-3">
-            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[14px] bg-amber-500/10 text-amber-600 dark:bg-amber-400/10 dark:text-amber-400">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[14px] bg-data-strength/10 text-data-strength">
               <Trophy className="h-5 w-5" strokeWidth={2.2} />
             </span>
             <div>
@@ -485,21 +478,21 @@ export function WorkoutProgress({ logs, range }: WorkoutProgressProps) {
         </div>
 
         {records.length > 0 ? (
-          <ul className="mt-4 grid gap-2 sm:grid-cols-2">
+          <ul className="mt-3 grid gap-0 sm:grid-cols-2 sm:gap-x-6">
             {records.map((record) => {
               const date = parseISODate(record.date)
               const meta = TYPE_META[record.type]
               return (
                 <li
                   key={record.exerciseId}
-                  className="flex items-center justify-between gap-3 rounded-2xl bg-surface-2/60 px-3.5 py-3 ring-1 ring-line/60"
+                  className="flex items-center justify-between gap-3 border-b border-line/60 py-3"
                 >
                   <div className="min-w-0">
                     <p className="flex items-center gap-1.5 truncate text-[13px] font-semibold text-ink">
                       <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${meta.dot}`} />
                       {record.exerciseName}
                     </p>
-                    <p className="mt-0.5 truncate text-[11px] font-medium text-ink-3">
+                    <p className="mt-0.5 truncate text-xs font-medium text-ink-3">
                       {meta.label} · {record.prDates.length} PR
                       {record.prDates.length === 1 ? '' : 's'} ·{' '}
                       {date ? formatMonthDay(date) : record.date}
@@ -511,7 +504,7 @@ export function WorkoutProgress({ logs, range }: WorkoutProgressProps) {
                         ? `${formatMetric(record.value)} kg`
                         : `${formatMetric(record.value)} reps`}
                     </p>
-                    <p className="mt-1 text-[10px] font-semibold text-ink-3">
+                    <p className="mt-1 text-[11px] font-semibold text-ink-3">
                       {record.kind === 'weight'
                         ? [
                             record.reps !== null ? `${record.reps} reps` : null,

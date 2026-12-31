@@ -131,7 +131,7 @@ export function AccountMenu({ email, status, onSignOut, onDeleteAllData }: Accou
         aria-expanded={open}
         aria-label="Account menu"
         title={email}
-        className="brand-gradient inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-xs font-bold text-white shadow-[0_8px_18px_-8px_rgba(255,90,31,0.8)] ring-1 ring-white/25 transition duration-200 hover:opacity-90 active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-canvas dark:ring-white/10"
+        className="brand-gradient inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-xs font-bold text-on-brand shadow-brand ring-1 ring-white/25 transition duration-200 hover:opacity-90 active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-canvas dark:ring-white/10"
       >
         {initial}
       </button>

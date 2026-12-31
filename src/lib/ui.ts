@@ -12,9 +12,9 @@ export const secondaryBtnSm = `inline-flex items-center justify-center gap-1.5 r
 /** Floating hairline-bordered pill for toolbars sitting directly on the canvas. */
 export const chipBtn = `inline-flex h-10 items-center justify-center gap-1.5 rounded-full border border-line bg-surface px-4 text-sm font-semibold text-ink shadow-card transition duration-200 hover:bg-surface-2 active:scale-[0.97] ${focus} disabled:pointer-events-none disabled:opacity-40`
 
-export const chipBtnSm = `inline-flex h-9 items-center justify-center gap-1.5 rounded-full border border-line bg-surface px-3.5 text-[13px] font-semibold text-ink shadow-card transition duration-200 hover:bg-surface-2 active:scale-[0.97] ${focus} disabled:pointer-events-none disabled:opacity-40`
+export const chipBtnSm = `inline-flex h-10 items-center justify-center gap-1.5 rounded-full border border-line bg-surface px-4 text-[13px] font-semibold text-ink shadow-card transition duration-200 hover:bg-surface-2 active:scale-[0.97] ${focus} disabled:pointer-events-none disabled:opacity-40`
 
-export const iconBtn = `inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-line bg-surface text-ink-2 shadow-card transition duration-200 hover:bg-surface-2 hover:text-ink active:scale-95 ${focus} disabled:pointer-events-none disabled:opacity-40`
+export const iconBtn = `inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-line bg-surface text-ink-2 shadow-card transition duration-200 hover:bg-surface-2 hover:text-ink active:scale-95 ${focus} disabled:pointer-events-none disabled:opacity-40`
 
 export const dangerBtn = `inline-flex items-center justify-center gap-1.5 rounded-full px-3.5 py-2 text-sm font-semibold text-rose-600 transition duration-200 hover:bg-rose-500/10 active:scale-[0.97] focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-400 focus-visible:ring-offset-2 focus-visible:ring-offset-canvas dark:text-rose-400`
 

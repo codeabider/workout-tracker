@@ -96,6 +96,54 @@ overflow, console errors, a11y audit. Sync `progress.md`, `KNOWLEDGE.md`,
 `MODEL_HANDOFF.md`, `README.md` (features). Commit locally; no push.
 Acceptance: lint/tsc/build/test green, working tree clean, handoff accurate.
 
+## Audit remediation pass — 2026-12-31
+
+Source: `.impeccable/audit/2026-12-31T07-44-21Z__workout-tracker.md` (13/20, 16 issues).
+Reuses the audit's impeccable playbooks (adapt, typeset, colorize, layout,
+distill, harden, optimize, clarify, polish) grouped into three milestones.
+Executed single-model per `single-model-coding` (no subagents).
+
+> Note: at the start of this pass `MODEL_HANDOFF.md` still said "next: R2" while
+> `git log` already contained the exercise-guide and metrics work (`8f61607`).
+> Git was treated as the source of truth; R2/R3 details were left as recorded.
+
+### A1 Responsive, typography, colour — P1 (in progress)
+- adapt: remove the tablet toolbar/title collision (stack controls until xl),
+  shorten the phone week/day range label, move `Today` inline on phones, 44px
+  icon/nav targets, compact phone Month cells + agenda, phone Year month index.
+- typeset: raise every functional 9–10px label to ≥11px and helper copy to 12px
+  (Month, Year, Week, Progress, bottom nav, dialogs, forms).
+- colorize: retune `--ink-2/3/4` for AA in both themes, use dark `--on-brand`
+  text on the sunrise gradient, add `--data-*` chart/semantic tokens and
+  `--shadow-brand`, remove decorative coloured glows and raw hex in components.
+- Acceptance: no title/toolbar overlap or horizontal overflow at 320, 390, 640,
+  768, 900, 960, 1024, 1280, 1440 px; no text <11px; no AA contrast failures
+  outside gradient surfaces; lint/tsc/test/build green.
+
+### A2 Layout, distill, dialog hardening, code-splitting — P2 (planned)
+- layout: wider 1400px container, compact Week summaries, smaller Year grid
+  without nested cards, typed strings.
+- distill: remove repeated eyebrow kickers, flatten nested cards in Day, Year,
+  Progress; simplify mobile Month presentation.
+- harden: shared `useDialog` (initial focus, focus trap, restore, Escape,
+  stacked-dialog awareness); Profile / Edit schedule / Import / Day / ProfilePrompt
+  use it consistently; replace `window.confirm` with in-app `ConfirmDialog`;
+  fix Day heading order; guide lists get keys + token styles (done in A1).
+- optimize: lazy-load Progress views, DayModal, Import and ProfilePrompt; drop
+  decorative blur layers; clear the 500 kB chunk-size warning.
+- Acceptance: keyboard-only open/trap/Escape/restore passes for every dialog;
+  no `window.confirm`; no console errors; build has no >500 kB warning; layout
+  checks at 1440/768/390 px.
+
+### A3 Copy, polish, re-audit — P3 (planned)
+- clarify: shorter mobile labels, one-decimal chart ticks, tighter helper copy.
+- polish + audit: run the bundled detector on changed files, re-run the
+  rendered audit by the same model (no subagent), record the new score.
+- Acceptance: full checks green; working tree clean; docs/handoff accurate.
+
+Milestones R2–R7 above were the previous refresh plan; work in this pass does not
+re-open them beyond the audit findings.
+
 ## Risks
 
 - Volume semantics (per-hand dumbbells ×2) must be explained in the UI so the

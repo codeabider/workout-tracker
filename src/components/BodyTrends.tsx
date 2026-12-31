@@ -210,10 +210,10 @@ export function BodyTrends({
               : bmiDelta === 0
                 ? `No change since ${shortDate(bmiPoints[0].date)}`
                 : `${bmiDelta > 0 ? '+' : ''}${formatMetric(bmiDelta)} since ${shortDate(bmiPoints[0].date)}`,
-          colorClass: 'text-[#0a84ff] dark:text-[#4da3ff]',
+          colorClass: 'text-data-bmi',
           band: { min: 18.5, max: 24.9 },
           guide: undefined,
-          caption: 'Shaded band: healthy BMI range 18.5–24.9. BMI is a screening measure, not a diagnosis.',
+          caption: 'Shaded band: healthy BMI 18.5–24.9. A screening measure, not a diagnosis.',
           emptyAll: 'Log a body weight to start your BMI trend.',
           emptyRange: `No weight entries in ${rangeLower}. Choose a wider history range.`,
         }
@@ -231,20 +231,20 @@ export function BodyTrends({
               : whtrDelta === 0
                 ? `No change since ${shortDate(whtrPoints[0].date)}`
                 : `${whtrDelta > 0 ? '+' : ''}${formatMetric(whtrDelta)} since ${shortDate(whtrPoints[0].date)}`,
-          colorClass: 'text-teal-600 dark:text-teal-400',
+          colorClass: 'text-data-measure',
           band: undefined,
           guide: { value: 0.5, label: '0.5 guide' },
-          caption: 'Dashed line: 0.5 waist-to-height guide. Uses waist and profile height; shown as a screening trend.',
+          caption: 'Dashed line: 0.5 waist-to-height guide. A screening trend from waist and height.',
           emptyAll: 'Log a waist measurement and profile height to start your waist-to-height trend.',
           emptyRange: `No waist measurements in ${rangeLower}. Choose a wider history range.`,
         }
 
   return (
-    <div className="grid gap-4 sm:gap-5 lg:grid-cols-2">
+    <div className="grid items-start gap-4 sm:gap-5 lg:grid-cols-2">
       <section className={CARD_CLASS} aria-labelledby="progress-body-weight-title">
         <div className="flex flex-wrap items-center gap-3">
           <div className="flex items-center gap-3">
-            <span className="brand-gradient flex h-10 w-10 shrink-0 items-center justify-center rounded-[14px] text-white shadow-[0_10px_20px_-10px_rgba(255,90,31,0.75)]">
+            <span className="brand-gradient flex h-10 w-10 shrink-0 items-center justify-center rounded-[14px] text-on-brand shadow-brand">
               <Scale className="h-5 w-5" strokeWidth={2.2} />
             </span>
             <div>
@@ -260,7 +260,7 @@ export function BodyTrends({
             </div>
           </div>
           <div className="ml-auto flex items-center gap-2">
-            <span className="text-[10px] font-bold uppercase tracking-[0.14em] text-ink-3">
+            <span className="text-[11px] font-bold uppercase tracking-[0.1em] text-ink-3">
               Today
             </span>
             <BodyWeightInput
@@ -275,7 +275,7 @@ export function BodyTrends({
           <>
             <div className="mt-6 flex flex-wrap items-end justify-between gap-3">
               <div>
-                <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-ink-3">
+                <p className="text-[11px] font-bold uppercase tracking-[0.1em] text-ink-3">
                   Latest
                 </p>
                 <p
@@ -302,11 +302,11 @@ export function BodyTrends({
               {bodyPoints.length > 0 ? (
                 <LineTrendChart
                   points={bodyPoints}
-                  colorClass="text-[#ff375f] dark:text-[#ff6b8a]"
+                  colorClass="text-data-weight"
                   ariaLabel={`Body weight trend in kilograms · ${rangeLower}: ${bodyPoints.map((point) => point.tooltip).join(', ')}`}
                 />
               ) : (
-                <p className="rounded-[20px] border border-dashed border-line-strong px-4 py-6 text-center text-[12.5px] leading-relaxed text-ink-3">
+                <p className="rounded-[20px] border border-dashed border-line-strong px-4 py-6 text-center text-[13px] leading-relaxed text-ink-3">
                   No weigh-ins in {rangeLower}. Choose a wider history range to see older entries.
                 </p>
               )}
@@ -322,7 +322,7 @@ export function BodyTrends({
       <section className={CARD_CLASS} aria-labelledby="progress-composition-title">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="flex items-start gap-3">
-            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[14px] bg-sky-500/10 text-sky-600 dark:bg-sky-400/10 dark:text-sky-400">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[14px] bg-data-bmi/10 text-data-bmi">
               <Activity className="h-5 w-5" strokeWidth={2.2} />
             </span>
             <div className="min-w-0">
@@ -377,7 +377,7 @@ export function BodyTrends({
             {composition.hasAny && composition.latestValue !== null && composition.latestDate ? (
               <div className="mt-5 flex flex-wrap items-end justify-between gap-3">
                 <div>
-                  <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-ink-3">
+                  <p className="text-[11px] font-bold uppercase tracking-[0.1em] text-ink-3">
                     Latest {composition.label}
                   </p>
                   <p className="mt-1.5 text-[36px] font-bold leading-none tracking-[-0.04em] tabular-nums text-ink">
@@ -390,7 +390,7 @@ export function BodyTrends({
                 <div className="text-right">
                   <p className="text-xs font-semibold text-ink-2">{composition.category}</p>
                   {composition.deltaText && (
-                    <p className="mt-1 text-[11px] font-medium text-ink-3">
+                    <p className="mt-1 text-xs font-medium text-ink-3">
                       {composition.deltaText} in range
                     </p>
                   )}
@@ -413,14 +413,14 @@ export function BodyTrends({
                 {composition.hasAny ? composition.emptyRange : composition.emptyAll}
               </EmptyState>
             )}
-            <p className="mt-2 text-[11px] leading-relaxed text-ink-3">{composition.caption}</p>
+            <p className="mt-2 max-w-[62ch] text-xs leading-relaxed text-ink-3">{composition.caption}</p>
           </>
         )}
       </section>
 
       <section className={`${CARD_CLASS} lg:col-span-2`} aria-labelledby="progress-measurements-title">
         <div className="flex flex-wrap items-start gap-3">
-          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[14px] bg-teal-500/10 text-teal-600 dark:bg-teal-400/10 dark:text-teal-400">
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[14px] bg-data-measure/10 text-data-measure">
             <Ruler className="h-5 w-5" strokeWidth={2.2} />
           </span>
           <div className="min-w-0">
@@ -441,7 +441,7 @@ export function BodyTrends({
         <div className="mt-5 grid gap-5 lg:grid-cols-2">
           <div className="min-w-0">
             <label className="flex w-full items-center gap-2.5">
-              <span className="shrink-0 text-[10px] font-bold uppercase tracking-[0.14em] text-ink-3">Log for</span>
+              <span className="shrink-0 text-[11px] font-bold uppercase tracking-[0.1em] text-ink-3">Log for</span>
               <input
                 type="date"
                 value={selectedDate}
@@ -467,7 +467,7 @@ export function BodyTrends({
             <div className="rounded-[22px] bg-surface-2/50 p-4 ring-1 ring-line/60">
               <div className="flex flex-wrap items-center gap-2">
                 <Percent className="h-4 w-4 shrink-0 text-ink-3" />
-                <h3 className="text-[11px] font-bold uppercase tracking-[0.14em] text-ink-3">Body fat estimate</h3>
+                <h3 className="text-xs font-bold uppercase tracking-[0.1em] text-ink-3">Body fat estimate</h3>
                 <div className="ml-auto inline-flex rounded-full bg-surface p-1 ring-1 ring-line/60" role="group" aria-label="Body fat calculation">
                   {(['navy', 'bmi'] as const).map((method) => (
                     <button
@@ -475,7 +475,7 @@ export function BodyTrends({
                       type="button"
                       aria-pressed={bodyFatMethod === method}
                       onClick={() => onChangeBodyFatMethod(method)}
-                      className={`rounded-full px-3 py-1 text-[11px] font-bold capitalize transition focus:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
+                      className={`rounded-full px-3 py-1.5 text-xs font-bold capitalize transition focus:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
                         bodyFatMethod === method ? 'bg-ink text-canvas shadow-card' : 'text-ink-2 hover:text-ink'
                       }`}
                     >
@@ -496,7 +496,7 @@ export function BodyTrends({
                         {bodyFatCategory(profile?.sex ?? 'male', latestBf.pct)} ·{' '}
                         {latestBf.method === 'navy' ? 'Navy' : 'BMI estimate'}
                       </p>
-                      <p className="mt-0.5 text-[11px] text-ink-3">
+                      <p className="mt-0.5 text-xs text-ink-3">
                         {shortDate(latestBf.date)}
                         {rangeBfEntries.length > 1 && bfDelta !== null && (
                           <> · {bfDelta === 0 ? 'no change' : `${bfDelta > 0 ? '+' : ''}${formatMetric(bfDelta)} pts`} in range</>
@@ -508,19 +508,19 @@ export function BodyTrends({
                     <div className="mt-3">
                       <LineTrendChart
                         points={bfPoints}
-                        colorClass="text-[#bf5af2] dark:text-[#c98bff]"
+                        colorClass="text-data-bodyfat"
                         ariaLabel={`Body fat estimate trend · ${rangeLower}: ${bfPoints.map((p) => p.tooltip).join(', ')}`}
                       />
                     </div>
                   ) : (
-                    <p className="mt-3 rounded-2xl border border-dashed border-line-strong px-3 py-4 text-center text-[11.5px] leading-relaxed text-ink-3">
+                    <p className="mt-3 rounded-2xl border border-dashed border-line-strong px-3 py-4 text-center text-xs leading-relaxed text-ink-3">
                       No body-fat estimates in {rangeLower}.
                     </p>
                   )}
-                  <p className="mt-2 text-[11px] leading-relaxed text-ink-3">
+                  <p className="mt-2 max-w-[62ch] text-xs leading-relaxed text-ink-3">
                     {latestBf.method === 'navy'
-                      ? `US Navy circumference estimate from waist, neck${profile?.sex === 'female' ? ', hip' : ''} & height — not a lab measurement.`
-                      : 'Age-adjusted BMI estimate from weight, height, sex and age. Add waist, neck & height measurements for a Navy estimate.'}
+                      ? `US Navy estimate from waist, neck${profile?.sex === 'female' ? ', hip' : ''} & height — not a lab measurement.`
+                      : 'Age-adjusted BMI estimate from weight, height, sex and age. Add waist, neck & height for a Navy estimate.'}
                   </p>
                 </>
               ) : profileNeedsSetup(profile) ? (
@@ -543,7 +543,7 @@ export function BodyTrends({
 
             <div>
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <h3 className="text-[11px] font-bold uppercase tracking-[0.14em] text-ink-3">
+                <h3 className="text-xs font-bold uppercase tracking-[0.1em] text-ink-3">
                   Trend · {rangeLower}
                 </h3>
                 <label className="flex items-center gap-2">
@@ -567,7 +567,7 @@ export function BodyTrends({
                       {formatMetric(latestField.value)} <span className="text-xs font-semibold text-ink-3">{measurementUnitLabel(measurementUnit)}</span>
                     </p>
                     {fieldPoints.length > 1 && fieldDelta !== null && (
-                      <span className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold tabular-nums ${fieldDelta > 0 ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400' : fieldDelta < 0 ? 'bg-rose-500/10 text-rose-600 dark:text-rose-400' : 'bg-surface-2 text-ink-2'}`}>
+                      <span className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold tabular-nums ${fieldDelta > 0 ? 'bg-data-recovery/10 text-data-recovery' : fieldDelta < 0 ? 'bg-data-weight/10 text-data-weight' : 'bg-surface-2 text-ink-2'}`}>
                         {fieldDelta > 0 ? <ArrowUpRight className="h-3.5 w-3.5" /> : fieldDelta < 0 ? <ArrowDownRight className="h-3.5 w-3.5" /> : <Minus className="h-3.5 w-3.5" />}
                         {fieldDelta === 0 ? 'No change' : `${fieldDelta > 0 ? '+' : ''}${formatMetric(fieldDelta)} ${measurementUnitLabel(measurementUnit)}`} in range
                       </span>
@@ -576,7 +576,7 @@ export function BodyTrends({
                   <div className="mt-2">
                     <LineTrendChart
                       points={fieldPoints}
-                      colorClass="text-teal-600 dark:text-teal-400"
+                      colorClass="text-data-measure"
                       ariaLabel={`${fieldDef.label} trend in ${measurementUnitLabel(measurementUnit)} · ${rangeLower}: ${fieldPoints.map((p) => p.tooltip).join(', ')}`}
                     />
                   </div>
@@ -592,7 +592,7 @@ export function BodyTrends({
 
             {latestEntry && firstEntry && (
               <div>
-                <h3 className="text-[11px] font-bold uppercase tracking-[0.14em] text-ink-3">Latest vs first</h3>
+                <h3 className="text-xs font-bold uppercase tracking-[0.1em] text-ink-3">Latest vs first</h3>
                 <ul className="mt-2.5 divide-y divide-line/60 overflow-hidden rounded-2xl bg-surface-2/50 ring-1 ring-line/60">
                   {MEASUREMENT_FIELDS.filter((f) => latestEntry.measurements[f.key] !== undefined).map((field) => {
                     const latest = latestEntry.measurements[field.key] as number
@@ -622,7 +622,7 @@ export function BodyTrends({
                     )
                   })}
                 </ul>
-                <p className="mt-2 text-[11px] text-ink-3">
+                <p className="mt-2 text-xs text-ink-3">
                   Latest {shortDate(latestEntry.date)}
                   {firstEntry.date !== latestEntry.date && <> · first {shortDate(firstEntry.date)}</>}
                 </p>
@@ -633,16 +633,16 @@ export function BodyTrends({
 
         {mEntries.length > 0 && (
           <div className="mt-5">
-            <h3 className="text-[11px] font-bold uppercase tracking-[0.14em] text-ink-3">History</h3>
+            <h3 className="text-xs font-bold uppercase tracking-[0.1em] text-ink-3">History</h3>
             <ul className="mt-2.5 divide-y divide-line/60 overflow-hidden rounded-2xl bg-surface-2/50 ring-1 ring-line/60">
               {[...mEntries].reverse().slice(0, 6).map((entry) => {
                 const date = parseISODate(entry.date)
                 const bf = allBfEntries.find((b) => b.date === entry.date)
                 return (
                   <li key={entry.date} className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 px-3.5 py-2.5 text-xs">
-                    <button type="button" onClick={() => setSelectedDate(entry.date)} className="font-semibold text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-accent rounded">
+                    <button type="button" onClick={() => setSelectedDate(entry.date)} className="-mx-1 inline-flex min-h-8 items-center rounded-lg px-1 font-semibold text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-accent">
                       {date ? formatMonthDay(date) : entry.date}
-                      {entry.date === selectedDate && <span className="ml-2 text-[10px] font-bold uppercase tracking-wide text-teal-600 dark:text-teal-400">Editing</span>}
+                      {entry.date === selectedDate && <span className="ml-2 text-[11px] font-bold uppercase tracking-wide text-data-measure">Editing</span>}
                     </button>
                     <span className="flex flex-wrap items-center justify-end gap-x-3 gap-y-0.5 tabular-nums text-ink-2">
                       {MEASUREMENT_FIELDS.filter((f) => entry.measurements[f.key] !== undefined).map((f) => (

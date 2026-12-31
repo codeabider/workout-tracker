@@ -115,7 +115,7 @@ export function MobileHeaderMenu({
               aria-label="Quick actions"
               className="anim-pop-in fixed inset-x-3 top-[4.5rem] z-50 max-h-[calc(100dvh-5.5rem)] origin-top overflow-y-auto rounded-[26px] border border-line/70 bg-surface p-2 shadow-pop md:hidden"
             >
-              <p className="px-3 pb-1.5 pt-1 text-[10px] font-bold uppercase tracking-[0.14em] text-ink-3">
+              <p className="px-3 pb-1.5 pt-1 text-[11px] font-bold uppercase tracking-[0.1em] text-ink-3">
                 Quick actions
               </p>
               <div className="space-y-0.5">
@@ -132,7 +132,7 @@ export function MobileHeaderMenu({
                     <span className="block text-sm font-semibold tracking-[-0.01em] text-ink">
                       Import data
                     </span>
-                    <span className="mt-0.5 block truncate text-[11.5px] font-medium text-ink-3">
+                    <span className="mt-0.5 block truncate text-xs font-medium text-ink-3">
                       CSV or pasted Notes text
                     </span>
                   </span>
@@ -160,12 +160,12 @@ export function MobileHeaderMenu({
                     <span className="block text-sm font-semibold tracking-[-0.01em] text-ink">
                       Profile
                     </span>
-                    <span className="mt-0.5 block truncate text-[11.5px] font-medium text-ink-3">
+                    <span className="mt-0.5 block truncate text-xs font-medium text-ink-3">
                       {needsProfileSetup ? 'Add sex, age & height' : 'Sex, age & height'}
                     </span>
                   </span>
                   {needsProfileSetup ? (
-                    <span className="shrink-0 rounded-full bg-amber-500/15 px-2 py-0.5 text-[10px] font-bold uppercase tracking-[0.08em] text-amber-700 dark:bg-amber-400/15 dark:text-amber-300">
+                    <span className="shrink-0 rounded-full bg-amber-500/15 px-2 py-0.5 text-[11px] font-bold uppercase tracking-[0.08em] text-amber-700 dark:bg-amber-400/15 dark:text-amber-300">
                       Set up
                     </span>
                   ) : (
@@ -188,7 +188,7 @@ export function MobileHeaderMenu({
                     <span className="block text-sm font-semibold tracking-[-0.01em] text-ink">
                       Edit schedule
                     </span>
-                    <span className="mt-0.5 block truncate text-[11.5px] font-medium text-ink-3">
+                    <span className="mt-0.5 block truncate text-xs font-medium text-ink-3">
                       Weekly days &amp; workout types
                     </span>
                   </span>
@@ -218,7 +218,7 @@ export function MobileHeaderMenu({
                   <span className="block text-sm font-semibold tracking-[-0.01em] text-ink">
                     Appearance
                   </span>
-                  <span className="mt-0.5 block truncate text-[11.5px] font-medium text-ink-3">
+                  <span className="mt-0.5 block truncate text-xs font-medium text-ink-3">
                     {theme === 'dark' ? 'Dark theme' : 'Light theme'}
                   </span>
                 </span>

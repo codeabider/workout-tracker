@@ -1,4 +1,4 @@
-import { Check, Scale } from 'lucide-react'
+import { Check, ChevronRight, Scale } from 'lucide-react'
 import { WEEKDAY_SHORT, isToday, toISO } from '../lib/date'
 import { formatMetric } from '../lib/format'
 import {
@@ -68,13 +68,28 @@ export function MonthCalendar({
   const totalCells = Math.ceil((leading + daysInMonth) / 7) * 7
   const unit = unitLabel(measurementUnit)
 
+  const monthDays = Array.from({ length: daysInMonth }, (_, index) => {
+    const date = new Date(year, month, index + 1)
+    const weekday = date.getDay()
+    const iso = toISO(date)
+    const dayPlans = mergeDayPlans(plans[weekday] ?? [], datePlans[iso] ?? [])
+    return {
+      date,
+      iso,
+      weekday,
+      dayPlans,
+      log: logs[iso],
+      sections: buildDaySections(dayPlans, logs[iso]),
+    }
+  })
+
   return (
     <div className="rounded-[28px] border border-line/70 bg-surface p-2.5 shadow-card sm:p-5">
       <div className="grid grid-cols-7 gap-1 sm:gap-2">
         {WEEK_HEADERS.map((day) => (
           <div
             key={day}
-            className="pb-1.5 text-center text-[10px] font-bold uppercase tracking-[0.16em] text-ink-3 sm:pb-2 sm:text-[11px]"
+            className="pb-1.5 text-center text-[11px] font-bold uppercase tracking-[0.16em] text-ink-3 sm:pb-2 sm:text-xs"
           >
             {WEEKDAY_SHORT[day]}
           </div>
@@ -83,7 +98,7 @@ export function MonthCalendar({
         {Array.from({ length: totalCells }, (_, index) => {
           const dayNumber = index - leading + 1
           if (dayNumber < 1 || dayNumber > daysInMonth) {
-            return <div key={`blank-${index}`} className="min-h-[76px] sm:min-h-[112px]" />
+            return <div key={`blank-${index}`} className="min-h-[64px] sm:min-h-[112px]" />
           }
 
           const date = new Date(year, month, dayNumber)
@@ -122,15 +137,13 @@ export function MonthCalendar({
           ].filter(Boolean)
 
           const classes = [
-            'flex min-h-[76px] flex-col rounded-2xl border p-1.5 text-left transition duration-200 hover:-translate-y-0.5 hover:shadow-card focus:outline-none focus-visible:ring-2 focus-visible:ring-accent sm:min-h-[112px] sm:p-2.5',
+            'flex min-h-[64px] flex-col rounded-2xl border p-1.5 text-left transition duration-200 hover:-translate-y-0.5 hover:shadow-card focus:outline-none focus-visible:ring-2 focus-visible:ring-accent sm:min-h-[112px] sm:p-2.5',
             meta
               ? `${meta.cellTint} ${meta.border}`
               : hasBody
                 ? 'border-line/70 bg-surface hover:border-line-strong'
                 : 'border-line/40 bg-surface-2/40 hover:border-line-strong',
-            today
-              ? 'border-transparent ring-2 ring-[#ff6a1f]/80 dark:ring-[#ff8164]/70'
-              : '',
+            today ? 'border-transparent ring-2 ring-accent/80' : '',
           ].join(' ')
 
           return (
@@ -143,90 +156,108 @@ export function MonthCalendar({
             >
               <div className="flex w-full items-start justify-between gap-1">
                 <span
-                  className={`inline-flex h-6 w-6 items-center justify-center rounded-full text-[12px] font-bold tabular-nums sm:h-7 sm:w-7 sm:text-[13px] ${
+                  className={`inline-flex h-7 w-7 items-center justify-center rounded-full text-[12px] font-bold tabular-nums sm:text-[13px] ${
                     today
-                      ? 'brand-gradient text-white shadow-[0_6px_14px_-6px_rgba(255,90,31,0.8)]'
+                      ? 'brand-gradient text-on-brand'
                       : hasWorkout || hasBody
                         ? 'text-ink'
-                        : 'text-ink-4'
+                        : 'text-ink-3'
                   }`}
                 >
                   {dayNumber}
                 </span>
                 {allLogged ? (
-                  <span className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-emerald-500 text-white dark:bg-emerald-400 dark:text-emerald-950">
+                  <span className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-emerald-600 text-white dark:bg-emerald-400 dark:text-emerald-950">
                     <Check className="h-3 w-3" strokeWidth={3.5} />
                   </span>
                 ) : partial ? (
-                  <span className="inline-flex items-center rounded-full bg-emerald-500/10 px-1.5 py-0.5 text-[10px] font-bold tabular-nums text-emerald-700 dark:bg-emerald-400/15 dark:text-emerald-300">
+                  <span className="hidden items-center rounded-full bg-emerald-500/10 px-1.5 py-0.5 text-[11px] font-bold tabular-nums text-emerald-700 sm:inline-flex dark:bg-emerald-400/15 dark:text-emerald-300">
                     {loggedCount}/{sections.length}
                   </span>
                 ) : null}
               </div>
 
-              <div className="mt-auto w-full space-y-0.5 pt-1.5">
+              {/* Mobile: compact activity marks; full metrics live in the agenda below. */}
+              <div className="mt-auto flex w-full flex-wrap items-center gap-1.5 pt-1.5 sm:hidden">
+                {sections.map((section) => {
+                  const sectionMeta = TYPE_META[section.type]
+                  return section.logSection ? (
+                    <Check
+                      key={section.type}
+                      className={`h-3.5 w-3.5 ${sectionMeta.text}`}
+                      strokeWidth={3.5}
+                      aria-hidden="true"
+                    />
+                  ) : (
+                    <span
+                      key={section.type}
+                      className={`h-2 w-2 rounded-full ${sectionMeta.dot}`}
+                      aria-hidden="true"
+                    />
+                  )
+                })}
+                {hasBody && (
+                  <span className="h-2 w-2 rounded-full bg-data-measure" aria-hidden="true" />
+                )}
+              </div>
+
+              <div className="mt-auto hidden w-full space-y-1 pt-1.5 sm:block">
                 {sections.map((section) => {
                   const sectionMeta = TYPE_META[section.type]
                   const logged = Boolean(section.logSection)
                   return (
                     <span
                       key={section.type}
-                      className={`flex items-center gap-1.5 text-[10px] font-bold sm:text-[11px] ${sectionMeta.text}`}
+                      className={`flex items-center gap-1.5 text-[11px] font-bold ${sectionMeta.text}`}
                     >
                       {logged ? (
                         <Check className="h-3 w-3 shrink-0" strokeWidth={3.5} />
                       ) : (
                         <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${sectionMeta.dot}`} />
                       )}
-                      <span className="hidden min-w-0 truncate sm:inline">
-                        {sectionMeta.label}
-                      </span>
+                      <span className="min-w-0 truncate">{sectionMeta.label}</span>
                     </span>
                   )
                 })}
 
                 {allLogged && sections.length === 1 && !hasBody && (
-                  <span className="hidden text-[10px] font-semibold text-emerald-600 dark:text-emerald-400 sm:block">
+                  <span className="block text-[11px] font-semibold text-emerald-700 dark:text-emerald-400">
                     Logged
                   </span>
                 )}
 
                 {weight !== undefined && (
-                  <p className="flex items-center gap-1 truncate text-[10px] font-bold tabular-nums leading-tight text-ink sm:text-[11px]">
-                    <Scale
-                      className="hidden h-3 w-3 shrink-0 text-[#d63a1f] dark:text-[#ff9a80] sm:block"
-                      strokeWidth={2.4}
-                    />
+                  <p className="flex items-center gap-1 truncate text-[11px] font-bold tabular-nums leading-tight text-ink">
+                    <Scale className="h-3 w-3 shrink-0 text-accent" strokeWidth={2.4} />
                     {formatMetric(weight)}
-                    <span className="hidden text-[9px] font-semibold text-ink-3 sm:inline">kg</span>
+                    <span className="text-[11px] font-semibold text-ink-3">kg</span>
                   </p>
                 )}
 
                 {estimate && (
-                  <p className="truncate text-[9px] font-semibold tabular-nums leading-tight text-purple-600 dark:text-purple-400 sm:text-[10px]">
-                    {formatMetric(estimate.pct)}%
-                    <span className="hidden sm:inline"> BF</span>
+                  <p className="truncate text-[11px] font-semibold tabular-nums leading-tight text-data-bodyfat">
+                    {formatMetric(estimate.pct)}%<span> BF</span>
                   </p>
                 )}
 
                 {keyed &&
                   (estimate ? (
-                    <p className="hidden truncate text-[10px] font-semibold leading-tight text-teal-600 dark:text-teal-400 sm:block">
+                    <p className="truncate text-[11px] font-semibold leading-tight text-data-measure">
                       {MEASUREMENT_FIELDS.find((field) => field.key === keyed.key)?.shortLabel}{' '}
                       {formatMeasurement(keyed.value, measurementUnit)} {unit}
                     </p>
                   ) : (
-                    <p className="truncate text-[9px] font-semibold leading-tight text-teal-600 dark:text-teal-400 sm:text-[10px]">
-                      <span className="hidden sm:inline">
+                    <p className="truncate text-[11px] font-semibold leading-tight text-data-measure">
+                      <span>
                         {MEASUREMENT_FIELDS.find((field) => field.key === keyed.key)?.shortLabel}{' '}
                       </span>
                       {formatMeasurement(keyed.value, measurementUnit)}
-                      <span className="hidden sm:inline"> {unit}</span>
+                      <span> {unit}</span>
                     </p>
                   ))}
 
                 {!hasWorkout && !hasBody && (
-                  <p className="hidden text-[10px] font-medium text-ink-4 sm:block">Rest</p>
+                  <p className="text-[11px] font-medium text-ink-4">Rest</p>
                 )}
               </div>
             </button>
@@ -234,7 +265,69 @@ export function MonthCalendar({
         })}
       </div>
 
-      <div className="mt-3 flex flex-wrap items-center justify-center gap-x-4 gap-y-1.5 border-t border-line/60 px-2 pt-3 text-[11px] font-semibold text-ink-3 sm:hidden">
+      {/* Mobile agenda: readable per-day metrics revealed below the dot grid. */}
+      <div className="mt-4 border-t border-line/60 px-1 pt-3.5 sm:hidden">
+        <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-ink-3">
+          This month&rsquo;s log
+        </p>
+        {monthDays.some(
+          (day) =>
+            day.sections.length > 0 ||
+            bodyWeights[day.iso] !== undefined ||
+            !isEmptyMeasurements(bodyMeasurements[day.iso]),
+        ) ? (
+          <ul className="mt-1 divide-y divide-line/60">
+            {monthDays.map(({ date, iso, sections }) => {
+              const weight = bodyWeights[iso]
+              const measurements = bodyMeasurements[iso]
+              const hasMeasurements = !isEmptyMeasurements(measurements)
+              if (sections.length === 0 && weight === undefined && !hasMeasurements) return null
+              const estimate = estimateBodyFat(measurements, weight, profile, bodyFatMethod)
+              const keyed = keyMeasurement(measurements)
+              const both = sections.length > 0 && (weight !== undefined || hasMeasurements)
+              const initialTab: DayTab | undefined = both ? undefined : hasMeasurements || weight !== undefined ? 'body' : undefined
+              return (
+                <li key={iso}>
+                  <button
+                    type="button"
+                    onClick={() => onOpenDay(date, initialTab)}
+                    className="flex min-h-11 w-full items-center justify-between gap-3 py-2.5 text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-accent rounded-lg"
+                  >
+                    <span className="min-w-0">
+                      <span className="block text-[13px] font-bold text-ink">
+                        {WEEKDAY_SHORT[date.getDay()]} {date.getDate()}
+                      </span>
+                      <span className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs font-medium text-ink-2">
+                        {sections.map((section) => {
+                          const meta = TYPE_META[section.type]
+                          return (
+                            <span key={section.type} className="inline-flex items-center gap-1">
+                              <span className={`h-1.5 w-1.5 rounded-full ${meta.dot}`} />
+                              {meta.label} {section.logSection ? 'logged' : 'planned'}
+                            </span>
+                          )
+                        })}
+                        {weight !== undefined && <span>{formatMetric(weight)} kg</span>}
+                        {estimate && <span>{formatMetric(estimate.pct)}% BF</span>}
+                        {keyed && !estimate && hasMeasurements && (
+                          <span>measurements</span>
+                        )}
+                      </span>
+                    </span>
+                    <ChevronRight className="h-4 w-4 shrink-0 text-ink-3" aria-hidden="true" />
+                  </button>
+                </li>
+              )
+            })}
+          </ul>
+        ) : (
+          <p className="mt-2 text-xs leading-relaxed text-ink-3">
+            Nothing logged or planned this month yet.
+          </p>
+        )}
+      </div>
+
+      <div className="mt-3 hidden flex-wrap items-center justify-center gap-x-4 gap-y-1.5 border-t border-line/60 px-2 pt-3 text-xs font-semibold text-ink-3 sm:flex">
         {DAY_TYPES.map((type) => (
           <span key={type} className="inline-flex items-center gap-1.5">
             <span className={`h-1.5 w-1.5 rounded-full ${TYPE_META[type].dot}`} />
@@ -242,16 +335,20 @@ export function MonthCalendar({
           </span>
         ))}
         <span className="inline-flex items-center gap-1">
-          <Check className="h-3 w-3 text-emerald-600 dark:text-emerald-400" strokeWidth={3.5} />
+          <Check className="h-3 w-3 text-emerald-700 dark:text-emerald-400" strokeWidth={3.5} />
           Logged
         </span>
         <span className="inline-flex items-center gap-1.5">
-          <Scale className="h-3 w-3 text-[#d63a1f] dark:text-[#ff9a80]" strokeWidth={2.4} />
+          <Scale className="h-3 w-3 text-accent" strokeWidth={2.4} />
           Weight
         </span>
         <span className="inline-flex items-center gap-1.5">
-          <span className="h-1.5 w-1.5 rounded-full bg-purple-500" />
+          <span className="h-1.5 w-1.5 rounded-full bg-data-bodyfat" />
           Body fat
+        </span>
+        <span className="inline-flex items-center gap-1.5">
+          <span className="h-1.5 w-1.5 rounded-full bg-data-measure" />
+          Body check-in
         </span>
       </div>
     </div>

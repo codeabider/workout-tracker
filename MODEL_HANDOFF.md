@@ -2,42 +2,67 @@
 
 ## Current state
 
-- Date: 2026-12-29
-- Branch: `agent/ui-ux-metrics-refresh` (local only, off `main` at `6d30c02`)
-- HEAD: docs commit adding this scaffold (see `git log --oneline -1`)
-- Worktree: clean after the scaffold commit
-- Baseline verified: `npm run lint` ✅, `npx tsc -b --noEmit` ✅,
-  `npm run build` ✅ at `6d30c02` (no test framework before R1).
+- Date: 2026-12-31
+- Branch: `main` (local; not pushed). HEAD: see `git log --oneline -1`
+  ("fix(ui): resolve P1 responsive, typography, and contrast audit issues").
+- Working tree: clean after the A1 commit.
+- Discrepancy at start of this pass: this file previously described branch
+  `agent/ui-ux-metrics-refresh` / "next: R2" while `git log` already had the
+  R1–R3 work on `main` (`8f61607`). Git was treated as source of truth; the
+  old branch pointer still exists at the same commit.
 
 ## Current task
 
-Milestones R0–R1 complete. Next: **R2 — exercise form guides (data + tests)**.
+Audit remediation from `.impeccable/audit/2026-12-31T07-44-21Z__workout-tracker.md`
+(13/20, 16 issues), split into milestones A1–A3 in `PLAN.md`.
 
-## Next task (R1)
+- **A1 (P1 responsive, typography, colour): done** — see `PROGRESS.md` entry
+  "2026-12-31 (audit remediation A1)" and `TESTING.md`.
+- **Next: A2 (P2 layout, distill, dialog hardening, code-splitting)**.
 
-1. `npm install -D vitest`; add `"test": "vitest run"` to `package.json`.
-2. Create `src/lib/metrics.ts` with working-set validation, volume load,
-   Epley e1RM, per-result/log/range summaries, plan completion and strength
-   sets by muscle area; test with `src/lib/metrics.test.ts`.
-3. Extend `exerciseProgress` sessions with `best1RM` and fix empty exercises
-   leaking into the selector; update tests.
-4. Run lint, `npx tsc -b --noEmit`, `npm test`, `npm run build`; update
-   `progress.md` + this handoff; commit locally.
+## Next task (A2)
 
-## Acceptance criteria for remaining milestones
+1. **layout** — Week density (done partly in A1: 1400 px container, truncation),
+   Year/Progress desktops; Progress mix card no longer stretches (`items-start`
+   done); keep scanning 1440/768/390.
+2. **distill** — remove remaining eyebrow kickers above headings (App progress
+   done; Profile dialog, Import dialog, ProfilePrompt, Account password,
+   DayModal header still have them), flatten nested cards in DayView / DayModal
+   TrackPanel / Year (Year done in A1) / Progress (done in A1).
+3. **harden** — add shared `useDialog` hook (initial focus, focus trap, restore
+   focus, Escape, stacked-dialog aware, scroll lock option); use it in DayModal,
+   ImportDataDialog, ProfilePrompt, App Profile dialog, App Edit-schedule dialog;
+   replace `window.confirm` (DayModal remove type + delete log, AccountMenu
+   delete all data) with in-app `ConfirmDialog`; fix DayView heading order
+   (`h3` → `h2` for Rest day and section headings); AccountMenu Escape must
+   ignore when confirm is open.
+4. **optimize** — lazy-load `WorkoutProgress`, `BodyTrends`, `DayModal`,
+   `ImportDataDialog`, `ProfilePrompt`, `ProfileForm`(if useful) with Suspense;
+   reduce decorative backdrop blur (header/modal/bottom nav); clear the Vite
+   >500 kB chunk warning; confirm bundle sizes.
+5. Run lint / tsc / test / build, headless checks (dialog keyboard flows,
+   console = 0 errors incl. no jsx-key), update docs, commit locally.
 
-See `PLAN.md` R1–R7. Every milestone must keep existing features working:
-one-off plans/logs, unified Workout|Body cards, body-fat method preference,
-CSV/Notes import, mobile header menu, and the `workout-tracker:v1` schema.
+## Acceptance criteria
 
-## Outstanding issues / notes
+See `PLAN.md` A1–A3 and `TESTING.md`. Every milestone keeps existing features
+working: one-off plans/logs, unified Workout|Body cards, body-fat method
+preference, CSV/Notes import, mobile header menu, `workout-tracker:v1` schema
+and storage keys.
 
-- Existing Open Bugs list lives in `progress.md`; R6 targets open bugs 1, 2, 4,
-  5, 7 and dialog accessibility. Do not silently rewrite unrelated history.
-- Headless Chrome dev server on :5187 and debug Chrome on :9340 may still be
-  running from the baseline screenshot pass; profile/temp files live under
-  `/private/var/folders/4b/bj87kd990v17zc3h46cqgk4c0000gn/T/opencode/`.
-- Never push this branch to `main` or to `origin` during this pass.
+## Notes / gotchas
+
+- `DayModal.css` was deleted; form-guide styles are now Tailwind tokens in
+  `DayModal.tsx`.
+- Tokens to use instead of raw colours: `text-on-brand` on `.brand-gradient`,
+  `shadow-brand`, `text-data-*` / `bg-data-*/10` / `stroke-data-*` for charts
+  and semantic accents. `--ink-3`/`--ink-4` are AA on canvas/surface-2; avoid
+  `ink-4` for body text.
+- `MODEL_HANDOFF.md` and `PLAN.md` R2–R7 may lag behind git for older work; do
+  not rewrite that history, just keep new entries accurate.
+- Dev server + headless Chrome used for verification may still be running
+  (ports 5187 / 9340); helper script in the session temp dir
+  (`wt-audit/verify-fix.mjs`, uses `wt-cdp.mjs` seedState). Never commit those.
 
 ## How to verify
 
@@ -47,6 +72,4 @@ npm run lint && npx tsc -b --noEmit && npm test && npm run build
 git status --short && git log --oneline -8
 ```
 
-For visual/behaviour checks, seed `localStorage['workout-tracker:v1']` with a
-rich state (body + workout logs across several months) and drive the app with
-Chrome DevTools Protocol at 1440 px and 390 px in dark and light themes.
+Do not push to `origin`/`main` during this pass.

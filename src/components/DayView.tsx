@@ -45,7 +45,7 @@ export function DayView({
               <Scale className="h-4 w-4" /> Add body check-in
             </button>
           </div>
-          <p className="mx-auto mt-4 max-w-sm text-[11.5px] leading-relaxed text-ink-3">
+          <p className="mx-auto mt-4 max-w-sm text-xs leading-relaxed text-ink-3">
             Schedules repeat weekly — one-off workouts stay on this date.
           </p>
         </div>
@@ -78,7 +78,7 @@ export function DayView({
               <TypeBadge key={section.type} type={section.type} size="md" />
             ))}
             {today && (
-              <span className="brand-gradient rounded-full px-2.5 py-1 text-[11px] font-bold text-white shadow-[0_6px_14px_-6px_rgba(255,90,31,0.8)]">
+              <span className="brand-gradient rounded-full px-2.5 py-1 text-[11px] font-bold text-on-brand">
                 Today
               </span>
             )}
