@@ -13,28 +13,35 @@ This file records what a model needs to continue the UI/UX + metrics refresh.
 - Optional Supabase cloud sync is env-gated; do not touch auth/sync for UI work.
 - All domain logic lives in `src/lib/*` and is pure; tests live next to it as
   `*.test.ts` (Vitest, `npm test`).
-- Local branch only: `agent/ui-ux-metrics-refresh`; do not push to `main`.
+- The audit pass was committed on local `main` (not pushed); the older
+  `agent/ui-ux-metrics-refresh` branch pointer still exists at `8f61607`. Do not
+  push unless the user asks.
+- `src/lib/ui.ts` holds shared button/field/eyebrow classes; `focusRing` is the
+  exported focus-visible ring used by `ConfirmDialog`.
 
 ## Directory map (relevant)
 
 ```
 src/
-  App.tsx                     # state, routing between views, dialogs, mutations
+  App.tsx                     # state, routing, dialogs, mutations; lazy-loads heavy views/dialogs
   types.ts                    # AppState, DayPlan, WorkoutLog, ExerciseResult...
   data/exercises.ts           # 29 exercises (21 strength, 2 cardio, 6 recovery)
-  data/exerciseGuides.ts      # form guides for every exercise (R2)
-  lib/metrics.ts              # volume, e1RM, period summaries, muscle areas (R1)
+  data/exerciseGuides.ts      # form guides for every exercise (why, setup, steps, mistakes, breathing)
+  lib/metrics.ts              # volume, e1RM, period summaries, muscle areas (tested)
   lib/progress.ts             # exerciseProgress/activityHistory/range summary
   lib/range.ts                # HistoryRange helpers (last X days/weeks/months/years)
   lib/measurements.ts         # cm/inch, body fat (Navy/BMI), BMI, WHtR
   lib/plans.ts                # plans, one-off overlay, section building
   lib/storage.ts              # load/normalize/save state
-  components/MetricCards.tsx  # shared KPI tiles/grid (R4)
-  components/ExerciseGuideDialog.tsx / ExerciseGuideButton.tsx (R3)
+  lib/ui.ts                   # shared button/field/label/focus classes
+  hooks/useDialog.ts          # shared modal focus/trap/Escape/restore/stack
+  hooks/useCloudSync.ts, hooks/useAuthSession.ts
+  components/ConfirmDialog.tsx  # in-app alertdialog replacing window.confirm
   components/WorkoutProgress.tsx, ProgressCharts.tsx, BodyTrends.tsx
   components/DayView.tsx, WeekCalendar.tsx, MonthCalendar.tsx, YearCalendar.tsx
-  components/DayModal.tsx     # track + edit plan + body dialog
+  components/DayModal.tsx     # track + edit plan + body dialog + form-guide fold
   components/PlanEditor.tsx   # add/remove, DnD order, targets
+  components/ImportDataDialog.tsx, ProfilePrompt.tsx, MobileHeaderMenu.tsx, AccountMenu.tsx
 ```
 
 ## Data flow
@@ -63,16 +70,17 @@ range, so they are testable and sync automatically.
   (`back`, `chest`, `shoulders`, `arms`, `core`, `legs`, `full-body`); count
   working sets in the range.
 
-## Form guides (R2/R3)
+## Form guides
 
-- `exerciseGuides.ts` is the single source of form copy, equipment and primary
-  area. `guides.test.ts` enforces one guide per catalog exercise with all
-  sections non-empty, valid area for strength exercises, and no leftover
-  camera/project wording from the sibling workout-buddy copy.
-- UI: `ExerciseGuideDialog` is a modal (`role=dialog`, `aria-modal`, labelled
-  title, Escape + backdrop close, focus trap/restore via shared dialog hook).
-  Triggered by `ExerciseGuideButton` from PlanEditor, TrackPanel, DayView and
-  WorkoutProgress.
+- `src/data/exerciseGuides.ts` is the single source of form copy, equipment and
+  primary area. `src/data/exerciseGuides.test.ts` enforces one guide per catalog
+  exercise with all sections non-empty, valid area for strength exercises, and
+  no leftover camera/project wording from the sibling workout-buddy copy.
+- UI today: `DayModal.tsx` (`TrackPanel`) renders an expandable
+  `<details>` form-guide fold per planned exercise (why, setup, steps, clean-form
+  standard, common mistakes, breathing) using token classes. There is no
+  standalone guide dialog/button in the current code — the R3 dialog plan was not
+  built.
 
 ## UI/UX audit remediation (2026-12-31)
 

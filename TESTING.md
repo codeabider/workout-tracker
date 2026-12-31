@@ -43,7 +43,7 @@ Scenarios and expected outcomes:
   `npm run build` ✅ (chunk-size warning remains; addressed in A2).
 - Console errors: 0; runtime exceptions: 0.
 
-## Audit remediation A2 — Layout, distill, dialogs, splitting (pending)
+## Audit remediation A2 — Layout, distill, dialogs, splitting (2026-12-31, done)
 
 | # | Scenario | Expected |
 |---|---|---|
@@ -54,7 +54,7 @@ Scenarios and expected outcomes:
 | A2.5 | Progress build + view | Progress views load lazily; main chunk under 500 kB; no warning; views render identically |
 | A2.6 | Year/Month/Week/Progress layout at 1440/768/390 | No nested card borders in Year, Progress, Day; Week cards size to content; no overflow |
 
-## Audit remediation A3 — Copy, polish, re-audit (pending)
+## Audit remediation A3 — Copy, polish, re-audit (2026-12-31, done)
 
 | # | Scenario | Expected |
 |---|---|---|

@@ -101,7 +101,8 @@ Acceptance: lint/tsc/build/test green, working tree clean, handoff accurate.
 Source: `.impeccable/audit/2026-12-31T07-44-21Z__workout-tracker.md` (13/20, 16 issues).
 Reuses the audit's impeccable playbooks (adapt, typeset, colorize, layout,
 distill, harden, optimize, clarify, polish) grouped into three milestones.
-Executed single-model per `single-model-coding` (no subagents).
+Executed single-model per `single-model-coding` (no subagents) on local `main`
+(not pushed); the branch note in the earlier refresh section is historical.
 
 > Note: at the start of this pass `MODEL_HANDOFF.md` still said "next: R2" while
 > `git log` already contained the exercise-guide and metrics work (`8f61607`).
@@ -142,7 +143,9 @@ Executed single-model per `single-model-coding` (no subagents).
 - Acceptance: full checks green; working tree clean; docs/handoff accurate.
 
 Milestones R2–R7 above were the previous refresh plan; work in this pass does not
-re-open them beyond the audit findings.
+re-open them beyond the audit findings. At the time of the audit pass, git
+contained the R2 guide data/tests and a TrackPanel guide fold, but the R2–R7
+labels above were not reconciled — treat them as historical until re-verified.
 
 ## Risks
 
@@ -169,6 +172,8 @@ npm run build
 ## Backlog (not in this pass unless time allows)
 
 - Rest timer / RPE / notes, lb↔kg toggle, custom exercises, copy-plan-between-days.
-- Replace remaining `window.confirm` prompts with inline confirmation.
+- ~~Replace remaining `window.confirm` prompts with inline confirmation.~~ Done in A2 (`ConfirmDialog`).
 - PWA manifest/service worker.
 - Sync conflict handling beyond last-write-wins.
+- Audit re-check follow-ups (P3): 44px touch targets for secondary controls,
+  AccountMenu Arrow-key roving focus, optional wrapper for Week truncation.

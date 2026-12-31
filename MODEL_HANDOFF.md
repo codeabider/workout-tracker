@@ -3,9 +3,10 @@
 ## Current state
 
 - Date: 2026-12-31
-- Branch: `main` (local; **not pushed**). HEAD: see `git log --oneline -1`
-  ("chore(ui): polish copy, re-audit, and record verification").
-- Working tree: clean after the A3 commit.
+- Branch: `main` (local; **not pushed**). Latest code commit: `978022a` (A3);
+  docs commits `46ff9f1` and the docs-sync commit on top (check
+  `git log --oneline -3`).
+- Working tree: clean after the docs-sync commit.
 - Discrepancy found at start of this pass: this file previously described branch
   `agent/ui-ux-metrics-refresh` / "next: R2" while `git log` already had the
   R1–R3 work on `main` (`8f61607`). Git was treated as source of truth; the old
@@ -22,7 +23,7 @@ Source audit: `.impeccable/audit/2026-12-31T07-44-21Z__workout-tracker.md`
 |---|---|---|
 | A1 | `b0955f8` | responsive header/Month/Year, 11px type floor, AA ink tokens, `--on-brand` + `--data-*` tokens, shadow tokens, raw-hex removal, form-guide CSS removed |
 | A2 | `aaee38a` | shared `useDialog`, in-app `ConfirmDialog` (no `window.confirm`), heading order, flattened Day/Year/Progress, eyebrow removal, lazy chunks, blur reduction, detector-driven fixes |
-| A3 | HEAD | one-decimal ticks, label-gap fix, shortened helper copy, easing fix, title tooltips, AA check disks, re-audit + docs |
+| A3 | `978022a` (+ docs `46ff9f1`) | one-decimal ticks, label-gap fix, shortened helper copy, easing fix, title tooltips, AA check disks, re-audit + docs |
 
 ## Remaining advisories (P3, optional follow-up)
 

@@ -348,15 +348,18 @@ redirects via `history.replaceState`.
 
 ## 9. Known limitations / warts
 
-- `App.tsx` (~1009 lines) is a god component; `DayModal.tsx` (956) and
+- `App.tsx` (~1073 lines) is a god component; `DayModal.tsx` (1036) and
   `BodyTrends.tsx` (670) are large. Logic is pure in `lib/`, but
   orchestration is centralised.
 - Last-write-wins sync silently discards concurrent edits on two devices.
 - Polling sync (60 s / focus) instead of Supabase Realtime — acceptable
   here, stale elsewhere.
 - `saveState` swallows `localStorage` quota errors silently.
-- No tests in the repo; correctness relies on the defensive `normalize*`
-  layer and manual checking.
+- Unit tests exist for `src/lib/metrics.ts` (volume, e1RM, summaries) and
+  `src/data/exerciseGuides.ts` (coverage/completeness) via Vitest (`npm test`,
+  50 tests). The rest of the repo has no committed automated tests; correctness
+  relies on the defensive `normalize*` layer and manual/headless checking
+  (headless Chrome scripts live in the session temp dir, not the repo).
 - Magic-link emails use Supabase's built-in sender (2/hour project limit);
   password sign-in is the reliable path after one signed-in device sets it.
 - Supabase rate-limit / iOS home-screen storage notes are documented in

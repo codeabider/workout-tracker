@@ -11,7 +11,7 @@ Live app: https://codeabider.github.io/workout-tracker/
 - **One-off workouts:** log a workout on any date without changing the weekly schedule — one-off plans and logs stay on that date and are never copied to future weeks. Use **Edit schedule** to change recurring days/types
 - **Daily recovery walk** shortcut in setup adds Recovery with a 1-set Post-Dinner Incline Walk plan to all 7 days while preserving existing strength/cardio plans
 - **Day, Week, Month, Year, and Progress views** with prev/next navigation, a Today shortcut, and a mobile bottom nav
-- **Unified calendars with only-when-needed tabs:** Week shows all 7 days together — each card shows a compact **Workout | Body** switch only when that day has both kinds of data, shows the single present kind without tabs, and marks unscheduled days as rest days (rest cards open a one-off workout or body check-in). Month shows workout types/logs and body weight, body fat and measurements on the same cells; clicking a day opens the Day dialog on the matching tab. **Year** shows twelve Apple Calendar–style mini months for the whole year with planned/logged workout and body check-in dots, month-name shortcuts into Month view, and every day clickable to open its Day dialog. Day is actionable on every day: rest days offer **Log one-off workout** and **Add body check-in**, body-only days include a **Log one-off workout** action, and workout days keep their log/plan controls; a lone workout or body view renders without a tab bar, and a Workout | Body switch appears only when both exist. The **Day dialog** always offers top-level Workout | Body tabs, a one-off workout builder that stays on that date, and the Track / Edit plan sub-tabs for Workout. **Progress** switches between workout progress and body trends with a Workout | Body tab
+- **Unified calendars with only-when-needed tabs:** Week shows all 7 days together — each card shows a compact **Workout | Body** switch only when that day has both kinds of data, shows the single present kind without tabs, and marks unscheduled days as rest days (rest cards open a one-off workout or body check-in). Month shows workout types/logs and body weight, body fat and measurements on the same cells; clicking a day opens the Day dialog on the matching tab. On phones the Month grid shows day numbers and compact activity marks, with a readable day-by-day agenda beneath it. **Year** shows twelve Apple Calendar–style mini months for the whole year with planned/logged workout and body check-in dots, month-name shortcuts into Month view, and every day clickable to open its Day dialog; on phones the Year view is a compact month index that opens Month. Day is actionable on every day: rest days offer **Log one-off workout** and **Add body check-in**, body-only days include a **Log one-off workout** action, and workout days keep their log/plan controls; a lone workout or body view renders without a tab bar, and a Workout | Body switch appears only when both exist. The **Day dialog** always offers top-level Workout | Body tabs, a one-off workout builder that stays on that date, and the Track / Edit plan sub-tabs for Workout. **Progress** switches between workout progress and body trends with a Workout | Body tab
 - Per-type exercise checklist with set targets; rep exercises default to 3 sets and timed exercises (walking, cycling, stretching) default to 1 set
 - Set-by-set logging per workout type, including per-set lifted weight (kg) for dumbbell and EZ-bar exercises (dumbbell weight is per hand; EZ-bar weight is total)
 - Optional daily body weight (kg) and measurements (chest, waist, neck, and left/right biceps, relaxed and flexed) on Day/Week/Month and in the Day dialog. Enter measurements in cm or inches — stored canonically in cm and auto-converted on display; previous values appear as ghost placeholders and fields save on blur
@@ -25,7 +25,8 @@ Live app: https://codeabider.github.io/workout-tracker/
 - Local-first storage in `localStorage` (`workout-tracker:v1`); theme in `workout-tracker:theme`. Measurements/profile/unit preference live in the same synced state document, so older saved states load with cm defaults
 - Optional cloud sync: sign in with an email magic link, email + password, or Google account to keep your data in sync across devices
 - Set a password from the account menu while signed in, then use email + password sign-in on new devices
-- Delete all data from the account menu to reset your schedule, plans, and logs on every signed-in device
+- Delete all data from the account menu to reset your schedule, plans, and logs on every signed-in device; destructive actions (remove plan, delete log, delete all data) use an in-app confirmation dialog
+- Keyboard-accessible dialogs (initial focus, Tab trap, Escape to close, focus restore), AA-contrast light/dark colour tokens, compact phone labels, and on-demand loading for Progress views, the Day dialog, Import and the profile prompt
 
 ## Development
 
@@ -33,13 +34,14 @@ Live app: https://codeabider.github.io/workout-tracker/
 npm install
 npm run dev      # http://localhost:5173
 npm run lint
+npm test
 npm run build
 npm run preview
 ```
 
 ## Exercise catalog
 
-Edit `src/data/exercises.ts` to add or change exercises. Each exercise has an `id`, `name`, `unit` (`reps`, `mins`, or `secs`), and an optional `weightMode`: `per-hand` (dumbbell weight per hand) or `total` (EZ-bar total weight). Weighted exercises show a per-set kilogram input while logging.
+Edit `src/data/exercises.ts` to add or change exercises. Each exercise has an `id`, `name`, `unit` (`reps`, `mins`, or `secs`), and an optional `weightMode`: `per-hand` (dumbbell weight per hand) or `total` (EZ-bar total weight). Weighted exercises show a per-set kilogram input while logging. Every exercise also needs a matching entry in `src/data/exerciseGuides.ts` (enforced by `exerciseGuides.test.ts`); the form guide appears as an expandable fold on each exercise in the Day dialog's Track panel.
 
 ## Cloud sync (Supabase)
 
