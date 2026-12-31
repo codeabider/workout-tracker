@@ -32,7 +32,7 @@ export function DayView({
           <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-[20px] bg-surface-2 text-ink-3">
             <CalendarDays className="h-6 w-6" />
           </span>
-          <h3 className="mt-4 text-xl font-bold tracking-[-0.02em] text-ink">Rest day</h3>
+          <h2 className="mt-4 text-xl font-bold tracking-[-0.02em] text-ink">Rest day</h2>
           <p className="mx-auto mt-1.5 max-w-sm text-sm leading-relaxed text-ink-2">
             No workout is scheduled for {WEEKDAY_LONG[date.getDay()]}. Log a one-off workout
             without changing your weekly schedule, or add a body check-in.
@@ -83,12 +83,12 @@ export function DayView({
               </span>
             )}
             {allLogged && (
-              <span className="inline-flex items-center gap-1 text-xs font-bold text-emerald-600 dark:text-emerald-400">
+              <span className="inline-flex items-center gap-1 text-xs font-bold text-data-recovery">
                 <Check className="h-4 w-4" strokeWidth={3} /> Logged
               </span>
             )}
             {!allLogged && loggedCount > 0 && (
-              <span className="inline-flex items-center gap-1 text-xs font-bold text-emerald-600 dark:text-emerald-400">
+              <span className="inline-flex items-center gap-1 text-xs font-bold text-data-recovery">
                 <Check className="h-4 w-4" strokeWidth={3} /> {loggedCount}/{total} logged
               </span>
             )}
@@ -106,8 +106,8 @@ export function DayView({
           </div>
         </div>
 
-        <div className="space-y-4 px-4 py-5 sm:px-6 sm:py-6">
-          {sections.length === 0 ? (
+        {sections.length === 0 ? (
+          <div className="px-4 py-5 sm:px-6 sm:py-6">
             <div className="rounded-[22px] border border-dashed border-line-strong px-4 py-10 text-center">
               <span className="mx-auto flex h-11 w-11 items-center justify-center rounded-2xl bg-surface-2 text-ink-3">
                 <Sparkles className="h-5 w-5" />
@@ -124,16 +124,19 @@ export function DayView({
                 <Pencil className="h-4 w-4" /> Build plan
               </button>
             </div>
-          ) : (
-            sections.map((section) => (
-              <DaySectionCard
-                key={section.type}
-                section={section}
-                onOpenPlan={() => onOpenDay(date, 'plan')}
-              />
-            ))
-          )}
-        </div>
+          </div>
+        ) : (
+          <div className="divide-y divide-line/60 px-4 sm:px-6">
+            {sections.map((section) => (
+              <div key={section.type} className="py-5 sm:py-6">
+                <DaySectionCard
+                  section={section}
+                  onOpenPlan={() => onOpenDay(date, 'plan')}
+                />
+              </div>
+            ))}
+          </div>
+        )}
       </div>
     </div>
   )
@@ -151,12 +154,12 @@ function DaySectionCard({
   const isEmpty = !logSection && !hasPlanned
 
   return (
-    <section className="overflow-hidden rounded-[22px] border border-line/70 bg-surface-2/40">
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line/60 px-4 py-3">
+    <section>
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2.5">
           <TypeBadge type={section.type} />
           {logSection ? (
-            <span className="inline-flex items-center gap-1 text-xs font-bold text-emerald-600 dark:text-emerald-400">
+            <span className="inline-flex items-center gap-1 text-xs font-bold text-data-recovery">
               <Check className="h-3.5 w-3.5" strokeWidth={3} /> Logged
             </span>
           ) : (
@@ -165,23 +168,23 @@ function DaySectionCard({
         </div>
       </div>
 
-      <div className="space-y-5 px-3.5 py-4 sm:px-5">
+      <div className="mt-3 space-y-5">
         {logSection && (
           <div>
-            <h3 className={eyebrow}>Completed</h3>
-            <ul className="mt-2.5 divide-y divide-line/60 overflow-hidden rounded-2xl bg-surface ring-1 ring-line/60">
+            <h2 className={eyebrow}>Completed</h2>
+            <ul className="mt-1 divide-y divide-line/60 border-y border-line/60">
               {logSection.results.map((result) => {
                 const weightMode = getExercise(result.exerciseId)?.weightMode
                 return (
                   <li
                     key={result.exerciseId}
-                    className="flex items-start justify-between gap-3 px-4 py-3"
+                    className="flex items-start justify-between gap-3 px-1 py-3"
                   >
                     <span className="min-w-0">
                       <span className="block truncate text-sm font-semibold tracking-[-0.01em] text-ink">
                         {result.exerciseName}
                       </span>
-                      <span className="mt-0.5 block text-[11px] text-ink-3">
+                      <span className="mt-0.5 block text-xs text-ink-3">
                         {unitLabel(result.unit)}
                         {weightMode ? ` · ${weightModeLabel(weightMode)}` : ''}
                       </span>
@@ -198,17 +201,17 @@ function DaySectionCard({
 
         {hasPlanned && (
           <div>
-            <h3 className={eyebrow}>Planned</h3>
-            <ul className="mt-2.5 divide-y divide-line/60 overflow-hidden rounded-2xl bg-surface ring-1 ring-line/60">
+            <h2 className={eyebrow}>Planned</h2>
+            <ul className="mt-1 divide-y divide-line/60 border-y border-line/60">
               {section.plannedItems.map((item) => (
                 <li
                   key={item.exerciseId}
-                  className="flex items-center justify-between gap-3 px-4 py-3"
+                  className="flex items-center justify-between gap-3 px-1 py-3"
                 >
                   <span className="truncate text-sm font-medium text-ink">
                     {getExerciseName(item.exerciseId)}
                   </span>
-                  <span className="shrink-0 rounded-full bg-surface-2 px-2.5 py-1 text-[11px] font-semibold tabular-nums text-ink-2">
+                  <span className="shrink-0 rounded-full bg-surface-2 px-2.5 py-1 text-xs font-semibold tabular-nums text-ink-2">
                     {formatSets(item.sets)}
                   </span>
                 </li>

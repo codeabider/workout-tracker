@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { Suspense, lazy, useEffect, useMemo, useState } from 'react'
 import {
   CalendarDays,
   CalendarRange,
@@ -18,19 +18,14 @@ import {
 import { AccountMenu } from './components/AccountMenu'
 import { AmbientBackdrop } from './components/AmbientBackdrop'
 import { Brand } from './components/Brand'
-import { DayModal } from './components/DayModal'
 import { DayView } from './components/DayView'
 import { HistoryRangeControl } from './components/HistoryRangeControl'
 import { Login } from './components/Login'
 import { BodyDayView } from './components/BodyDayView'
-import { ImportDataDialog } from './components/ImportDataDialog'
-import { BodyTrends } from './components/BodyTrends'
 import { MonthCalendar } from './components/MonthCalendar'
 import { MobileHeaderMenu } from './components/MobileHeaderMenu'
 import { ProfileForm } from './components/ProfileForm'
-import { ProfilePrompt } from './components/ProfilePrompt'
 import { SectionTabs, type TrackerSection } from './components/SectionTabs'
-import { WorkoutProgress } from './components/WorkoutProgress'
 import { Setup, type SetupResult } from './components/Setup'
 import { SyncScreen } from './components/SyncScreen'
 import { ThemeToggle } from './components/ThemeToggle'
@@ -38,6 +33,7 @@ import { WeekCalendar } from './components/WeekCalendar'
 import { YearCalendar } from './components/YearCalendar'
 import { useAuthSession } from './hooks/useAuthSession'
 import { useCloudSync } from './hooks/useCloudSync'
+import { useDialog } from './hooks/useDialog'
 import {
   MON_FIRST,
   addDays,
@@ -64,7 +60,7 @@ import { DEFAULT_HISTORY_RANGE, type HistoryRange } from './lib/range'
 import { clearState, loadState, saveState } from './lib/storage'
 import { supabase } from './lib/supabase'
 import { applyTheme, getInitialTheme, type Theme } from './lib/theme'
-import { chipBtnSm, eyebrow, iconBtn, secondaryBtnSm } from './lib/ui'
+import { chipBtnSm, iconBtn, secondaryBtnSm } from './lib/ui'
 import type {
   AppState,
   BodyMeasurements,
@@ -93,6 +89,45 @@ import {
 interface ModalRequest {
   date: Date
   initialTab?: DayTab
+}
+
+// Heavier, less frequent surfaces load on demand so the initial route stays small.
+const WorkoutProgress = lazy(() =>
+  import('./components/WorkoutProgress').then((module) => ({ default: module.WorkoutProgress })),
+)
+const BodyTrends = lazy(() =>
+  import('./components/BodyTrends').then((module) => ({ default: module.BodyTrends })),
+)
+const DayModal = lazy(() =>
+  import('./components/DayModal').then((module) => ({ default: module.DayModal })),
+)
+const ImportDataDialog = lazy(() =>
+  import('./components/ImportDataDialog').then((module) => ({ default: module.ImportDataDialog })),
+)
+const ProfilePrompt = lazy(() =>
+  import('./components/ProfilePrompt').then((module) => ({ default: module.ProfilePrompt })),
+)
+
+function DialogLoading() {
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center" role="status" aria-live="polite">
+      <div className="anim-fade-in absolute inset-0 bg-black/50 dark:bg-black/75" aria-hidden="true" />
+      <span className="relative z-10 flex h-11 w-11 items-center justify-center rounded-full bg-surface text-ink shadow-pop">
+        <LoaderCircle className="h-5 w-5 animate-spin" aria-hidden="true" />
+        <span className="sr-only">Loading…</span>
+      </span>
+    </div>
+  )
+}
+
+function ProgressLoading() {
+  return (
+    <div role="status" aria-live="polite" className="grid gap-5 lg:grid-cols-2">
+      <div className="h-72 animate-pulse rounded-[28px] bg-surface-2" aria-hidden="true" />
+      <div className="h-72 animate-pulse rounded-[28px] bg-surface-2" aria-hidden="true" />
+      <span className="sr-only">Loading progress charts…</span>
+    </div>
+  )
 }
 
 const VIEWS = [
@@ -223,6 +258,12 @@ export default function App() {
   }, [prToast])
 
   const weekStart = useMemo(() => startOfWeek(anchorDate), [anchorDate])
+  const profileDialogRef = useDialog<HTMLDivElement>(() => setEditingProfile(false), {
+    active: editingProfile,
+  })
+  const scheduleDialogRef = useDialog<HTMLDivElement>(() => setEditingSchedule(false), {
+    active: editingSchedule,
+  })
 
   function toggleTheme() {
     setTheme((current) => (current === 'dark' ? 'light' : 'dark'))
@@ -428,7 +469,7 @@ export default function App() {
 
   return (
     <div className="min-h-screen bg-canvas">
-      <header className="sticky top-0 z-30 border-b border-line/60 bg-canvas/80 backdrop-blur-xl">
+      <header className="sticky top-0 z-30 border-b border-line/60 bg-canvas sm:bg-canvas/85 sm:backdrop-blur-md">
         <div className="mx-auto flex h-16 max-w-[1400px] items-center gap-3 px-4 sm:px-6">
           <div className="flex min-w-0 flex-1 items-center gap-2.5">
             <span className="brand-gradient flex h-9 w-9 shrink-0 items-center justify-center rounded-[13px] text-on-brand shadow-brand">
@@ -603,23 +644,25 @@ export default function App() {
               <SectionTabs value={section} onChange={setSection} />
               <HistoryRangeControl value={historyRange} onChange={setHistoryRange} />
             </div>
-            {section === 'workout' ? (
-              <WorkoutProgress logs={state.logs} range={historyRange} />
-            ) : (
-              <BodyTrends
-                bodyWeights={state.bodyWeights}
-                bodyMeasurements={state.bodyMeasurements ?? {}}
-                profile={state.profile}
-                measurementUnit={measurementUnit}
-                bodyFatMethod={state.bodyFatMethod ?? 'navy'}
-                range={historyRange}
-                onChangeBodyFatMethod={changeBodyFatMethod}
-                onSaveBodyWeight={saveBodyWeight}
-                onSaveMeasurements={saveBodyMeasurements}
-                onChangeMeasurementUnit={changeMeasurementUnit}
-                onSaveProfile={saveProfile}
-              />
-            )}
+            <Suspense fallback={<ProgressLoading />}>
+              {section === 'workout' ? (
+                <WorkoutProgress logs={state.logs} range={historyRange} />
+              ) : (
+                <BodyTrends
+                  bodyWeights={state.bodyWeights}
+                  bodyMeasurements={state.bodyMeasurements ?? {}}
+                  profile={state.profile}
+                  measurementUnit={measurementUnit}
+                  bodyFatMethod={state.bodyFatMethod ?? 'navy'}
+                  range={historyRange}
+                  onChangeBodyFatMethod={changeBodyFatMethod}
+                  onSaveBodyWeight={saveBodyWeight}
+                  onSaveMeasurements={saveBodyMeasurements}
+                  onChangeMeasurementUnit={changeMeasurementUnit}
+                  onSaveProfile={saveProfile}
+                />
+              )}
+            </Suspense>
           </>
         )}
         {view === 'week' && (
@@ -748,8 +791,9 @@ export default function App() {
       </main>
 
       {modal && openIso !== null && openWeekday !== null && (
-        <DayModal
-          key={`${openIso}-${modal.initialTab ?? 'auto'}`}
+        <Suspense fallback={<DialogLoading />}>
+          <DayModal
+            key={`${openIso}-${modal.initialTab ?? 'auto'}`}
           date={modal.date}
           dateIso={openIso}
           initialTab={modal.initialTab}
@@ -866,7 +910,8 @@ export default function App() {
             })
           }}
           onClose={() => setModal(null)}
-        />
+          />
+        </Suspense>
       )}
 
       {prToast && prToast.length > 0 && (
@@ -909,29 +954,33 @@ export default function App() {
       )}
 
       {importing && (
-        <ImportDataDialog
-          bodyWeights={state.bodyWeights}
-          bodyMeasurements={state.bodyMeasurements ?? {}}
-          measurementUnit={state.measurementUnit ?? 'cm'}
-          onImportWeights={importWeights}
-          onImportMeasurements={importMeasurements}
-          onClose={() => setImporting(false)}
-        />
+        <Suspense fallback={<DialogLoading />}>
+          <ImportDataDialog
+            bodyWeights={state.bodyWeights}
+            bodyMeasurements={state.bodyMeasurements ?? {}}
+            measurementUnit={state.measurementUnit ?? 'cm'}
+            onImportWeights={importWeights}
+            onImportMeasurements={importMeasurements}
+            onClose={() => setImporting(false)}
+          />
+        </Suspense>
       )}
 
       {state && !editingProfile && state.workoutDays.length > 0 && profileNeedsPrompt(state.profile) && (
-        <ProfilePrompt
-          profile={state.profile}
-          unit={state.measurementUnit ?? 'cm'}
-          onSave={(profile) => saveProfile({ ...profile, promptDismissed: true })}
-          onSkip={skipProfilePrompt}
-        />
+        <Suspense fallback={null}>
+          <ProfilePrompt
+            profile={state.profile}
+            unit={state.measurementUnit ?? 'cm'}
+            onSave={(profile) => saveProfile({ ...profile, promptDismissed: true })}
+            onSkip={skipProfilePrompt}
+          />
+        </Suspense>
       )}
 
       {editingProfile && (
         <div className="fixed inset-0 z-50 overflow-y-auto">
           <div
-            className="anim-fade-in fixed inset-0 bg-black/45 backdrop-blur-md dark:bg-black/70"
+            className="anim-fade-in fixed inset-0 bg-black/50 dark:bg-black/75"
             onClick={() => setEditingProfile(false)}
             aria-hidden="true"
           />
@@ -942,6 +991,7 @@ export default function App() {
             }}
           >
             <div
+              ref={profileDialogRef}
               role="dialog"
               aria-modal="true"
               aria-labelledby="profile-dialog-title"
@@ -949,8 +999,7 @@ export default function App() {
             >
               <div className="flex items-start justify-between gap-4">
                 <div>
-                  <p className={eyebrow}>Set once</p>
-                  <h2 id="profile-dialog-title" className="mt-1 text-[22px] font-bold leading-tight tracking-[-0.03em] text-ink">
+                  <h2 id="profile-dialog-title" className="text-[22px] font-bold leading-tight tracking-[-0.03em] text-ink">
                     Your profile
                   </h2>
                   <p className="mt-1 text-[13px] leading-relaxed text-ink-2">
@@ -962,7 +1011,7 @@ export default function App() {
                   type="button"
                   onClick={() => setEditingProfile(false)}
                   aria-label="Close profile"
-                  className="-mr-1 -mt-1 flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-surface-2 text-ink-2 transition hover:bg-surface-3 hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                  className="-mr-1 -mt-1 flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-surface-2 text-ink-2 transition hover:bg-surface-3 hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
                 >
                   <X className="h-[18px] w-[18px]" />
                 </button>
@@ -989,7 +1038,7 @@ export default function App() {
       {editingSchedule && (
         <div className="fixed inset-0 z-50 overflow-y-auto">
           <div
-            className="anim-fade-in fixed inset-0 bg-black/45 backdrop-blur-md dark:bg-black/70"
+            className="anim-fade-in fixed inset-0 bg-black/50 dark:bg-black/75"
             onClick={() => setEditingSchedule(false)}
             aria-hidden="true"
           />
@@ -999,7 +1048,13 @@ export default function App() {
               if (event.target === event.currentTarget) setEditingSchedule(false)
             }}
           >
-            <div className="anim-sheet-in w-full max-w-xl">
+            <div
+              ref={scheduleDialogRef}
+              role="dialog"
+              aria-modal="true"
+              aria-label="Edit weekly schedule"
+              className="anim-sheet-in w-full max-w-xl"
+            >
               <Setup
                 initialDays={workoutDays}
                 initialTypes={typesForSchedule(state)}

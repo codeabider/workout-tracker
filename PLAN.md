@@ -107,7 +107,7 @@ Executed single-model per `single-model-coding` (no subagents).
 > `git log` already contained the exercise-guide and metrics work (`8f61607`).
 > Git was treated as the source of truth; R2/R3 details were left as recorded.
 
-### A1 Responsive, typography, colour — P1 (in progress)
+### A1 Responsive, typography, colour — P1 (done)
 - adapt: remove the tablet toolbar/title collision (stack controls until xl),
   shorten the phone week/day range label, move `Today` inline on phones, 44px
   icon/nav targets, compact phone Month cells + agenda, phone Year month index.
@@ -120,7 +120,7 @@ Executed single-model per `single-model-coding` (no subagents).
   768, 900, 960, 1024, 1280, 1440 px; no text <11px; no AA contrast failures
   outside gradient surfaces; lint/tsc/test/build green.
 
-### A2 Layout, distill, dialog hardening, code-splitting — P2 (planned)
+### A2 Layout, distill, dialog hardening, code-splitting — P2 (done)
 - layout: wider 1400px container, compact Week summaries, smaller Year grid
   without nested cards, typed strings.
 - distill: remove repeated eyebrow kickers, flatten nested cards in Day, Year,
@@ -135,7 +135,7 @@ Executed single-model per `single-model-coding` (no subagents).
   no `window.confirm`; no console errors; build has no >500 kB warning; layout
   checks at 1440/768/390 px.
 
-### A3 Copy, polish, re-audit — P3 (planned)
+### A3 Copy, polish, re-audit — P3 (in progress)
 - clarify: shorter mobile labels, one-decimal chart ticks, tighter helper copy.
 - polish + audit: run the bundled detector on changed files, re-run the
   rendered audit by the same model (no subagent), record the new score.

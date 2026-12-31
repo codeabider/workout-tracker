@@ -148,7 +148,8 @@ export function LineTrendChart({
       : ''
 
   // Pick date labels right-to-left, skipping any that would collide in pixel space.
-  const minLabelGap = 52
+  // 64px leaves room for an end-anchored label at each edge plus 11px text.
+  const minLabelGap = 64
   const labelIndexes: number[] = []
   for (let index = coordinates.length - 1; index >= 0; index -= 1) {
     const point = coordinates[index]
@@ -391,7 +392,7 @@ export function LineTrendChart({
         <div
           role="status"
           aria-live="polite"
-          className="pointer-events-none absolute z-10 max-w-[min(250px,85%)] -translate-x-1/2 -translate-y-1/2 whitespace-normal rounded-xl border border-line/70 bg-surface/95 px-2.5 py-1.5 text-center text-xs font-semibold leading-snug text-ink shadow-pop backdrop-blur"
+          className="pointer-events-none absolute z-10 max-w-[min(250px,85%)] -translate-x-1/2 -translate-y-1/2 whitespace-normal rounded-xl border border-line/70 bg-surface px-2.5 py-1.5 text-center text-xs font-semibold leading-snug text-ink shadow-pop"
           style={{ left: tooltipLeft, top: tooltipTop }}
         >
           {activePoint.tooltip}

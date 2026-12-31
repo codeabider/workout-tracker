@@ -1,6 +1,8 @@
 const focus =
   'focus:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-canvas'
 
+export const focusRing = focus
+
 export const primaryBtn = `inline-flex items-center justify-center gap-2 rounded-full bg-ink px-5 py-2.5 text-sm font-semibold tracking-[-0.01em] text-canvas shadow-[0_10px_24px_-12px_rgba(0,0,0,0.5)] transition duration-200 hover:opacity-85 active:scale-[0.97] ${focus} disabled:pointer-events-none disabled:opacity-35 disabled:shadow-none`
 
 export const primaryBtnSm = `inline-flex items-center justify-center gap-1.5 rounded-full bg-ink px-4 py-2 text-sm font-semibold tracking-[-0.01em] text-canvas shadow-[0_8px_18px_-10px_rgba(0,0,0,0.5)] transition duration-200 hover:opacity-85 active:scale-[0.97] ${focus} disabled:pointer-events-none disabled:opacity-35 disabled:shadow-none`

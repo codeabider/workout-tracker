@@ -33,7 +33,7 @@ export function SyncScreen({
         <div className="rounded-[32px] border border-line/70 bg-surface p-6 text-center shadow-lift sm:p-8">
           {error ? (
             <>
-              <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-[20px] bg-rose-500/10 text-rose-600 dark:text-rose-400">
+              <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-[20px] bg-rose-500/10 text-data-weight">
                 <AlertCircle className="h-7 w-7" />
               </span>
               <h1 className="mt-4 text-[24px] font-bold tracking-[-0.03em] text-ink">

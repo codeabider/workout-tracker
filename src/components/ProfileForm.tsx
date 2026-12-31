@@ -230,7 +230,7 @@ export function ProfileForm({ profile, unit, onSave, showHeading = true }: Profi
         <p
           id={`${idPrefix}-age-error`}
           role="alert"
-          className="mt-1.5 text-[11px] font-semibold text-rose-600 dark:text-rose-400"
+          className="mt-1.5 text-[11px] font-semibold text-data-weight"
         >
           Enter an age from 13 to 100.
         </p>

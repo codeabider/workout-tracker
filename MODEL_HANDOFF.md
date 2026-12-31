@@ -4,8 +4,8 @@
 
 - Date: 2026-12-31
 - Branch: `main` (local; not pushed). HEAD: see `git log --oneline -1`
-  ("fix(ui): resolve P1 responsive, typography, and contrast audit issues").
-- Working tree: clean after the A1 commit.
+  ("fix(ui): harden dialogs and optimize layout and bundle").
+- Working tree: clean after the A2 commit.
 - Discrepancy at start of this pass: this file previously described branch
   `agent/ui-ux-metrics-refresh` / "next: R2" while `git log` already had the
   R1–R3 work on `main` (`8f61607`). Git was treated as source of truth; the
@@ -16,32 +16,27 @@
 Audit remediation from `.impeccable/audit/2026-12-31T07-44-21Z__workout-tracker.md`
 (13/20, 16 issues), split into milestones A1–A3 in `PLAN.md`.
 
-- **A1 (P1 responsive, typography, colour): done** — see `PROGRESS.md` entry
-  "2026-12-31 (audit remediation A1)" and `TESTING.md`.
-- **Next: A2 (P2 layout, distill, dialog hardening, code-splitting)**.
+- **A1 (P1 responsive, typography, colour): done** — commit `b0955f8`.
+- **A2 (P2 layout, distill, dialog hardening, code-splitting): done** — see
+  `PROGRESS.md` "2026-12-31 (audit remediation A2)" and `TESTING.md`.
+- **Next: A3 (P3 clarify, polish, re-audit)**.
 
-## Next task (A2)
+## Next task (A3)
 
-1. **layout** — Week density (done partly in A1: 1400 px container, truncation),
-   Year/Progress desktops; Progress mix card no longer stretches (`items-start`
-   done); keep scanning 1440/768/390.
-2. **distill** — remove remaining eyebrow kickers above headings (App progress
-   done; Profile dialog, Import dialog, ProfilePrompt, Account password,
-   DayModal header still have them), flatten nested cards in DayView / DayModal
-   TrackPanel / Year (Year done in A1) / Progress (done in A1).
-3. **harden** — add shared `useDialog` hook (initial focus, focus trap, restore
-   focus, Escape, stacked-dialog aware, scroll lock option); use it in DayModal,
-   ImportDataDialog, ProfilePrompt, App Profile dialog, App Edit-schedule dialog;
-   replace `window.confirm` (DayModal remove type + delete log, AccountMenu
-   delete all data) with in-app `ConfirmDialog`; fix DayView heading order
-   (`h3` → `h2` for Rest day and section headings); AccountMenu Escape must
-   ignore when confirm is open.
-4. **optimize** — lazy-load `WorkoutProgress`, `BodyTrends`, `DayModal`,
-   `ImportDataDialog`, `ProfilePrompt`, `ProfileForm`(if useful) with Suspense;
-   reduce decorative backdrop blur (header/modal/bottom nav); clear the Vite
-   >500 kB chunk warning; confirm bundle sizes.
-5. Run lint / tsc / test / build, headless checks (dialog keyboard flows,
-   console = 0 errors incl. no jsx-key), update docs, commit locally.
+1. **clarify** — already done in A1/A2: short phone week/day labels, one-decimal
+   chart ticks (`formatTick`), shortened BodyTrends/BodyMeasurementsForm/
+   ProfileForm helper copy with constrained measure. Verify once more in the
+   browser at 390/1440 and both themes.
+2. **polish / audit** — run the bundled detector once on changed files:
+   `/Users/harshdeep/.config/opencode/skills/impeccable/scripts/impeccable detect --json --changed`
+   from the project root. Then re-run the rendered audit **in this session**
+   (single-model workflow forbids delegating to a subagent): reuse the
+   `wt-audit/verify-fix.mjs` + `verify-a2.mjs` scripts and the existing audit
+   function in `wt-audit/run-audit.mjs`; record the new score / remaining
+   findings in `TESTING.md`, `PROGRESS.md` and the audit folder (git-ignored).
+3. Update `PLAN.md` A3 → done, `MODEL_HANDOFF.md`, commit locally with a
+   Conventional Commit (e.g. `chore(ui): polish copy, re-audit, and record
+   verification`), leave `git status` clean. No push.
 
 ## Acceptance criteria
 
@@ -52,17 +47,22 @@ and storage keys.
 
 ## Notes / gotchas
 
-- `DayModal.css` was deleted; form-guide styles are now Tailwind tokens in
+- Shared dialog behavior lives in `src/hooks/useDialog.ts` (topmost-only keys,
+  focus trap/restore, scroll lock). `ConfirmDialog` (`role="alertdialog"`) is
+  portalled to `body`; any component with its own document-level Escape
+  handler must ignore keys while its confirm is open (see `AccountMenu`).
+- Lazy chunks in `App.tsx`: `WorkoutProgress`, `BodyTrends`, `DayModal`,
+  `ImportDataDialog`, `ProfilePrompt`. Main chunk is ~373 kB; keep it under
+  500 kB if adding eager imports.
+- Tokens: `text-on-brand` on `.brand-gradient`, `shadow-brand`, and
+  `text-data-*` / `bg-data-*/10` / `stroke-data-*` for chart/semantic colour.
+  `--ink-3`/`--ink-4` are AA on canvas/surface-2; avoid `ink-4` for body copy.
+- `DayModal.css` was deleted; form-guide styles are Tailwind tokens in
   `DayModal.tsx`.
-- Tokens to use instead of raw colours: `text-on-brand` on `.brand-gradient`,
-  `shadow-brand`, `text-data-*` / `bg-data-*/10` / `stroke-data-*` for charts
-  and semantic accents. `--ink-3`/`--ink-4` are AA on canvas/surface-2; avoid
-  `ink-4` for body text.
-- `MODEL_HANDOFF.md` and `PLAN.md` R2–R7 may lag behind git for older work; do
-  not rewrite that history, just keep new entries accurate.
-- Dev server + headless Chrome used for verification may still be running
-  (ports 5187 / 9340); helper script in the session temp dir
-  (`wt-audit/verify-fix.mjs`, uses `wt-cdp.mjs` seedState). Never commit those.
+- `MODEL_HANDOFF.md` / `PLAN.md` R2–R7 may lag behind git for older work; do
+  not rewrite that history.
+- Dev server + headless Chrome may still be running (ports 5187 / 9340);
+  helper scripts in the session temp dir (`wt-audit/`). Never commit them.
 
 ## How to verify
 

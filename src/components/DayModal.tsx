@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useMemo, useState } from 'react'
 import {
   Check,
   ChevronDown,
@@ -11,6 +11,7 @@ import {
   X,
 } from 'lucide-react'
 import { getExercise } from '../data/exercises'
+import { useDialog } from '../hooks/useDialog'
 import { WEEKDAY_LONG, formatDateLong, formatMonthDay, parseISODate } from '../lib/date'
 import {
   formatMetric,
@@ -28,7 +29,7 @@ import {
   type PreviousSession,
 } from '../lib/progression'
 import { DAY_TYPES, TYPE_META } from '../lib/typeMeta'
-import { dangerBtn, eyebrow, primaryBtn, secondaryBtn } from '../lib/ui'
+import { dangerBtn, primaryBtn, secondaryBtn } from '../lib/ui'
 import type {
   BodyMeasurements,
   BodyProfile,
@@ -42,6 +43,7 @@ import type {
   WorkoutLog,
 } from '../types'
 import { BodyDayView } from './BodyDayView'
+import { ConfirmDialog } from './ConfirmDialog'
 import { PlanEditor } from './PlanEditor'
 import { SectionTabs, type TrackerSection } from './SectionTabs'
 import { EXERCISE_GUIDES } from '../data/exerciseGuides'
@@ -130,6 +132,13 @@ export function DayModal({
   const [selectedType, setSelectedType] = useState<DayType | null>(() =>
     defaultActiveType(sections),
   )
+  const [pendingRemove, setPendingRemove] = useState<{
+    type: DayType
+    source: 'date' | 'schedule'
+    title: string
+    message: string
+  } | null>(null)
+  const dialogRef = useDialog<HTMLDivElement>(onClose)
 
   const activeType =
     selectedType && sections.some((section) => section.type === selectedType)
@@ -155,22 +164,6 @@ export function DayModal({
       !datePlans.some((plan) => plan.type === type),
   )
   const showTrack = tab === 'track' && hasTrackableSections
-
-  useEffect(() => {
-    function handleKeyDown(event: KeyboardEvent) {
-      if (event.key === 'Escape') onClose()
-    }
-    window.addEventListener('keydown', handleKeyDown)
-    return () => window.removeEventListener('keydown', handleKeyDown)
-  }, [onClose])
-
-  useEffect(() => {
-    const previousOverflow = document.body.style.overflow
-    document.body.style.overflow = 'hidden'
-    return () => {
-      document.body.style.overflow = previousOverflow
-    }
-  }, [])
 
   function selectType(type: DayType) {
     setSelectedType(type)
@@ -209,12 +202,21 @@ export function DayModal({
     if (!source) return
     const label = TYPE_META[type].label
     const weekday = WEEKDAY_LONG[date.getDay()]
+    const title =
+      source === 'date'
+        ? `Remove the one-off ${label}?`
+        : `Remove ${label} from every ${weekday}?`
     const message =
       source === 'date'
-        ? `Remove the one-off ${label} from this day? Existing logs are kept.`
-        : `Remove ${label} from all ${weekday}s? Existing logs are kept.`
-    if (!window.confirm(message)) return
+        ? 'This removes the one-off plan from this date only. Existing logs are kept.'
+        : 'This removes the plan from future weeks. Existing logs are kept.'
+    setPendingRemove({ type, source, title, message })
+  }
 
+  function confirmRemoveType() {
+    if (!pendingRemove) return
+    const { type, source } = pendingRemove
+    setPendingRemove(null)
     const remaining = sections.filter((section) => {
       if (section.type !== type) return true
       if (source === 'date' && plans.some((plan) => plan.type === type)) return true
@@ -300,11 +302,12 @@ export function DayModal({
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-6">
       <div
-        className="anim-fade-in absolute inset-0 bg-black/45 backdrop-blur-md dark:bg-black/75"
+        className="anim-fade-in absolute inset-0 bg-black/50 dark:bg-black/75"
         onClick={onClose}
         aria-hidden="true"
       />
       <div
+        ref={dialogRef}
         role="dialog"
         aria-modal="true"
         aria-label={`Day for ${formatDateLong(date)}`}
@@ -315,8 +318,7 @@ export function DayModal({
         <div className="shrink-0 px-5 pb-4 pt-3.5 sm:px-7 sm:pb-5 sm:pt-6">
           <div className="flex items-start justify-between gap-4">
             <div className="min-w-0">
-              <p className={eyebrow}>{section === 'workout' ? 'Workout day' : 'Body check-in'}</p>
-              <h2 className="mt-1 text-[23px] font-bold leading-tight tracking-[-0.03em] text-ink sm:text-[28px]">
+              <h2 className="text-[23px] font-bold leading-tight tracking-[-0.03em] text-ink sm:text-[28px]">
                 {formatDateLong(date)}
               </h2>
             </div>
@@ -324,7 +326,7 @@ export function DayModal({
               type="button"
               onClick={onClose}
               aria-label="Close"
-              className="-mr-1 -mt-1 flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-surface-2 text-ink-2 transition hover:bg-surface-3 hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+              className="-mr-1 -mt-1 flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-surface-2 text-ink-2 transition hover:bg-surface-3 hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
             >
               <X className="h-[18px] w-[18px]" />
             </button>
@@ -581,6 +583,15 @@ export function DayModal({
           )}
         </div>
       </div>
+      {pendingRemove && (
+        <ConfirmDialog
+          title={pendingRemove.title}
+          message={pendingRemove.message}
+          confirmLabel="Remove"
+          onCancel={() => setPendingRemove(null)}
+          onConfirm={confirmRemoveType}
+        />
+      )}
     </div>
   )
 }
@@ -661,6 +672,7 @@ function TrackPanel({
   const [weights, setWeights] = useState<Record<string, string[]>>(() =>
     buildInitialWeights(items, logs, dateIso, logSection),
   )
+  const [confirmingDelete, setConfirmingDelete] = useState(false)
   const hasAnyValue = Object.values(values).some((cells) => cells.some((cell) => cell !== ''))
   const previousById = useMemo(() => {
     const map: Record<string, PreviousSession | null> = {}
@@ -798,7 +810,7 @@ function TrackPanel({
           return (
             <section
               key={item.exerciseId}
-              className="rounded-[22px] border border-line/70 bg-surface-2/50 p-3.5 sm:p-4"
+              className="rounded-[22px] bg-surface-2/60 p-3.5 sm:p-4"
             >
               <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-1.5">
                 <div className="min-w-0">
@@ -991,14 +1003,12 @@ function TrackPanel({
         })}
       </div>
 
-      <div className="sticky bottom-0 z-10 -mx-5 -mb-6 mt-5 flex items-center justify-between gap-3 border-t border-line/70 bg-surface/90 px-5 pb-[max(0.875rem,env(safe-area-inset-bottom))] pt-3.5 backdrop-blur-xl sm:-mx-7 sm:-mb-7 sm:px-7 sm:pb-3.5">
+      <div className="sticky bottom-0 z-10 -mx-5 -mb-6 mt-5 flex items-center justify-between gap-3 border-t border-line/70 bg-surface px-5 pb-[max(0.875rem,env(safe-area-inset-bottom))] pt-3.5 sm:-mx-7 sm:-mb-7 sm:px-7 sm:pb-3.5">
         <div>
           {logSection && (
             <button
               type="button"
-              onClick={() => {
-                if (window.confirm(`Delete ${TYPE_META[type].label} log?`)) onDelete()
-              }}
+              onClick={() => setConfirmingDelete(true)}
               className={dangerBtn}
             >
               <Trash2 className="h-4 w-4" /> Delete log
@@ -1009,6 +1019,18 @@ function TrackPanel({
           <Check className="h-4 w-4" strokeWidth={3} /> {logSection ? 'Update log' : 'Save log'}
         </button>
       </div>
+      {confirmingDelete && (
+        <ConfirmDialog
+          title={`Delete ${TYPE_META[type].label} log?`}
+          message="This removes the saved sets for this workout. The plan stays."
+          confirmLabel="Delete log"
+          onCancel={() => setConfirmingDelete(false)}
+          onConfirm={() => {
+            setConfirmingDelete(false)
+            onDelete()
+          }}
+        />
+      )}
     </div>
   )
 }

@@ -85,7 +85,7 @@ export function MonthCalendar({
 
   return (
     <div className="rounded-[28px] border border-line/70 bg-surface p-2.5 shadow-card sm:p-5">
-      <div className="grid grid-cols-7 gap-1 sm:gap-2">
+      <div className="grid grid-cols-7 gap-1 sm:gap-1.5">
         {WEEK_HEADERS.map((day) => (
           <div
             key={day}
@@ -208,7 +208,7 @@ export function MonthCalendar({
                   return (
                     <span
                       key={section.type}
-                      className={`flex items-center gap-1.5 text-[11px] font-bold ${sectionMeta.text}`}
+                      className={`flex items-center gap-1 text-[11px] font-bold ${sectionMeta.text}`}
                     >
                       {logged ? (
                         <Check className="h-3 w-3 shrink-0" strokeWidth={3.5} />
@@ -221,7 +221,7 @@ export function MonthCalendar({
                 })}
 
                 {allLogged && sections.length === 1 && !hasBody && (
-                  <span className="block text-[11px] font-semibold text-emerald-700 dark:text-emerald-400">
+                  <span className="block text-[11px] font-semibold text-data-recovery">
                     Logged
                   </span>
                 )}
@@ -335,7 +335,7 @@ export function MonthCalendar({
           </span>
         ))}
         <span className="inline-flex items-center gap-1">
-          <Check className="h-3 w-3 text-emerald-700 dark:text-emerald-400" strokeWidth={3.5} />
+          <Check className="h-3 w-3 text-data-recovery" strokeWidth={3.5} />
           Logged
         </span>
         <span className="inline-flex items-center gap-1.5">

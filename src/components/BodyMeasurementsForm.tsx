@@ -193,7 +193,7 @@ export function BodyMeasurementsForm({
           <p
             id={`${idPrefix}-${field.key}-error`}
             role="alert"
-            className="mt-1.5 text-[11px] font-semibold leading-snug text-rose-600 dark:text-rose-400"
+            className="mt-1.5 text-[11px] font-semibold leading-snug text-data-weight"
           >
             {error}
           </p>

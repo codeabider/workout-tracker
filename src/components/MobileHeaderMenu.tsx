@@ -10,6 +10,7 @@ import {
   UserRound,
   X,
 } from 'lucide-react'
+import { useDialog } from '../hooks/useDialog'
 import type { Theme } from '../lib/theme'
 import { iconBtn } from '../lib/ui'
 
@@ -38,23 +39,18 @@ export function MobileHeaderMenu({
 }: MobileHeaderMenuProps) {
   const [open, setOpen] = useState(false)
   const triggerRef = useRef<HTMLButtonElement>(null)
-  const panelRef = useRef<HTMLDivElement>(null)
-  const firstItemRef = useRef<HTMLButtonElement>(null)
+  const dialogRef = useDialog<HTMLDivElement>(() => setOpen(false), {
+    active: open,
+    lockScroll: false,
+  })
 
   useEffect(() => {
     if (!open) return
-    firstItemRef.current?.focus()
 
     function handlePointerDown(event: PointerEvent) {
       const target = event.target as Node
-      if (panelRef.current?.contains(target) || triggerRef.current?.contains(target)) return
+      if (dialogRef.current?.contains(target) || triggerRef.current?.contains(target)) return
       setOpen(false)
-    }
-    function handleKeyDown(event: KeyboardEvent) {
-      if (event.key !== 'Escape') return
-      event.stopPropagation()
-      setOpen(false)
-      triggerRef.current?.focus()
     }
     const desktopQuery = window.matchMedia('(min-width: 768px)')
     function handleBreakpoint(event: MediaQueryListEvent) {
@@ -62,14 +58,12 @@ export function MobileHeaderMenu({
     }
 
     document.addEventListener('pointerdown', handlePointerDown)
-    document.addEventListener('keydown', handleKeyDown)
     desktopQuery.addEventListener('change', handleBreakpoint)
     return () => {
       document.removeEventListener('pointerdown', handlePointerDown)
-      document.removeEventListener('keydown', handleKeyDown)
       desktopQuery.removeEventListener('change', handleBreakpoint)
     }
-  }, [open])
+  }, [open, dialogRef, triggerRef])
 
   function runAction(action: () => void) {
     setOpen(false)
@@ -104,12 +98,12 @@ export function MobileHeaderMenu({
         createPortal(
           <>
             <div
-              className="anim-fade-in fixed inset-x-0 bottom-0 top-16 z-40 bg-black/35 backdrop-blur-[2px] md:hidden"
+              className="anim-fade-in fixed inset-x-0 bottom-0 top-16 z-40 bg-black/40 md:hidden"
               aria-hidden="true"
               onClick={() => setOpen(false)}
             />
             <div
-              ref={panelRef}
+              ref={dialogRef}
               id="mobile-header-menu"
               role="dialog"
               aria-label="Quick actions"
@@ -120,7 +114,6 @@ export function MobileHeaderMenu({
               </p>
               <div className="space-y-0.5">
                 <button
-                  ref={firstItemRef}
                   type="button"
                   onClick={() => runAction(onImport)}
                   className={rowClass}

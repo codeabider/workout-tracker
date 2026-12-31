@@ -61,3 +61,19 @@ Scenarios and expected outcomes:
 | A3.1 | Weight/BMI chart y-axis ticks | At most one decimal (two only for sub-unit ratio charts) |
 | A3.2 | Body helper copy | ≤ ~80 characters per line, 12px text, constrained measure |
 | A3.3 | Detector + rendered re-audit | Score improves; remaining findings explained |
+
+### A2 results (2026-12-31)
+
+Automated headless-Chrome interaction suite (`wt-audit/verify-a2.mjs`): **16/16 passed**, 0 console errors, 0 exceptions.
+
+| # | Evidence | Result |
+|---|---|---|
+| A2.1 | Profile, Edit schedule, Import, Day modal: focus moves inside (`Close` button/first field), Tab wraps last→first and Shift+Tab first→last, Escape closes and restores the trigger (including mobile header menu) | Pass |
+| A2.2 | Day modal → Delete log → alertdialog focuses **Cancel**; Escape closes only the confirm; Day modal stays open and focus returns to "Delete log"; "Remove Strength" confirm shows correct title/message, Escape cancels, Day modal Escape closes | Pass |
+| A2.3 | No `window.confirm` in `src` (only the `ConfirmDialog` doc comment); destructive actions use `role="alertdialog"` with title/description and safe focus | Pass |
+| A2.4 | Day view heading sequence `["H1","H2"]` — no skipped level | Pass |
+| A2.5 | Build: main `index-*.js` 372.86 kB (110.15 kB gzip), lazy chunks: DayModal 97.56 kB, BodyTrends 18.17 kB, ProgressCharts 14.50 kB, WorkoutProgress 13.38 kB, ImportDataDialog 11.48 kB, ProfilePrompt 2.47 kB; **no >500 kB warning** | Pass |
+| A2.6 | Rendered sweep (108 rows): 0 overlap, 0 overflow, 0 targets <24 px, 0 text <11 px, 0 real contrast failures, 0 clipped titles | Pass |
+| — | `npm run lint` ✅ 0 warnings · `npx tsc -b --noEmit` ✅ · `npm test` 50/50 ✅ · `npm run build` ✅ | Pass |
+
+Visual spot checks: Day view flattened sections (390 px), Progress Workout (1440 px), Year flat grid (1440 px), Month (768 px), delete-log confirmation dialog. Also fixed a chart x-label collision (`Dec 18`/`Dec 30`) found in the Progress screenshot by raising the label gap to 64 px, and reduced Month sm gaps so "Recovery" fits at 768 px.

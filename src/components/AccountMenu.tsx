@@ -3,6 +3,7 @@ import { KeyRound, LoaderCircle, LogOut, Trash2 } from 'lucide-react'
 import type { SyncStatus } from '../hooks/useCloudSync'
 import { supabase } from '../lib/supabase'
 import { eyebrow, field } from '../lib/ui'
+import { ConfirmDialog } from './ConfirmDialog'
 
 interface AccountMenuProps {
   email: string
@@ -22,6 +23,7 @@ export function AccountMenu({ email, status, onSignOut, onDeleteAllData }: Accou
   const [savingPassword, setSavingPassword] = useState(false)
   const [passwordError, setPasswordError] = useState<string | null>(null)
   const [passwordSaved, setPasswordSaved] = useState(false)
+  const [confirmDelete, setConfirmDelete] = useState(false)
   const containerRef = useRef<HTMLDivElement>(null)
 
   function resetPasswordForm() {
@@ -47,6 +49,8 @@ export function AccountMenu({ email, status, onSignOut, onDeleteAllData }: Accou
   useEffect(() => {
     if (!open) return
     function onPointerDown(event: PointerEvent) {
+      // The confirmation is portalled outside this container; leave the menu open.
+      if (confirmDelete) return
       if (containerRef.current && !containerRef.current.contains(event.target as Node)) {
         setOpen(false)
         setPanel('menu')
@@ -54,7 +58,7 @@ export function AccountMenu({ email, status, onSignOut, onDeleteAllData }: Accou
       }
     }
     function onKeyDown(event: KeyboardEvent) {
-      if (event.key === 'Escape') {
+      if (event.key === 'Escape' && !confirmDelete) {
         setOpen(false)
         setPanel('menu')
         resetPasswordForm()
@@ -66,7 +70,7 @@ export function AccountMenu({ email, status, onSignOut, onDeleteAllData }: Accou
       document.removeEventListener('pointerdown', onPointerDown)
       document.removeEventListener('keydown', onKeyDown)
     }
-  }, [open])
+  }, [open, confirmDelete])
 
   async function handleSavePassword(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -116,8 +120,8 @@ export function AccountMenu({ email, status, onSignOut, onDeleteAllData }: Accou
         ? 'animate-pulse bg-amber-400'
         : 'bg-rose-500'
 
-  function deleteAllData() {
-    if (!window.confirm(DELETE_CONFIRM_MESSAGE)) return
+  function confirmDeleteAllData() {
+    setConfirmDelete(false)
     closeMenu()
     onDeleteAllData()
   }
@@ -143,8 +147,7 @@ export function AccountMenu({ email, status, onSignOut, onDeleteAllData }: Accou
         >
           {panel === 'password' ? (
             <form onSubmit={(event) => void handleSavePassword(event)} noValidate>
-              <p className={`px-1 ${eyebrow}`}>Account</p>
-              <h2 className="mt-1 px-1 text-[15px] font-bold tracking-[-0.01em] text-ink">
+              <h2 className="px-1 text-[15px] font-bold tracking-[-0.01em] text-ink">
                 Set password
               </h2>
               <p className="mt-1 px-1 text-xs leading-relaxed text-ink-2">
@@ -164,7 +167,7 @@ export function AccountMenu({ email, status, onSignOut, onDeleteAllData }: Accou
                 <>
                   <p
                     role="status"
-                    className="mt-3 rounded-xl border border-emerald-500/20 bg-emerald-500/10 px-3 py-2 text-xs leading-relaxed text-emerald-700 dark:text-emerald-300"
+                    className="mt-3 rounded-xl border border-emerald-500/20 bg-emerald-500/10 px-3 py-2 text-xs leading-relaxed text-data-recovery"
                   >
                     Password saved. Sign in with your email and password on your other devices.
                   </p>
@@ -262,8 +265,8 @@ export function AccountMenu({ email, status, onSignOut, onDeleteAllData }: Accou
               <button
                 type="button"
                 role="menuitem"
-                onClick={deleteAllData}
-                className="mt-0.5 flex w-full items-center gap-2.5 rounded-xl px-2.5 py-2.5 text-[13px] font-semibold text-rose-600 transition hover:bg-rose-500/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-400 dark:text-rose-400"
+                onClick={() => setConfirmDelete(true)}
+                className="mt-0.5 flex w-full items-center gap-2.5 rounded-xl px-2.5 py-2.5 text-[13px] font-semibold text-data-weight transition hover:bg-data-weight/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-400"
               >
                 <Trash2 className="h-4 w-4" />
                 Delete all data
@@ -283,6 +286,15 @@ export function AccountMenu({ email, status, onSignOut, onDeleteAllData }: Accou
             </>
           )}
         </div>
+      )}
+      {confirmDelete && (
+        <ConfirmDialog
+          title="Delete all data?"
+          message={DELETE_CONFIRM_MESSAGE}
+          confirmLabel="Delete all data"
+          onCancel={() => setConfirmDelete(false)}
+          onConfirm={confirmDeleteAllData}
+        />
       )}
     </div>
   )

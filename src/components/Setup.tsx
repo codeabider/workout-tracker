@@ -166,7 +166,7 @@ export function Setup({ initialDays, initialTypes, onComplete, onCancel }: Setup
         <>
           <div className="mt-6 flex flex-col gap-3 rounded-[22px] border border-emerald-500/20 bg-emerald-500/5 p-4 dark:border-emerald-400/20 dark:bg-emerald-400/10 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex items-start gap-2.5">
-              <Leaf className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-300" />
+              <Leaf className="mt-0.5 h-4 w-4 shrink-0 text-data-recovery" />
               <div>
                 <p className="text-sm font-semibold text-ink">Daily recovery walk</p>
                 <p className="mt-0.5 text-xs leading-relaxed text-ink-2">

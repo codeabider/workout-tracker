@@ -1,7 +1,8 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { Sparkles, X } from 'lucide-react'
+import { useDialog } from '../hooks/useDialog'
 import { profileNeedsSetup } from '../lib/measurements'
-import { eyebrow, primaryBtn, secondaryBtn } from '../lib/ui'
+import { primaryBtn, secondaryBtn } from '../lib/ui'
 import type { BodyProfile, MeasurementUnit } from '../types'
 import { ProfileForm } from './ProfileForm'
 
@@ -22,14 +23,7 @@ interface ProfilePromptProps {
 export function ProfilePrompt({ profile, unit, onSave, onSkip }: ProfilePromptProps) {
   const [draft, setDraft] = useState<BodyProfile>(() => ({ ...(profile ?? {}) }))
   const complete = !profileNeedsSetup(draft)
-
-  useEffect(() => {
-    function handleKeyDown(event: KeyboardEvent) {
-      if (event.key === 'Escape') onSkip()
-    }
-    window.addEventListener('keydown', handleKeyDown)
-    return () => window.removeEventListener('keydown', handleKeyDown)
-  }, [onSkip])
+  const dialogRef = useDialog<HTMLDivElement>(onSkip)
 
   function handleSave() {
     if (!complete) return
@@ -39,7 +33,7 @@ export function ProfilePrompt({ profile, unit, onSave, onSkip }: ProfilePromptPr
   return (
     <div className="fixed inset-0 z-[60] overflow-y-auto">
       <div
-        className="anim-fade-in fixed inset-0 bg-black/45 backdrop-blur-md dark:bg-black/70"
+        className="anim-fade-in fixed inset-0 bg-black/50 dark:bg-black/75"
         onClick={onSkip}
         aria-hidden="true"
       />
@@ -50,6 +44,7 @@ export function ProfilePrompt({ profile, unit, onSave, onSkip }: ProfilePromptPr
         }}
       >
         <div
+          ref={dialogRef}
           role="dialog"
           aria-modal="true"
           aria-labelledby="profile-prompt-title"
@@ -61,10 +56,9 @@ export function ProfilePrompt({ profile, unit, onSave, onSkip }: ProfilePromptPr
                 <Sparkles className="h-5 w-5" strokeWidth={2.2} />
               </span>
               <div>
-                <p className={eyebrow}>Quick setup · one time</p>
                 <h2
                   id="profile-prompt-title"
-                  className="mt-1 text-[22px] font-bold leading-tight tracking-[-0.03em] text-ink"
+                  className="text-[22px] font-bold leading-tight tracking-[-0.03em] text-ink"
                 >
                   Tell us about you
                 </h2>
@@ -78,7 +72,7 @@ export function ProfilePrompt({ profile, unit, onSave, onSkip }: ProfilePromptPr
               type="button"
               onClick={onSkip}
               aria-label="Skip profile setup"
-              className="-mr-1 -mt-1 flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-surface-2 text-ink-2 transition hover:bg-surface-3 hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+              className="-mr-1 -mt-1 flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-surface-2 text-ink-2 transition hover:bg-surface-3 hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
             >
               <X className="h-[18px] w-[18px]" />
             </button>

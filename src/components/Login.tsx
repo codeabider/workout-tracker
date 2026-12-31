@@ -184,7 +184,7 @@ export function Login({ theme, onToggleTheme }: LoginProps) {
         <div className="rounded-[32px] border border-line/70 bg-surface p-6 shadow-lift sm:p-8">
           {linkSentTo ? (
             <div className="text-center">
-              <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-[20px] bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
+              <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-[20px] bg-emerald-500/10 text-data-recovery">
                 <MailCheck className="h-7 w-7" />
               </span>
               <h1 className="mt-4 text-[24px] font-bold tracking-[-0.03em] text-ink">

@@ -1,5 +1,6 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import { Check, Download, FileUp, Scale, X } from 'lucide-react'
+import { useDialog } from '../hooks/useDialog'
 import { formatMonthDay, parseISODate } from '../lib/date'
 import { formatMetric } from '../lib/format'
 import {
@@ -18,7 +19,6 @@ import {
   type WeightImportEntry,
 } from '../lib/import'
 import type { BodyMeasurements, MeasurementUnit } from '../types'
-import { eyebrow } from '../lib/ui'
 
 interface ImportDataDialogProps {
   bodyWeights: Record<string, number>
@@ -45,14 +45,7 @@ export function ImportDataDialog({
   const [mode, setMode] = useState<ImportMode>('skip')
   const [done, setDone] = useState<MergeStats | null>(null)
   const fileRef = useRef<HTMLInputElement>(null)
-
-  useEffect(() => {
-    function handleKeyDown(event: KeyboardEvent) {
-      if (event.key === 'Escape') onClose()
-    }
-    window.addEventListener('keydown', handleKeyDown)
-    return () => window.removeEventListener('keydown', handleKeyDown)
-  }, [onClose])
+  const dialogRef = useDialog<HTMLDivElement>(onClose)
 
   const parsed = useMemo(
     () =>
@@ -106,7 +99,7 @@ export function ImportDataDialog({
   return (
     <div className="fixed inset-0 z-50 overflow-y-auto">
       <div
-        className="anim-fade-in fixed inset-0 bg-black/45 backdrop-blur-md dark:bg-black/70"
+        className="anim-fade-in fixed inset-0 bg-black/50 dark:bg-black/75"
         onClick={onClose}
         aria-hidden="true"
       />
@@ -117,6 +110,7 @@ export function ImportDataDialog({
         }}
       >
         <div
+          ref={dialogRef}
           role="dialog"
           aria-modal="true"
           aria-labelledby="import-dialog-title"
@@ -124,8 +118,7 @@ export function ImportDataDialog({
         >
           <div className="flex items-start justify-between gap-4">
             <div>
-              <p className={eyebrow}>Import</p>
-              <h2 id="import-dialog-title" className="mt-1 text-[22px] font-bold leading-tight tracking-[-0.03em] text-ink">
+              <h2 id="import-dialog-title" className="text-[22px] font-bold leading-tight tracking-[-0.03em] text-ink">
                 Import body data
               </h2>
               <p className="mt-1 text-[13px] leading-relaxed text-ink-2">
@@ -137,7 +130,7 @@ export function ImportDataDialog({
               type="button"
               onClick={onClose}
               aria-label="Close import"
-              className="-mr-1 -mt-1 flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-surface-2 text-ink-2 transition hover:bg-surface-3 hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+              className="-mr-1 -mt-1 flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-surface-2 text-ink-2 transition hover:bg-surface-3 hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
             >
               <X className="h-[18px] w-[18px]" />
             </button>
@@ -322,7 +315,7 @@ export function ImportDataDialog({
                   {parsed.errors.length > 0 && (
                     <ul className="mt-2 space-y-1">
                       {parsed.errors.slice(0, 5).map((error, index) => (
-                        <li key={index} className="text-[12px] leading-relaxed text-rose-600 dark:text-rose-400">
+                        <li key={index} className="text-[12px] leading-relaxed text-data-weight">
                           Line {error.line}: {error.reason}
                           {error.text && ` — “${error.text.slice(0, 60)}”`}
                         </li>
