@@ -241,8 +241,9 @@ export function DayModal({
     setTab(next.planned ? 'plan' : 'track')
   }
 
-  function handleSaveSection(section: LogSection) {
+  function handleSaveSection(section: LogSection, advance = true) {
     onSaveLogSection(section)
+    if (!advance) return
     const index = sections.findIndex((entry) => entry.type === section.type)
     const rotated =
       index >= 0 ? [...sections.slice(index + 1), ...sections.slice(0, index)] : sections
@@ -602,7 +603,7 @@ interface TrackPanelProps {
   items: PlanItem[]
   logs: Record<string, WorkoutLog>
   logSection?: LogSection
-  onSave: (section: LogSection) => void
+  onSave: (section: LogSection, advance?: boolean) => void
   onDelete: () => void
 }
 
@@ -750,7 +751,7 @@ function TrackPanel({
     })
   }
 
-  function save() {
+  function save(advance = true) {
     const results: ExerciseResult[] = items.map((item) => {
       const definition = getExercise(item.exerciseId)
       const cells = values[item.exerciseId] ?? []
@@ -779,7 +780,7 @@ function TrackPanel({
       }
       return result
     })
-    onSave({ type, results, savedAt: new Date().toISOString() })
+    onSave({ type, results, savedAt: new Date().toISOString() }, advance)
   }
 
   return (
@@ -968,7 +969,7 @@ function TrackPanel({
                         onChange={(event) =>
                           updateValue(item.exerciseId, column, event.target.value)
                         }
-                        onBlur={save}
+                        onBlur={() => save(false)}
                         autoComplete="off"
                         placeholder={ghostReps ?? '–'}
                         aria-label={`${name} set ${column + 1}`}
@@ -1015,7 +1016,7 @@ function TrackPanel({
             </button>
           )}
         </div>
-        <button type="button" onClick={save} disabled={!hasAnyValue} className={primaryBtn}>
+        <button type="button" onClick={() => save(true)} disabled={!hasAnyValue} className={primaryBtn}>
           <Check className="h-4 w-4" strokeWidth={3} /> {logSection ? 'Update log' : 'Save log'}
         </button>
       </div>
